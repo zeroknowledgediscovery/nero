@@ -1,0 +1,88 @@
+{
+  "status": "executed lightweight pilot, not notebook 013",
+  "train": 4178,
+  "test": 4179,
+  "paired": 3992,
+  "max_abs_zero_shot_difference": 1.1102230246251565e-16,
+  "methods": [
+    {
+      "method": "base46",
+      "n_features": 46,
+      "full_auc": 0.7980471469107459,
+      "paired_auc": 0.7854415526958662
+    },
+    {
+      "method": "orderfree",
+      "n_features": 38,
+      "full_auc": 0.8270311317435447,
+      "paired_auc": 0.8217433317605419
+    },
+    {
+      "method": "geometry",
+      "n_features": 133,
+      "full_auc": 0.8280038879874856,
+      "paired_auc": 0.8218508246971246
+    },
+    {
+      "method": "shuffled_geometry",
+      "n_features": 133,
+      "full_auc": 0.8204686341165839,
+      "paired_auc": 0.8135684939334381
+    }
+  ],
+  "design": "Fixed class-balanced standardized L2 logistic regression (lambda .025, 180 full-batch steps, .12 step, clip z at 8); source data matched to frozen 012 manifest; observed secants, lag differences and masked moving-average slopes/curvature, not the notebook's penalized smoother. No model selection or nested CV. Shuffled control preserves zero locations and positive values. Previously inspected 012 split, exploratory.",
+  "source_blobs": [
+    {
+      "path": "api_data_collection/ai_data/gutenberg/gutenberg_detection.csv",
+      "sha": "b18016fa7f6702088994fc87f8861347607b8c04"
+    },
+    {
+      "path": "paper_data/legacy/gutenberg/gutenberg_table.csv",
+      "sha": "8149f9024cd417819202236355be2d9ea3598926"
+    },
+    {
+      "path": "paper_data/legacy/arxiv_entropy/arxiv_table.csv",
+      "sha": "63c64f766ca2c4634be1cd0bbf653c90b84bc7d3"
+    },
+    {
+      "path": "api_data_collection/ai_data/loc-pd/loc-pd_detection.csv",
+      "sha": "02147d11b1bbddd83537143f8532a16bdc083be1"
+    },
+    {
+      "path": "api_data_collection/ai_data/us-pd/us-pd_detection.csv",
+      "sha": "de7b9b5a92dc3ef63e580d854e7d4484a915f1be"
+    },
+    {
+      "path": "api_data_collection/ai_data/openai/gpt4o/gpt_4o_detection.csv",
+      "sha": "09aacaedf75434d8638025ca96c594d38453bed9"
+    },
+    {
+      "path": "paper_data/legacy/ai_longform_gpt4o/ai_web_longform_table.csv",
+      "sha": "906f6ec08c2e2b6c31c13648bcc7b080c09901ff"
+    },
+    {
+      "path": "paper_data/legacy/ai_longform_gpt3.5/gpt_35_table.csv",
+      "sha": "4dce95945357961906ff2057ea6de2079ef6b8de"
+    },
+    {
+      "path": "paper_data/legacy/ai_longform_gpt4.0/gpt_40_table.csv",
+      "sha": "ccaf408cdf529ad7226b442e5bdb72aade24f1f1"
+    },
+    {
+      "path": "api_data_collection/ai_data/claude_sonnet_4/claude_detection.csv",
+      "sha": "7cc6f370131d2e8836393a8f0f2fa523db8ee3f1"
+    },
+    {
+      "path": "api_data_collection/ai_data/gemini_2.5_pro/gemini_25_detection.csv",
+      "sha": "b15ef23b81db1c2a8f8ecf524c034fbea466a001"
+    },
+    {
+      "path": "api_data_collection/ai_data/openai/gpt5/gpt_5_detection.csv",
+      "sha": "cb6aec1dda8dfd061c7783e4552d34ed7139e6e8"
+    },
+    {
+      "path": "api_data_collection/ai_data/openai/gpt4.0/gpt_4zero_detection.csv",
+      "sha": "f4f9d5f216ba54536352d345ffb7163011c601e2"
+    }
+  ]
+}
