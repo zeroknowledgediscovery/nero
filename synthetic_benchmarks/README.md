@@ -1,0 +1,34 @@
+# Synthetic NERO benchmarks
+
+These are generated data, not experimental turbulence measurements and not detector performance results. The six indexed replicates of each experiment use fixed seeded random streams. Only compare or split whole runs; record lengths within a run are nested.
+
+## Binary control: same pairwise behavior, different entropy rate
+
+Each of the six `iid` and `xor` sequences has 150,000 symbols (`a=0`, `b=1`). The first sequence is independent fair bits. The second generates independent pairs of fair bits and appends their XOR to each pair, then observes the stream at a random one-of-three phase. Both processes have uniform marginal and pair distributions, but independent fair bits have entropy rate **1 bit/symbol**, whereas XOR blocks have **2/3 bit/symbol**. The offset is recorded for verification only; do not feed it to NERO. To assess sample-length dependence, use equal prefixes of 15,000, 50,000, and 150,000 and report results by replicate. Replicates, not prefix lengths, are the independent units.
+
+## Lorenz control: test residual sequential structure
+
+Six separately initialized simulations use `(sigma, rho, beta)=(10,28,8/3)`. The observed coordinate is x, sampled every 0.05 simulation-time units after a 100-unit transient. Each run provides nested lengths 8,192, 32,768 and 65,536. Each length has its **own** iterated amplitude-adjusted Fourier transform (IAAFT) surrogates.
+
+- `*_x.txt.gz`: original, discretized into eight ordered letters `a` through `h` using the same seven cut points within the run.
+- `*_iaaft.txt.gz`: continuous IAAFT surrogate, then discretized with the same cut points. This preserves the continuous empirical marginal and closely matches its Fourier amplitudes. **It does not closely match all correlations after binning; use as a separate sensitivity analysis.**
+- `*_symbol_iaaft.txt.gz`: IAAFT applied to the **ordinal symbol codes themselves**. Use this as the primary control for a symbolic estimator. It has exactly the same symbol counts and approximately the same spectrum for the numeric coding a=0,…,h=7. This does **not** guarantee matching all pairwise transition probabilities. Use the diagnostics rather than assuming the match is exact.
+- `run_XX_continuous.npz`: raw float32 `x`, fixed bin `edges` and each continuous `surrogate_N`. Denote an original prefix by `x[:N]`.
+
+The Lorenz system is a synthetic nonlinear dynamical system. These data do not establish a true Lorenz entropy rate, show that a difference is due to a particular mechanism, or substitute for independent real flow runs. This pilot has one surrogate of each type per length/run; generate more independently seeded surrogates before treating it as a formal surrogate-data significance test.
+
+## Use and reproduce
+
+Symbol streams are gzip-compressed single ASCII runs, with no headers or blank lines. From the repo root:
+
+```bash
+cd synthetic_benchmarks
+tar -xf symbols.tar -C data
+gzip -dc data/binary/run_01_iid.txt.gz > /tmp/nero-iid.txt
+gzip -dc data/binary/run_01_xor.txt.gz > /tmp/nero-xor.txt
+# Or regenerate everything as loose files:
+python generate.py --out /tmp/nero-synthetic
+```
+
+Requires NumPy and SciPy. The exact versions, random seed, integration settings and SHA-256 checksums for the unpacked inputs are in `data/manifest.json`. Chaotic trajectories can diverge numerically across integration libraries or platforms, so use the checked-in data and checksums for exact replay. `data/diagnostics.csv` gives parity, lag-1–32 autocorrelation, and continuous or symbolic Fourier-amplitude mismatch as applicable. No NERO model is trained by the generator. As a first pass, compare NERO's median and full threshold profile across lengths and held-out runs; report results in bits per symbol if the tool output uses that scale or convert explicitly.
+

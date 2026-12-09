@@ -1,0 +1,146 @@
+{
+  "seed": 20261209,
+  "replicates": 6,
+  "binary_n": 150000,
+  "lorenz_lengths": [
+    8192,
+    32768,
+    65536
+  ],
+  "iaaft_max_iterations": 85,
+  "lorenz_observation_dt": 0.05,
+  "lorenz_burn_time": 100,
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "runs": [
+    {
+      "run": "run_01",
+      "xor_first_full_block_offset": 2,
+      "lorenz_initial_xyz": [
+        -9.045321494555179,
+        7.486410586334998,
+        0.4930769562356261
+      ]
+    },
+    {
+      "run": "run_02",
+      "xor_first_full_block_offset": 0,
+      "lorenz_initial_xyz": [
+        4.928507643736328,
+        3.197942115266942,
+        -7.579206435474419
+      ]
+    },
+    {
+      "run": "run_03",
+      "xor_first_full_block_offset": 1,
+      "lorenz_initial_xyz": [
+        3.7596283376962685,
+        11.984095013655367,
+        4.348959482380192
+      ]
+    },
+    {
+      "run": "run_04",
+      "xor_first_full_block_offset": 0,
+      "lorenz_initial_xyz": [
+        -3.8783389538809487,
+        10.219303007461239,
+        1.5861262351217746
+      ]
+    },
+    {
+      "run": "run_05",
+      "xor_first_full_block_offset": 2,
+      "lorenz_initial_xyz": [
+        8.993294805890255,
+        -10.82194498338185,
+        -6.88638342725313
+      ]
+    },
+    {
+      "run": "run_06",
+      "xor_first_full_block_offset": 0,
+      "lorenz_initial_xyz": [
+        -1.4346426311488276,
+        -1.438284188485195,
+        4.500630155886995
+      ]
+    }
+  ],
+  "sha256": {
+    "binary/run_01_iid.txt.gz": "2aa2219a2e46213b225b267ba1b2fe6e2c0ccba123940759f267453da2cac586",
+    "binary/run_01_xor.txt.gz": "5464d797edbbc7ed6cb6e948c32b2d7b77c2a44d17f6ba55e8e08d71880d8d68",
+    "binary/run_02_iid.txt.gz": "7fd375d5cfd7d30da0fca19ca472a614f34cb8dfe73c4eb19299fbd47abb516d",
+    "binary/run_02_xor.txt.gz": "ba474a59483d02837a1b8c4ede5128f38b40e5b5ace9712fce19275abfcc6e4d",
+    "binary/run_03_iid.txt.gz": "37c892195e67ecad78ccfc697ecfdd206e38310eec5251a40adb8d3cfdba9443",
+    "binary/run_03_xor.txt.gz": "3761abc281242fe85cd92d6d92200b57a198cbccea64afdd69d7861c412c7b15",
+    "binary/run_04_iid.txt.gz": "853a16f30c060ee15563114c7bb1baac138380e85f0d58b41f5ed0c2dc5333d2",
+    "binary/run_04_xor.txt.gz": "fddb117dd505dc0c8046f9b515a11f1efafa414bdfe010b231aebb48d7083bf3",
+    "binary/run_05_iid.txt.gz": "25ba6c73b087a54aea79a801a54e2b18fc7195ead76a912df8bb916da6c905e1",
+    "binary/run_05_xor.txt.gz": "9a883170b60b228e0e02409d144fbd101fe36788231446e1e5302ff9a3b52e9f",
+    "binary/run_06_iid.txt.gz": "529f70990206ee6a6d6bfbe71a94b6fecf10a6ef5e8bbd68908e02ac3761a5df",
+    "binary/run_06_xor.txt.gz": "8fa4961db96a87fb1c4efcdfedd392ea9b3385bf394f926d0bc99f1a329f78ae",
+    "diagnostics.csv": "e92eb6c9f703c4eecd94c4feb09f523c4e2bdf052bb4885d39e2ceaedf68b247",
+    "lorenz/run_01_32768_iaaft.txt.gz": "81f5fe1b87ee03d6ab3c4ff7e1c41cf8b92a181b54cab6ecfa6cc86f83d49862",
+    "lorenz/run_01_32768_symbol_iaaft.txt.gz": "24d4d8efdb988351b520fa5c42a47a358655e45a24d98d4c735c68b518987cba",
+    "lorenz/run_01_32768_x.txt.gz": "23e0de3c8cabbb8b29282dbd0ac2aacd43eea16e7ecc9049a451337c9b6afb71",
+    "lorenz/run_01_65536_iaaft.txt.gz": "509673d0b41b82f041d9a038b648ed523dc27e8576e3bc4b88202a321055c213",
+    "lorenz/run_01_65536_symbol_iaaft.txt.gz": "06305f73e158e08862b3afd6e5073492fb4c2bf497492fab294a3d2ff93de65c",
+    "lorenz/run_01_65536_x.txt.gz": "8a152d3dec4c75d0f8ca7bfbc14da9321880a10eaefbd542d0e219dd547faa95",
+    "lorenz/run_01_8192_iaaft.txt.gz": "d5fa1764e75d21524e4c6b5fd2ac75cd63c3d7451b8a3075c58672d5f0b9efe6",
+    "lorenz/run_01_8192_symbol_iaaft.txt.gz": "22164990c714d637005e591373b3ad16e45add7ae33c7ca72dfdcdddbd4dd14f",
+    "lorenz/run_01_8192_x.txt.gz": "9cb0699ae9910d682405589509e199998912e0796f0382141f1c8370714d8b05",
+    "lorenz/run_01_continuous.npz": "356e1e8a27e1f91d622d812b2facbcf9b3039afcf48f95072fc3a6f3efeb9878",
+    "lorenz/run_02_32768_iaaft.txt.gz": "409d5bef1ff708c4370aebd7f67787114c3e0daef70f8b6293693540812d60cb",
+    "lorenz/run_02_32768_symbol_iaaft.txt.gz": "a96534c443af6b600901f95061e69a750abe7119f106d5aef8156dfb2aa9df8e",
+    "lorenz/run_02_32768_x.txt.gz": "9804242cdc423e45815f54ec2445e659706466c366420b604377ab1c15268bda",
+    "lorenz/run_02_65536_iaaft.txt.gz": "244b47fe16c9db323726202478604112cd17b81f18ba8d5833e30f59b69e672e",
+    "lorenz/run_02_65536_symbol_iaaft.txt.gz": "a52b1742b7cb018326503ebe34969100baddce4ceb1dbaf4f28e79becfd8e024",
+    "lorenz/run_02_65536_x.txt.gz": "0d65b83bb53441e87a90b4e2fece16b9c291571b055c5ff62f4c6c3751c465af",
+    "lorenz/run_02_8192_iaaft.txt.gz": "6d0e8a8672b38872f8c47a4aa4271ffede375d6db12945c2d83911d159df9083",
+    "lorenz/run_02_8192_symbol_iaaft.txt.gz": "ea090654435751d43321edf0ebae2296a80bf47c48d6aa3c02d2a9cc7ae719ca",
+    "lorenz/run_02_8192_x.txt.gz": "a8210a042554beb2aa7f1351ba5b7556466747096e5bc8ba4c8aa65c65197f31",
+    "lorenz/run_02_continuous.npz": "3da2c7cf5c9f6e01be9631d19e1d2647e39177f97a8a2d08af75970f3c55a077",
+    "lorenz/run_03_32768_iaaft.txt.gz": "2cbf76de3cf96b5ddbbaa9bd541415ac8519123adcfafdeba07ab685c908525e",
+    "lorenz/run_03_32768_symbol_iaaft.txt.gz": "1691bc79bb49569931d4f57f4267af9aaa8b894c431905052caee56e7d5a2b1a",
+    "lorenz/run_03_32768_x.txt.gz": "8b1c7d9c279bb197753cc5859ee00ae58605c2b3c5c7032500cc1528ec01c4c7",
+    "lorenz/run_03_65536_iaaft.txt.gz": "6e0d3cb7171b95116bef79c2ad6b1937ca92b90b1cf8a460c8ca630365a6a1d0",
+    "lorenz/run_03_65536_symbol_iaaft.txt.gz": "bd87c825e984f1721d3c988057e687eda87454a30e4b298e2171753f8d839bf4",
+    "lorenz/run_03_65536_x.txt.gz": "0a9ee84fc10e13d59222290994270545a02977f3b90cb31883f8f8b31690be02",
+    "lorenz/run_03_8192_iaaft.txt.gz": "6daeec6188bb008cb4e9c04004e7191160b66061d1b1a9bfe83bf5c7de07f122",
+    "lorenz/run_03_8192_symbol_iaaft.txt.gz": "b371983514233357575344df8afd1338523a8cbdd79f37e2aacddad217a6d549",
+    "lorenz/run_03_8192_x.txt.gz": "12c6826f4b8a3c09a213db7e58625b95fb60aa1a4b545f4a4329cd1bf9911cf9",
+    "lorenz/run_03_continuous.npz": "347be4be2a63de892e5ea27ddfb0ef2c9eb1d26447daa3782430f08abbfba8a8",
+    "lorenz/run_04_32768_iaaft.txt.gz": "643ec8a9486af52ab6a59b7693e32d54f49aa500efc56854fbc218fe34b0a5e9",
+    "lorenz/run_04_32768_symbol_iaaft.txt.gz": "4cbd41b30b29c6a35e88d0bcd0d57efb624e95169575ff3173439af5aa0de989",
+    "lorenz/run_04_32768_x.txt.gz": "04379049c617bc0d3f0d10e63fead9f181ac41064907511de14188ec7a5e54c8",
+    "lorenz/run_04_65536_iaaft.txt.gz": "180c8cb0f90b27d43fb5b79dcd364ca111753962262948aafc9c3129687fca52",
+    "lorenz/run_04_65536_symbol_iaaft.txt.gz": "8a1addee5d3203a3ecab5ad11fd913eb16832b5e055b4cef801cb57748cc5632",
+    "lorenz/run_04_65536_x.txt.gz": "ce3b2609f39b222c5d934780d7f3809ad0828d953622e67a373d02e75889b31f",
+    "lorenz/run_04_8192_iaaft.txt.gz": "6f9d8d670cecd8615e433f5bf05e74995a151e10cac27d6c83df01a39079eec0",
+    "lorenz/run_04_8192_symbol_iaaft.txt.gz": "00cb964a5c41f8b8fff7fcda0f9830cada927b9175b6cf9d67fe1aabdbef1707",
+    "lorenz/run_04_8192_x.txt.gz": "f27feca38c58a28446e612d1122f71118c62aa740d4116eda563900b9f7d34a3",
+    "lorenz/run_04_continuous.npz": "1c62245ca7986333750e8cecd73b8799f1737e4bfc0cea6867b89017f570ad7f",
+    "lorenz/run_05_32768_iaaft.txt.gz": "692413b4cc4799f46bb76b6289d627ed94e6b52350b667a6a906fb63b4c885d5",
+    "lorenz/run_05_32768_symbol_iaaft.txt.gz": "b694a88da684cdaadf9db38a79a73f07a8dfe4351b32e0a3cfe012958b2d4568",
+    "lorenz/run_05_32768_x.txt.gz": "440fe7d339f0ba9d3f3784adf9d923577dac4cd83a46b97f7c017a695ab804eb",
+    "lorenz/run_05_65536_iaaft.txt.gz": "0026a81bb38206eb9cda7967166964018320b58c6bf495bef157b2255b2434a7",
+    "lorenz/run_05_65536_symbol_iaaft.txt.gz": "49384dedbb1c177b43062b13a42ddbacc46ef62292eb0f42611b5d5a00039334",
+    "lorenz/run_05_65536_x.txt.gz": "f256b741ee035cfc4e10d39ed63d028c6008dc27cf794faa2eb8661ab3fa3af4",
+    "lorenz/run_05_8192_iaaft.txt.gz": "52cfd70cdfb1d878906d100931d19368bb99bb57c96ec6449625bb44661073e7",
+    "lorenz/run_05_8192_symbol_iaaft.txt.gz": "e5397b9b9937eb59f1c268d908237818041c66796e91f22ced2df32c4470967f",
+    "lorenz/run_05_8192_x.txt.gz": "314b16a2c8d98d414641170227eb08705aa8f906cebcb62ecc9afaaf0c1f1480",
+    "lorenz/run_05_continuous.npz": "ed95b8e7381509d5d2c40ae2874931a2971a3cf282b5d428d81f5feda806e5e4",
+    "lorenz/run_06_32768_iaaft.txt.gz": "ebfa010ac8b597504300ad7087c935866e316db00e5b152b2b1dcfc3a86fa9fc",
+    "lorenz/run_06_32768_symbol_iaaft.txt.gz": "72a75eb8ec64eee8cade1ac200d594fbb3746e4c979cae6d94bf7185ef11983e",
+    "lorenz/run_06_32768_x.txt.gz": "ba1c9359300eae3cf9d7e67ffcfefaa1fa55c4538e5ad7429598e867aa8609ba",
+    "lorenz/run_06_65536_iaaft.txt.gz": "9cad5206e7da456cb94ded7bd6d9172deba0b5afccfb0962bd03d597ff1c88a1",
+    "lorenz/run_06_65536_symbol_iaaft.txt.gz": "18a4ec85c045c8db314def7abab72b1d74fba8b0076b3c0086a9f3b65d070289",
+    "lorenz/run_06_65536_x.txt.gz": "425d35bda8ea5956c58fbbbf085a081ae46431c47e32a10e827df26febc6e9cb",
+    "lorenz/run_06_8192_iaaft.txt.gz": "7902947180227a95c009a91ba138d79d0d9d8c2c8b4b246070c7ba6574cde309",
+    "lorenz/run_06_8192_symbol_iaaft.txt.gz": "2596dfd7b76951a7d79a65fdf96beb5a4ea7651433cecb4287f35db10ac518ba",
+    "lorenz/run_06_8192_x.txt.gz": "1015dfe2272c55009e5dc64015828ced1d27ce4840eb8acae281a04807f99c72",
+    "lorenz/run_06_continuous.npz": "55110db63786012fe9c10d209934f37028c11bd324021254d9caa5df4ae5a283"
+  }
+}
