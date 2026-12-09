@@ -1,6 +1,25 @@
 # NERO handoff — Notebooks 010, 011, 012
 Updated 2026-12-09. This is the authoritative continuation note for the NERO notebook analysis.
 
+## ROC convex-hull extension (2026-12-09)
+
+Notebook 012 now has a standalone final section using `zedstat.processRoc`, `smooth(interpolate=False, convexify=True)`, and `auc(alpha=.05)`. Commit `5fd0e98c1f2e6f9dc5871ce83d8a51925860d609`. Run only the final ROCCH code cell from the lab checkout; it reads existing results012/test_predictions.csv and ablation_predictions.csv and does not retrain. Historical executed cells remain intact. The new cell is not yet executed with the installed package in the lab.
+
+Exact upper hull AUC independently calculated from the committed prediction CSVs (same geometry as current zedstat master implementation; no FPR grid resampling):
+
+| Population | n | Tuned raw AUC | Primary 9 score hull | All 25 learned score hull | Binoculars raw | Binoculars hull |
+|---|---:|---:|---:|---:|---:|---:|
+| Full test | 4179 | .862837 | .866349 | .867082 | — | — |
+| Paired test | 3992 | .857107 | .860766 | .861480 | .965824 | .967669 |
+| Historical length policy | 3127 | .863391 | .868481 | .871630 | — | — |
+| Historical length paired | 2991 | .859524 | .864693 | .867588 | .967496 | .969380 |
+| Verified >=150k | 3007 | .860681 | .865789 | .868666 | — | — |
+| Three-way complete cases | 3775 | .849688 | .853897 | .854599 | .966945 | .968740 |
+
+All 25 learned scores = 8 primary fixed classifier scores, selected tuned ensemble, and 16 additional LightGBM ablation scores (excluding duplicated base/expanded scores). Adding zero shot does not change any hull AUC. The 33 candidate inner-CV OOF scores are not outer-test predictions; do not include them. No Binoculars or ZeroGPT scores enter any NERO hull. On full paired test, 25-score hull TPR at 99%/95% specificity is .206365/.412140; Binoculars hull .823463/.892673. This does not approach .95 pooled AUC. The hull is descriptive, selected using test ROC geometry, not a new deployable classifier or independently validated score. Randomization between thresholded classifiers can trace hull segments; no single learned classifier necessarily achieves the entire envelope. Approximate Hanley–McNeil limits from zedstat are diagnostic only; group bootstrap of hull construction or independent operating-policy evaluation is needed for inferential claims.
+
+Outputs after running the new section: zedstat_roc_hull_metrics.csv, zedstat_roc_hull_vertices.csv (with contributing methods), zedstat_roc_hull_raw_points.csv, and per-population ROCCH PDFs in results012. The code checks monotonicity, concavity, domination of empirical ROC points, identical score rows, and exact AUC integration. Local chat runtime has no installed zedstat and cannot access github.com directly; the numeric verification used committed CSVs through the GitHub connector, not an execution of the installed zedstat package. Verify the new cell and package version in the lab.
+
 ## Current state and next action
 
 - [010](notebooks/paper_results010.ipynb) is unchanged: historical 005-anchored replication with legacy perplexity.
