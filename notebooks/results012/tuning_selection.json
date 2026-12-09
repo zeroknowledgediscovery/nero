@@ -1,0 +1,8 @@
+{
+  "members": [
+    "extra_shape_4",
+    "hist_shape"
+  ],
+  "inner_oof_auc": 0.857822229453886,
+  "selection_metric": "pooled inner OOF ROC AUC"
+}
