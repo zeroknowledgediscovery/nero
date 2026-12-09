@@ -1,0 +1,13 @@
+cohort,label,nero_rows,binoculars_rows,paired_rows,description
+ai0,1,184,184,184,API GPT-4o (003)
+ai1,1,98,0,0,AI Generated GPT-4o longform (legacy 002)
+ai2,1,99,0,0,AI Generated GPT-3.5 longform (legacy 002)
+ai3,1,41,0,0,AI Generated GPT-4.0 longform (legacy 002)
+ai4,1,963,963,962,Claude Sonnet 4 (003)
+ai5,1,1042,1042,1042,Gemini 2.5 Pro (003)
+ai6,1,212,212,212,GPT-5 (003)
+ai7,1,42,42,42,API GPT-4.0 (003)
+human1,0,406,0,0,Gutenberg project (legacy 002)
+human2,0,42,0,0,Arxiv papers (legacy 002)
+human3,0,77,77,77,Library of Congress public domain (003)
+human4,0,93,92,92,US public domain (003)
