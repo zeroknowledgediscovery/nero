@@ -4,10 +4,75 @@ Updated 2026-12-09. This is the authoritative continuation note for the NERO not
 ## Current state and next action
 
 - [010](notebooks/paper_results010.ipynb) is unchanged: historical 005-anchored replication with legacy perplexity.
-- [011](notebooks/paper_results011.ipynb) preserves all historical cells and saved outputs, then adds the full current-data comparison and subset analysis using the original 46 NERO features. Expanded sections are not yet executed.
-- [012](notebooks/paper_results012.ipynb) is the full current-data NERO-only optimization notebook: new feature families, grouped train/test split, fixed baselines, inner grouped CV model selection and ensemble, subset sensitivity, feature ablation, paired group-bootstrap differences and unseen-generator experiments. No saved execution outputs yet.
-- Latest notebook changes: 011 commit `416c64387c3d81f3eda7bb0bf49c83a44be49366`, 012 commit `17ec92da6045ae09cc2fa56b8fc81348be11c3bf`. Both on main.
-- **Blocker:** the chat runtime cannot resolve github.com or access the lab filesystem, so the expanded notebooks were edited through the GitHub connector, not executed. Do not infer expanded document counts or AUCs from historical outputs. The next action is to pull and execute them in the lab environment.
+- [011](notebooks/paper_results011.ipynb) preserves all historical cells and saved outputs, then adds the full current-data comparison and subset analysis using the original 46 NERO features. Expanded sections still have no saved execution outputs on main.
+- [012](notebooks/paper_results012.ipynb) is the full current-data NERO-only optimization notebook: new feature families, grouped train/test split, fixed baselines, inner grouped CV model selection and ensemble, subset sensitivity, feature ablation, paired group-bootstrap differences and unseen-generator experiments. Executed successfully and pushed in commit `09869ffb9937f04cd24f620b5c2cda0dd46e36b7`; results below.
+- Latest notebook changes: 011 source commit `416c64387c3d81f3eda7bb0bf49c83a44be49366`; executed 012 commit `09869ffb9937f04cd24f620b5c2cda0dd46e36b7` (blob `d47179b5c08e476632af1ceb93cc6e09203a6ad5`). Both on main.
+- **Verification:** 012 executed in the lab and all 12 nonempty code cells have saved outputs, with no saved errors. This review uses the pushed notebook, not an independent rerun. 011 expanded still needs execution. The 012 run reports base git commit `d924f33bc6ab10b2d40c4fcf32259857ad947f0b` with `git_dirty=true`; exact data/source provenance should be checked from local source_files.csv and git diff.
+
+## Executed Notebook 012 — assessment (2026-12-09)
+
+**Run status:** 8,357 eligible records (5,465 human, 2,892 AI), 7,982 paired with Binoculars (5,328 human, 2,654 AI). 6,454 groups; 991 multi-document groups; no mixed-label groups. 4,178 training / 4,179 test (2,734 human, 1,445 AI); paired test 3,992 (2,666 human, 1,326 AI), 3,159 groups. Feature count 172 (46 base, 30 distribution, 16 sparsity, 21 local, 9 global, 50 relative). Python 3.13.9, NumPy 2.5.4, pandas 3.1.1, sklearn 1.9.0, LightGBM 4.7.0. No provenance override.
+
+| Source | Eligible | Binoculars paired |
+|---|---:|---:|
+| Gutenberg current + legacy | 4729 | 4728 |
+| arXiv | 566 | 431 |
+| LOC PD | 77 | 77 |
+| US PD | 93 | 92 |
+| GPT-4o API + legacy | 441 | 343 |
+| GPT-3.5 legacy | 99 | 0 |
+| GPT-4.0 API + legacy | 91 | 50 |
+| Claude Sonnet 4 | 999 | 999 |
+| Gemini 2.5 Pro | 1043 | 1043 |
+| GPT-5 | 219 | 219 |
+| Total | 8357 | 7982 |
+
+405 legacy Gutenberg rows superseded; 100 records excluded for invalid/all-zero rates (46 Gutenberg, 24 LOC, 16 Claude, 6 US PD, 5 arXiv, 2 Gemini, 1 GPT-3.5). Human sample is 86.5% Gutenberg; pooled comparisons are not genre-balanced.
+
+| Method | All 4179 test AUC | Paired 3992 test AUC |
+|---|---:|---:|
+| Zero shot NERO | .797079 | .785589 |
+| LGBM base46 | .834964 | .828331 |
+| LGBM expanded | .854078 | .848040 |
+| RF base46 | .842876 | .836045 |
+| RF expanded | .858087 | .852670 |
+| ExtraTrees base46 | .842895 | .835654 |
+| ExtraTrees expanded | .855515 | .849204 |
+| RBF SVC base46 | .820391 | .814409 |
+| RBF SVC expanded | .843185 | .839800 |
+| Tuned NERO | .862837 | .857107 |
+| Binoculars | — | .965824 |
+
+Selected equal-weight ensemble = ExtraTrees with min_samples_leaf=4 plus histogram gradient boosting, both on 129 shape features (raw component values removed but normalized components retained). Best single inner OOF AUC .854977; selected ensemble .857822; full test .862837. Paired improvement over base46 LGBM +.028776; vs Binoculars -.108717 (500 group bootstrap 95% CI [-.120217,-.096700]). At 99% specificity tuned NERO sensitivity 18.48% vs Binoculars 81.75%; at 95% specificity 39.06% vs 88.69%. Full fixed RF improved +.015211 from feature expansion; all four fixed classifiers improve. Long-policy test NERO .863391 (n=3127); matched long-policy .859524 vs Binoculars .967496 (n=2991). Strict known >=150k all test NERO .860681 (n=3007); paired same 2991. Three-way common n=3775: tuned .849688 vs Binoculars .966945. Length restriction alone does not restore .95.
+
+### Feature ablation (paired held-out, exploratory)
+
+LGBM base .828331; base+distribution .852021; distribution alone .849289 (30 features); all 172 .848040; expanded minus base .849748; expanded minus relative .849742; minus distribution .845059; only sparsity .506257; only relative .683885; only local .826024; only global .823289. Distribution features are the strongest incremental family; sparsity-only is near chance. These are test-set diagnostics, not new model-selection criteria for a confirmatory result.
+
+### Corpus subsets (held-out)
+
+All 3825 valid nominal NERO subsets; 3720 paired nominal subsets, 465 unique effective combinations after no-score cohorts collapse; three-way 3472 nominal / 217 unique effective. Use unique effective comparisons to avoid duplicating the same paired rows. All available tuned median .872661 (5th–95th .781655–.957219); paired unique-effective tuned median .866423 (.692158–.950970); Binoculars .962757 (.742422–.996425). Long-policy all available tuned median .876067. These are descriptive percentiles, NOT sampling CIs.
+
+| Human corpus | Claude | GPT-4.0 | GPT-4o | GPT-5 | Gemini |
+|---|---:|---:|---:|---:|---:|
+| arXiv | .955644 | .791152 | .946656 | .878282 | .945001 |
+| Gutenberg | .884157 | .488799 | .863293 | .685966 | .859132 |
+| LOC PD | .872052 | .492308 | .850626 | .680311 | .850337 |
+| US PD | .970985 | .727826 | .966507 | .883925 | .956689 |
+
+Tuned paired AUC, same outer test rows. Note small subgroup counts (GPT-4.0 paired AI n=25, GPT-5 n=109, US PD human n=46, LOC n=39, arXiv n=217, Gutenberg n=2364). NERO beats Binoculars in three of four GPT-5 matched comparisons (Binoculars arXiv .609923, Gutenberg .701014, LOC .450953, US PD .501296); Gutenberg is the exception. NERO zero-shot US PD GPT-5 .945752 exceeds tuned .883925. US PD and arXiv vs Claude/GPT-4o/Gemini can approach or exceed .95, but performance is heterogeneous; not a global result.
+
+### Held-out generator (fixed expanded LGBM, full NERO test)
+
+Claude .747321, GPT-3.5 .844453, GPT-4.0 .546778, GPT-4o .850665, GPT-5 .631907, Gemini .828578. Paired GPT-4.0 .426272 vs Binoculars .983293; paired GPT-5 .624910 vs .686496. GPT-3.5 has no paired benchmark. This is weaker than pooled training; zero-shot beats learned LGBM on several unseen generators. Do not claim robust unseen-generator generalization.
+
+### Next steps, not yet implemented
+
+1. Reconstruct the earlier ~.95 result from actual saved notebook and frozen data (005/007/009 as available), evaluating changes one at a time: document composition, length, group split, feature definitions. Compare on identical historical IDs and audit row identity. Execute expanded 011 as controlled 46-feature comparison.
+2. Audit why GPT-4.0 API vs Gutenberg/LOC is near chance, and why GPT-5 is difficult: per-corpus score and NERO rate distributions, text lengths, text provenance, document versions, exact model/score definitions. Avoid using cohort or generator labels as inference features.
+3. Consider training-only group-aware corpus-balanced weighting / macro-source AUC selection, distributional representation beyond 41 rates (if raw NERO component or segment-level outputs available: windows, quantiles, within-document heterogeneity and multiscale statistics). Evaluate on new independent groups or nested outer CV after these test-driven observations; do not reuse 012 test as an untouched confirmatory set. Ordered component statistics require verifying ordering semantics. Compare matched genre/length, paired and unpaired coverage, and cross-generator transfer.
+4. Validate detector-score direction and provenance per source; inspect ZeroGPT all-zero/constant or below-chance subset behavior (no arbitrary flipping). Report source-weighted and macro-corpus AUC separately. Add document-group bootstrap CIs for new comparisons and report counts.
+5. No claim that .95 has been achieved globally. No notebook modifications during this review; only handoff updated.
 
 ## Historical assessment (saved notebook outputs)
 
@@ -51,13 +116,13 @@ git cat-file -t 53b358b458ca4ad5fe3c5ffab85cfbd6443ab733
 jupyter lab notebooks/paper_results011.ipynb notebooks/paper_results012.ipynb
 ```
 
-Run all cells in 011, then 012. Historical 011 uses the frozen commit (fetch full history if necessary). 012 is independent of historical git objects. Can disable RUN_ABLATION / RUN_GENERATOR_HOLDOUT temporarily for quick smoke testing; keep RUN_TUNING=True for final optimized result. Do not commit generated results folders by default; share/export summary CSVs or executed notebooks intentionally. Record run commit and package versions.
+Run all cells in 011 for the still-pending expanded comparison. 012 has already been run; rerun only as needed for reproducibility or a new frozen evaluation protocol. Historical 011 uses the frozen commit (fetch full history if necessary). 012 is independent of historical git objects. Can disable RUN_ABLATION / RUN_GENERATOR_HOLDOUT temporarily for quick smoke testing; keep RUN_TUNING=True for final optimized result. Do not commit generated results folders by default; share/export summary CSVs or executed notebooks intentionally. Record run commit and package versions.
 
 011 expanded outputs: `notebooks/results011/expanded/`: coverage.csv, document_eligibility.csv, exclusions.csv, historical_length_policy_exclusions.csv, overall_auc.csv, heldout_auc.csv, split_manifest.csv, heldout_predictions.csv, zero_shot_subset_auc.csv, heldout_subset_auc.csv and corresponding plots/summaries; long-policy sensitivity files.
 
 012 outputs: `notebooks/results012/`: coverage.csv, document_eligibility.csv, split_manifest.csv, model_metrics.csv, tuning_inner_cv.csv, tuning_blends.csv, tuning_selection.json, tuning_oof.csv, test_predictions.csv, paired_auc_differences.csv, feature_ablation.csv, heldout_generator_metrics.csv, zero_shot_all_subset_auc.csv, heldout_all_subset_auc.csv, long-policy counterparts, ROC/subset PDFs and run_info.json.
 
-For the next chat: read this handoff first. Review actual coverage and exclusion counts (especially arXiv), exact split agreement, tuning inner AUC and selected members, outer all-NERO and paired AUC, 95%/99% specificity sensitivity, subset distributions and generator holdout results. Investigate any failed assertions before interpreting results. No expanded AUCs are available at this handoff.
+For the next chat: read this handoff first. Review actual coverage and exclusion counts (especially arXiv), exact split agreement, tuning inner AUC and selected members, outer all-NERO and paired AUC, 95%/99% specificity sensitivity, subset distributions and generator holdout results. Investigate any failed assertions before interpreting results. 012 expanded AUCs are now available below; 011 expanded results remain pending.
 
 ## Earlier handoff (historical record)
 
