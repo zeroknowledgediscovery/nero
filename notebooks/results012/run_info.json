@@ -1,0 +1,43 @@
+{
+  "git_commit": "d924f33bc6ab10b2d40c4fcf32259857ad947f0b",
+  "git_dirty": true,
+  "python": "3.13.9",
+  "numpy": "2.5.4",
+  "pandas": "3.1.1",
+  "sklearn": "1.9.0",
+  "lightgbm": "4.7.0",
+  "seed": 42,
+  "historical_minimum_text_length": 150000,
+  "allow_legacy_unknown_length": true,
+  "primary_cohort": "all valid distinct full-document rows; no length cutoff",
+  "run_tuning": true,
+  "inner_folds": 3,
+  "n_rates": 41,
+  "feature_counts": {
+    "base": 46,
+    "distribution": 30,
+    "sparsity": 16,
+    "local": 21,
+    "global": 9,
+    "relative": 50
+  },
+  "n_documents": 8357,
+  "n_groups": 6454,
+  "n_train": 4178,
+  "n_test": 4179,
+  "n_paired_test": 3992,
+  "models": [
+    "lightgbm",
+    "randomforest",
+    "extratrees",
+    "rbf_svc"
+  ],
+  "selected_tuned_members": [
+    "extra_shape_4",
+    "hist_shape"
+  ],
+  "run_ablation": true,
+  "run_generator_holdout": true,
+  "bootstrap_replicates": 500,
+  "provenance_override": null
+}

@@ -1,0 +1,14 @@
+cohort,label,generator,raw_rows,eligible_rows,long_document_rows,raw_binoculars,paired_rows,known_length_rows,percentage_rows
+gutenberg,0,human,4774,4728,3309,4774,4728,4728,4728
+gutenberg_legacy,0,human,406,1,1,0,0,0,1
+arxiv,0,human,571,566,136,434,431,566,0
+loc_pd,0,human,101,77,77,100,77,77,77
+us_pd,0,human,99,93,68,98,92,93,93
+gpt4o_api,1,GPT-4o,343,343,184,343,343,343,343
+gpt4o_legacy,1,GPT-4o,98,98,98,0,0,0,98
+gpt35_legacy,1,GPT-3.5,100,99,99,0,0,0,99
+gpt40_legacy,1,GPT-4.0,41,41,41,0,0,0,41
+claude,1,Claude Sonnet 4,1015,999,962,1015,999,999,999
+gemini,1,Gemini 2.5 Pro,1045,1043,1042,1045,1043,1043,1043
+gpt5,1,GPT-5,219,219,212,219,219,219,219
+gpt40_api,1,GPT-4.0,50,50,42,50,50,50,50

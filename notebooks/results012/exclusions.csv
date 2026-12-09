@@ -1,0 +1,14 @@
+cohort,eligible,invalid_or_all_zero_rates,superseded_by_current_gutenberg_id
+arxiv,566,5,0
+claude,999,16,0
+gemini,1043,2,0
+gpt35_legacy,99,1,0
+gpt40_api,50,0,0
+gpt40_legacy,41,0,0
+gpt4o_api,343,0,0
+gpt4o_legacy,98,0,0
+gpt5,219,0,0
+gutenberg,4728,46,0
+gutenberg_legacy,1,0,405
+loc_pd,77,24,0
+us_pd,93,6,0
