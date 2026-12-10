@@ -244,6 +244,46 @@ four observations in each component, hence at least eight symbols
 overall. Test longer, well-supported anchors on longer streams before
 interpreting this as a failure for all sync-word lengths.
 
+### Interleaved XOR: choose the word separately on each path
+
+The known-rate suite above freezes words across paths. This separate test
+instead freezes the **selection rule** and chooses a new word on each path.
+[Run the new experiment](synthetic_benchmarks/run_per_path_xor.py) from
+`synthetic_benchmarks/` with:
+
+```bash
+./run_per_path_xor.py --out interleaved-per-path-results
+```
+
+Three fresh paths were tested at nested lengths 50k, 250k and 1M. Each path
+is split in half. Candidates must occur at least 50 times with a following
+symbol in both halves. For each word length, screen the two empirical
+next-symbol probability extremes and the best-supported word. For each
+length cap, take the four lowest whole-path estimates at depth 20k and
+choose the one that minimizes the **larger** of its two half-path medians.
+The theory value is not used to select words. Report the selected
+whole-path medians at 20k and 200k candidates. This is a screened search,
+not exhaustive over all words. Half-path agreement is part of selection,
+not independent validation. Prefixes from the same path are not independent.
+
+| Symbols | Up to 5 letters: median (MAE) | Up to 10 letters: median (MAE) | Known-phase anchor: median |
+| ---: | ---: | ---: | ---: |
+| 50,000 | 0.8655 (0.1675) | 0.6988 (0.0424) | insufficient support |
+| 250,000 | 0.8474 (0.1476) | 0.7350 (0.0545) | 0.5975 |
+| 1,000,000 | 0.8179 (0.1224) | 0.6878 (0.0216) | 0.5786 |
+
+The table uses depth 200k, three paths per row, and true rate 2/3. At
+1M symbols, the longer-word per-path estimates were 0.6878, 0.6889 and
+0.6453; all three selected words were nine letters, with 685–697
+occurrences in the less-supported half. Longer-word selection improved
+absolute error in all nine paired comparisons at both tested depths.
+Its error was smallest at 1M but did not decrease monotonically.
+Separately, an eligible word that uniquely pins both phases can still
+give a biased estimate, as shown by the known-phase diagnostic. This
+supports a role for longer, better-supported words, not the claim that
+more data or perfect synchronization alone removes bias. See the
+[path-level results](synthetic_benchmarks/per_path_xor_summary.csv).
+
 ### Next test: equal entropy, different dependence
 
 Defer additional Lorenz relabeling and sync sweeps. The next priority is an
