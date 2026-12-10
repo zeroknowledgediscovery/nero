@@ -163,6 +163,37 @@ replicate (3,030–3,244), since the additional parity bit is forced. Yet
 the estimates shift from about 0.642 to 0.700 as the word boundary moves.
 The sensitivity is not explained by fewer sync-word occurrences alone.
 
+### Exhaustive five-letter XOR synchronization sweep
+
+Ran all 32 binary words on the 150,000-symbol XOR run 01 with `nero_new`,
+`-d 2000000 -M 40 -x 0 -R 1 --shared-counts`. Estimates are medians over
+cutoffs 0–40 in bits/symbol. An even-parity check for each possible block
+alignment gives the possible positions of the next bit: 0 = first fresh
+bit, 1 = second fresh bit, 2 = XOR parity bit.
+
+| Possible next positions | Words | Run-01 estimate range |
+| --- | --- | ---: |
+| none | `aabaa`, `abaab`, `baaba`, `bbbbb` | unsupported |
+| {2} | `aaaba`, `abbbb`, `babaa`, `bbaab` | 0.64131–0.64224 |
+| {1} | `aabbb`, `ababa`, `baaab`, `bbbaa` | 0.67226–0.67459 |
+| {0} | `aabab`, `abaaa`, `baabb`, `bbbba` | 0.69979–0.70040 |
+| {1, 2} | `aaaab`, `abbaa`, `babbb`, `bbaba` | 0.74163–0.74255 |
+| {0, 2} | `aaabb`, `abbba`, `babab`, `bbaaa` | 0.75360–0.75516 |
+| {0, 1} | `aabba`, `ababb`, `baaaa`, `bbbab` | 0.77159–0.77484 |
+| {0, 1, 2} | `aaaaa`, `abbab`, `babba`, `bbabb` | 0.80244–0.80599 |
+
+The theoretically impossible words were absent; their zero outputs are
+excluded. The 28 supported estimates have median 0.74200 and IQR
+0.67449–0.77174. A separate sweep of all 32 words on all six archived
+runs at 20,000 candidates preserved the one-, two-, and three-phase
+ordering in the per-word medians across runs (ranges 0.63832–0.70035,
+0.74133–0.77355, and 0.80439–0.80480, respectively).
+`ababa` was nearest to 2/3 on run 01 (0.67226) and by across-seed
+median in the reduced-depth sweep (0.67301). The smallest supported
+estimate was `bbaab` (0.64131), not the closest. Both phase purity and
+which phase is selected matter. This exploratory sweep is not an
+independent test of the selected word.
+
 ### Next test: equal entropy, different dependence
 
 Defer additional Lorenz relabeling and sync sweeps. The next priority is an
