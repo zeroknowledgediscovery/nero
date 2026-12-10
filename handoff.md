@@ -1,5 +1,81 @@
-# NERO handoff — Notebooks 010, 011, 012
-Updated 2026-12-09. This is the authoritative continuation note for the NERO notebook analysis.
+# NERO handoff
+Updated 2026-12-10. This is the continuation note for the binary, benchmarks, and notebook analysis. Update it when a run, code change, or decision affects the next step.
+
+## Non-language benchmarks and `nero_new` (2026-12-10)
+
+- The original `bin/nero` is unchanged. Use `bin/nero_new` (Linux x86-64,
+  commit `b8493cf83646daa80f9dc75fdf3dac9e8a714a1c`) for new sweeps. It
+  fixes cutoff ordering under OpenMP and adds opt-in `--shared-counts` for
+  fixed-sync, uncropped raw input. With fixed settings and a 20,000-candidate
+  cap, all 41 output values matched the shipped single-thread binary on the
+  first IID, XOR, Lorenz, symbol-surrogate and prose tests. This does not
+  establish cutoff order in historical notebook vectors.
+- [Pilot commands](synthetic_benchmarks/README.md#quick-test-with-nero_new).
+  The four-input run was reproduced on Lightsabr: IID **0.996**, XOR
+  **0.794**, Lorenz original **0.931**, Lorenz ordinal-symbol IAAFT **0.848**
+  bits/symbol (medians; 8,192 symbols for Lorenz).
+
+### Full shipped matrix
+
+Ran all **66** checked-in streams from archive commit
+`d62f384cce923b2c00c64890ecd366241c79861d` using `-w 0 -x 0 -R 1 -d 20000 -M 40 --shared-counts`.
+All returned 41 values. Reproduce from `synthetic_benchmarks/`:
+
+```bash
+(
+  set -euo pipefail
+  work=$(mktemp -d /tmp/nero-matrix.XXXXXX)
+  tar -xf symbols.tar -C "$work"
+  export OMP_NUM_THREADS=1 OMP_THREAD_LIMIT=1
+  for gz in "$work"/{binary,lorenz}/*.txt.gz; do
+    txt=${gz%.gz}
+    gzip -dc "$gz" > "$txt"
+    ../bin/nero_new -f "$txt" -w 0 -x 0 -R 1 -d 20000 -M 40 \
+      --shared-counts -o "${txt%.txt}.json"
+  done
+  printf 'Full profiles: %s\n' "$work"
+)
+```
+
+Across six independent runs, IID medians range **0.99565–0.99595** (truth
+1), and XOR medians **0.79389–0.79456** (truth 2/3). The dependence signal
+replicates, but so does the upward XOR bias.
+
+For Lorenz, the entries below are the median across runs of the **paired
+difference** (original profile median minus surrogate profile median).
+The lengths are nested within each trajectory, not independent samples.
+
+| Symbols | Ordinal-symbol IAAFT: difference | Positive pairs | Continuous IAAFT: difference | Positive pairs |
+| ---: | ---: | ---: | ---: | ---: |
+| 8,192 | +0.0268 | 4/6 | −0.0456 | 0/6 |
+| 32,768 | −0.0583 | 0/6 | −0.0982 | 0/6 |
+| 65,536 | −0.0695 | 0/6 | −0.1087 | 0/6 |
+
+The first positive Lorenz result does not generalize in direction across
+lengths. These are descriptive comparisons with one surrogate of each type
+per cell, not a significance test or an estimate of true Lorenz entropy.
+The ordinal-symbol control matches counts and approximately matches ordinal
+autocorrelation, not the full categorical transition matrix. The continuous
+control is a sensitivity check, not a replacement for the symbol control.
+
+### Next tests
+
+1. **Localize the XOR bias.** Compare equal-length prefixes of 15k, 50k
+   and 150k across seeds, both sync symbols (`-w 0` and `-w 1`), and
+   multiple sync-prefix lengths. Inspect the 41 values with support and
+   context depth before interpreting a median as calibrated entropy.
+2. **Test the Lorenz sign reversal.** Plot the paired differences and
+   cutoff profiles by length, then repeat selected pairs at higher
+   candidate budgets and with alternate fixed sync symbols. Use multiple
+   independent surrogates per trajectory and add a separate control
+   preserving the full categorical first-order transition counts.
+3. **Test whether the full profile adds information.** Compare median
+   versus ordered profile on known-entropy processes, including two with
+   the same true entropy but different memory (phase-randomized XOR and a
+   symmetric binary Markov chain with transition probability chosen so its
+   binary entropy is 2/3). Then compare the representations on Lorenz,
+   holding out entire trajectories and keeping nested lengths together.
+
 
 ## Notebook 013 — cutoff-response geometry (2026-12-09)
 
