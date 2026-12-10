@@ -382,6 +382,38 @@ documents; median gap was 0.134 among its eight complete pairs,
 versus 0.024 for `e` across ten complete pairs. Keep `q` as an explicit
 legacy low-scoring reference, not as a universally stable or calibrated default.
 
+### Supported candidates below `q`, selected per English document
+
+Extended the search to each of the ten fixed 80,000-symbol windows.
+Per window, screened observed strings of lengths 1–5 (up to twelve per
+length by lowest worst-half next-symbol entropy, plus `q`). Required
+at least 15 occurrences with a next symbol in each half and total
+support at least the larger of 45 and the `q` count (the baseline
+itself was exempt). Screened at depth 20k and rechecked the five lowest
+fully supported candidates plus `q` at depth 2M. A win requires a
+lower median than `q` on the whole window (cutoffs 0–40) **and each
+half** (cutoffs 0–10), with all cutoffs positive.
+
+| Sample | q median | Lowest confirmed winner | Winner median | Winner count |
+| --- | ---: | --- | ---: | ---: |
+| arXiv 0704.2239v3 | 1.085 | `fun` | 0.090 | 97 |
+| Claude 0 | 0.746 | `elec` | 0.246 | 174 |
+| Claude 10 | 0.970 | `erfo` | 0.267 | 89 |
+| Gemini 0 | 0.842 | `from` | 0.673 | 83 |
+| Gemini 10 | 0.694 | none | | |
+| GPT-5 0 | 0.682 | none | | |
+| GPT-5 10 | 0.911 | `som` | 0.539 | 102 |
+| Gutenberg 1342 | 1.003 | `z` | 0.496 | 82 |
+| Gutenberg 2701 | 1.143 | none | | |
+| Gutenberg 84 | 1.045 | none | | |
+
+Six of ten windows had a supported winner, including four of six AI
+windows. This was a screened search, not exhaustive. The two halves
+participated in screening the candidates, so this is a consistency
+check, not independent validation. A lower score does not establish
+whole-document accuracy; some candidates are locally predictable
+fragments of repeated words.
+
 ### Next test: equal entropy, different dependence
 
 Defer additional Lorenz relabeling and sync sweeps. The next priority is an
