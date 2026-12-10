@@ -65,6 +65,25 @@ The ordinal-symbol control matches counts and approximately matches ordinal
 autocorrelation, not the full categorical transition matrix. The continuous
 control is a sensitivity check, not a replacement for the symbol control.
 
+### Lightsabr full Lorenz check at 1,000,000 candidates
+
+All 36 profiles used the same `-w 0 -x 0 -R 1 -M 40 --shared-counts` settings
+as the 20,000-candidate matrix. Entries are original minus ordinal-symbol
+IAAFT surrogate in bits/symbol, calculated from the profile medians.
+The values below are from the reported Lightsabr output, rounded to four decimals.
+
+| Symbols | Run 01 | Run 02 | Run 03 | Run 04 | Run 05 | Run 06 | Median gap | Positive pairs |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 8,192 | +0.0220 | −0.0831 | −0.0754 | −0.0389 | −0.0235 | −0.0660 | −0.0525 | 1/6 |
+| 32,768 | −0.1903 | −0.1476 | −0.1474 | −0.1912 | −0.1576 | −0.1728 | −0.1651 | 0/6 |
+| 65,536 | −0.1897 | −0.1877 | −0.2051 | −0.1866 | −0.1956 | −0.2132 | −0.1927 | 0/6 |
+
+The negative long-stream gaps persist at the larger budget and increase
+in magnitude. Only the first short pilot pair remains positive. Next,
+repeat exactly this matrix using `-w 1` (symbol `b`) to isolate sensitivity
+to the synchronization symbol. Do not interpret the paired gaps as true
+entropy-rate differences or an inferential test.
+
 ### Next tests
 
 1. **Localize the XOR bias.** Compare equal-length prefixes of 15k, 50k
