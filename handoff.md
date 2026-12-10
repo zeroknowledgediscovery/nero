@@ -284,6 +284,43 @@ supports a role for longer, better-supported words, not the claim that
 more data or perfect synchronization alone removes bias. See the
 [path-level results](synthetic_benchmarks/per_path_xor_summary.csv).
 
+### English sync-letter pilot: Gutenberg and arXiv
+
+Ran `nero_new` on the actual [Gutenberg ebook 84, Frankenstein](https://www.gutenberg.org/ebooks/84)
+and [arXiv:0704.2239v3, Studying Reionization with Ly-alpha Emitters](https://arxiv.org/abs/0704.2239v3).
+The IDs are present in the repository's current Gutenberg entropy results
+and legacy arXiv table, respectively. The exact historical arXiv version
+and input normalization were not verified. This is a new matched-window
+comparison, not a reproduction of the stored paper scores.
+
+For each text, retain the first 80,000 normalized symbols after beginning
+the book's first letter or the arXiv abstract. The arXiv version was
+extracted with `pdftotext`. Lowercase, retain ASCII letters and whitespace,
+collapse whitespace to single spaces, and pass one raw line to NERO.
+The same window was used for every letter. Test `q` (default), `e` and `t`
+(common controls), and four letters drawn with Python seed 20261210,
+excluding those three: `u,k,r,i`. All sweeps had one rerun, no crop,
+`-M 40 --shared-counts`, and returned 41 nonzero values.
+
+| Sync | Gutenberg count | Gutenberg median, 200k / 2M | arXiv count | arXiv median, 200k / 2M |
+| --- | ---: | ---: | ---: | ---: |
+| q | 84 | 1.103 / 1.045 | 87 | 1.138 / 1.085 |
+| e | 8710 | 2.782 / 2.749 | 8055 | 2.537 / 2.422 |
+| t | 5753 | 2.408 / 2.392 | 6314 | 2.185 / 2.167 |
+| u | 1942 | 2.843 / 2.836 | 2040 | 2.102 / 1.955 |
+| k | 281 | 2.089 / 2.089 | 258 | 2.616 / 2.616 |
+| r | 3955 | 2.941 / 2.916 | 3770 | 2.450 / 2.413 |
+| i | 4704 | 2.720 / 2.664 | 5912 | 2.357 / 2.240 |
+
+Units are bits per normalized symbol; counts include only occurrences with
+a following symbol. At both budgets, the arXiv sample is higher for
+`q` and `k`, but lower for the other five letters. NERO matches the
+letter anywhere, not at sentence boundaries. In this Gutenberg window,
+all 84 `q`s are followed by `u`; in the arXiv window that holds for
+74 of 87. This is consistent with `q` conditioning on a constrained
+local context, not proof that it calibrates the entropy rate. Do not infer
+a corpus difference from these two examples.
+
 ### Next test: equal entropy, different dependence
 
 Defer additional Lorenz relabeling and sync sweeps. The next priority is an
