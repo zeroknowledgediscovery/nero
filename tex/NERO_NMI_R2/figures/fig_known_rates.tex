@@ -1,0 +1,42 @@
+
+\begin{tikzpicture}
+\definecolor{nhistbase}{HTML}{627085}
+\definecolor{nhistfive}{HTML}{287B86}
+\definecolor{nhistten}{HTML}{214C9A}
+\begin{groupplot}[
+  group style={group size=3 by 2,horizontal sep=1.05cm,vertical sep=0.92cm,
+    xlabels at=edge bottom,xticklabels at=edge bottom,ylabels at=edge left,yticklabels at=edge left},
+  width=4.35cm,height=2.50cm,scale only axis,axis lines=left,
+  tick label style={font=\scriptsize},label style={font=\small\bfseries},
+  xtick={-30,-20,-10,0,10,20,30},ylabel={Path count},
+  ytick distance=10,ymajorgrids,grid style={gray!24},
+  title style={at={(0,1.02)},anchor=south west,font=\small\bfseries},
+  enlarge x limits=false,clip mode=individual,
+xmin=-37,xmax=37,ymin=0,ymax=40]
+\nextgroupplot[title={Fixed letter a}]
+\addplot[ybar,bar width=2,draw=white,line width=.2pt,fill=nhistbase] table[x=bin,y=count,col sep=comma] {data/known_hist_0.csv};
+\draw[dashed,black!70] (axis cs:0,0)--(axis cs:0,40);
+\node[anchor=north east,font=\scriptsize,fill=white,inner sep=1pt] at (rel axis cs:.99,.98) {50,000 symbols: 60/60};
+\nextgroupplot[title={Per path, $|w|\leq 5$}]
+\addplot[ybar,bar width=2,draw=white,line width=.2pt,fill=nhistfive] table[x=bin,y=count,col sep=comma] {data/known_hist_1.csv};
+\draw[dashed,black!70] (axis cs:0,0)--(axis cs:0,40);
+\node[anchor=north east,font=\scriptsize,fill=white,inner sep=1pt] at (rel axis cs:.99,.98) {50,000 symbols: 60/60};
+\nextgroupplot[title={Per path, $|w|\leq 10$}]
+\addplot[ybar,bar width=2,draw=white,line width=.2pt,fill=nhistten] table[x=bin,y=count,col sep=comma] {data/known_hist_2.csv};
+\draw[dashed,black!70] (axis cs:0,0)--(axis cs:0,40);
+\node[anchor=north east,font=\scriptsize,fill=white,inner sep=1pt] at (rel axis cs:.99,.98) {50,000 symbols: 56/60};
+\nextgroupplot[title={}]
+\addplot[ybar,bar width=2,draw=white,line width=.2pt,fill=nhistbase] table[x=bin,y=count,col sep=comma] {data/known_hist_3.csv};
+\draw[dashed,black!70] (axis cs:0,0)--(axis cs:0,40);
+\node[anchor=north east,font=\scriptsize,fill=white,inner sep=1pt] at (rel axis cs:.99,.98) {500,000 symbols: 60/60};
+\nextgroupplot[title={}]
+\addplot[ybar,bar width=2,draw=white,line width=.2pt,fill=nhistfive] table[x=bin,y=count,col sep=comma] {data/known_hist_4.csv};
+\draw[dashed,black!70] (axis cs:0,0)--(axis cs:0,40);
+\node[anchor=north east,font=\scriptsize,fill=white,inner sep=1pt] at (rel axis cs:.99,.98) {500,000 symbols: 60/60};
+\nextgroupplot[title={}]
+\addplot[ybar,bar width=2,draw=white,line width=.2pt,fill=nhistten] table[x=bin,y=count,col sep=comma] {data/known_hist_5.csv};
+\draw[dashed,black!70] (axis cs:0,0)--(axis cs:0,40);
+\node[anchor=north east,font=\scriptsize,fill=white,inner sep=1pt] at (rel axis cs:.99,.98) {500,000 symbols: 58/60};
+\end{groupplot}
+\node[anchor=north,font=\small\bfseries] at ([yshift=-.50cm]group c2r2.south) {Signed error (\% of true rate)};
+\end{tikzpicture}

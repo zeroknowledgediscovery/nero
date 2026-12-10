@@ -1,0 +1,12 @@
+index,feature,auc
+0,base46,.828331
+1,base_plus_distribution,.852021
+2,distribution_only,.849289
+3,all172,.848040
+4,without_base,.849748
+5,without_relative,.849742
+6,without_distribution,.845059
+7,sparsity_only,.506257
+8,relative_only,.683885
+9,local_only,.826024
+10,global_only,.823289

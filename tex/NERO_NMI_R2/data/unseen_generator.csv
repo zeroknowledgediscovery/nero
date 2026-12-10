@@ -1,0 +1,7 @@
+index,generator,auc
+0,Claude,.747321
+1,GPT-3.5,.844453
+2,GPT-4.0,.546778
+3,GPT-4o,.850665
+4,GPT-5,.631907
+5,Gemini,.828578
