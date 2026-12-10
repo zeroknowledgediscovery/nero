@@ -19,6 +19,8 @@ Updated 2026-12-10. This is the continuation note for the binary, benchmarks, an
   From `synthetic_benchmarks/`, `./run_pilot.sh --test xor -w both -d 1000000 -M 40`
   runs one XOR input with both sync symbols. Omit `--test xor` to include
   IID and the 8,192-symbol Lorenz pair. The runner requires no Python.
+  Both benchmark runners accept a sync word such as `-w ab` or `-w 0,1`,
+  which they pass as `nero_new -w 0 1`. They warn if the word is absent.
 - **1,000,000-candidate Lightsabr check** (`-M 40`, same pilot inputs):
   IID **0.996**, XOR **0.796**, Lorenz original **0.882**, Lorenz surrogate
   **0.860**. The Lorenz difference remained positive for this pair, but

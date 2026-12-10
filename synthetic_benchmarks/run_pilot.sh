@@ -6,13 +6,16 @@ usage() {
 Usage: run_pilot.sh [options]
   -d, --depth N       Candidate budget (default: 20000)
   -M, --max-cutoff N  Inclusive maximum cutoff (default: 40)
-  -w, --sync CODE     0 (a), 1 (b), or both (default: 0)
+  -w, --sync WORD     Letters (ab), codes (0,1), or both (default: 0)
   --test NAME         all, xor, iid, or lorenz (default: all)
   --run N             Replicate 1–6 (default: 1)
   -o, --out DIR       New output directory; omit for a temporary directory
   -h, --help          Show this help
 USAGE
 }
+here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+source "$here/sync_args.sh"
+
 die() { echo "$*" >&2; exit 2; }
 
 depth=20000
@@ -35,7 +38,8 @@ while (( $# )); do
             *) max_cutoff=$((10#$2)) ;;
           esac ;;
         -w|--sync)
-          case "$2" in 0|1|both) sync=$2 ;; *) die "$1 must be 0, 1, or both" ;; esac ;;
+          [[ $2 == both ]] || parse_sync_word "$2" || die "$1 expects letters, comma-separated codes 0–25, or both"
+          sync=$2 ;;
         --test)
           case "$2" in all|xor|iid|lorenz) test_set=$2 ;; *) die "$1 must be all, xor, iid, or lorenz" ;; esac ;;
         --run)
@@ -50,7 +54,6 @@ while (( $# )); do
   esac
 done
 
-here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 bin="$here/../bin/nero_new"
 archive="$here/symbols.tar"
 [[ -x $bin ]] || die "Executable not found: $bin"
@@ -106,13 +109,17 @@ profile_median() {
 export OMP_NUM_THREADS=1 OMP_THREAD_LIMIT=1
 if [[ $sync == both ]]; then syncs=(0 1); else syncs=("$sync"); fi
 for code in "${syncs[@]}"; do
+  parse_sync_word "$code"
   target=$out
   [[ $sync != both ]] || target="$out/sync-$code"
-  printf 'Candidate depth: %s; cutoffs: 0–%s; sync: %s\n' "$depth" "$max_cutoff" "$code"
+  printf 'Candidate depth: %s; cutoffs: 0–%s; sync: %s (codes: %s)\n' "$depth" "$max_cutoff" "$sync_word" "${sync_codes[*]}"
   for input in "${inputs[@]}"; do
     profile="$target/$input.json"
     mkdir -p -- "$(dirname -- "$profile")"
-    "$bin" -f "$out/$input.txt" -w "$code" -x 0 -R 1 -d "$depth" \
+    if ! grep -Fq -- "$sync_word" "$out/$input.txt"; then
+      echo "Warning: sync word $sync_word is absent from $input; zero rates are unsupported" >&2
+    fi
+    "$bin" -f "$out/$input.txt" -w "${sync_codes[@]}" -x 0 -R 1 -d "$depth" \
       -M "$max_cutoff" --shared-counts -o "$profile"
     median=$(profile_median "$profile") ||
       die "Expected $((max_cutoff+1)) valid cutoff values in $profile"

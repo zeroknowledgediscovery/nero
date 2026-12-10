@@ -6,7 +6,7 @@ usage() {
 Usage: run_lorenz_sweep.sh [options]
   -d, --depth N       Candidate budget (default: 1000000)
   -M, --max-cutoff N  Inclusive maximum cutoff (default: 40)
-  -w, --sync N        Use symbol a–h as 0–7 (default: 0, symbol a)
+  -w, --sync WORD     Letters (ab) or codes (0,1); default: 0 (a)
   --run N             One trajectory, 1–6; omit for all six
   --length N          One length, 8192, 32768, or 65536; omit for all three
   --control TYPE      symbol or continuous (default: symbol)
@@ -14,6 +14,9 @@ Usage: run_lorenz_sweep.sh [options]
   -h, --help          Show this help
 USAGE
 }
+here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+source "$here/sync_args.sh"
+
 die() { printf '%s\n' "$*" >&2; exit 2; }
 
 depth=1000000
@@ -37,7 +40,7 @@ while (( $# )); do
             *) max_cutoff=$((10#$2)) ;;
           esac ;;
         -w|--sync)
-          [[ $2 =~ ^[0-7]$ ]] || die "$1 requires a symbol code from 0 to 7"
+          parse_sync_word "$2" || die "$1 expects letters or comma-separated codes 0–25"
           sync=$2 ;;
         --run)
           [[ $2 =~ ^0?[1-6]$ ]] || die "$1 must be 1–6"
@@ -59,7 +62,6 @@ while (( $# )); do
   esac
 done
 
-here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 bin="$here/../bin/nero_new"
 archive="$here/symbols.tar"
 [[ -x $bin ]] || die "Executable not found: $bin"
@@ -81,16 +83,20 @@ for run in "${runs[@]}"; do
   done
 done
 tar -xf "$archive" -C "$out" -- "${inputs[@]}"
+parse_sync_word "$sync"
 export OMP_NUM_THREADS=1 OMP_THREAD_LIMIT=1
-printf 'Depth: %s; cutoffs: 0–%s; sync: %s; control: %s\n' "$depth" "$max_cutoff" "$sync" "$control"
+printf 'Depth: %s; cutoffs: 0–%s; sync: %s (codes: %s); control: %s\n' "$depth" "$max_cutoff" "$sync_word" "${sync_codes[*]}" "$control"
 for gz in "${inputs[@]}"; do
   f="$out/${gz%.txt.gz}"
   gzip -dc "$out/$gz" > "$f.txt"
-  "$bin" -f "$f.txt" -w "$sync" -x 0 -R 1 -d "$depth" \
+  if ! grep -Fq -- "$sync_word" "$f.txt"; then
+    echo "Warning: sync word $sync_word is absent from $gz; zero rates are unsupported" >&2
+  fi
+  "$bin" -f "$f.txt" -w "${sync_codes[@]}" -x 0 -R 1 -d "$depth" \
     -M "$max_cutoff" --shared-counts -o "$f.json"
 done
 
-python3 - "$out" "$depth" "$max_cutoff" "$sync" "$control" "$suffix" "${runs[*]}" "${lengths[*]}" <<'PY'
+python3 - "$out" "$depth" "$max_cutoff" "$sync_word" "${sync_codes[*]}" "$control" "$suffix" "${runs[*]}" "${lengths[*]}" <<'PY'
 import csv
 import json
 import math
@@ -98,7 +104,8 @@ import statistics
 import sys
 from pathlib import Path
 
-out, depth, max_cutoff, sync, control, suffix, runs, lengths = sys.argv[1:]
+out, depth, max_cutoff, sync_word, sync, control, suffix, runs, lengths = sys.argv[1:]
+sync_codes = list(map(int, sync.split()))
 out = Path(out)
 max_cutoff = int(max_cutoff)
 runs, lengths = runs.split(), lengths.split()
@@ -126,7 +133,8 @@ with (out / "median_gaps.csv").open("w", newline="") as mf, (out / "cutoff_gaps.
         print(f"{int(n):7d}   " + "  ".join(row))
 
 (out / "run_settings.json").write_text(json.dumps({
-    "depth": int(depth), "max_cutoff": max_cutoff, "sync": int(sync),
+    "depth": int(depth), "max_cutoff": max_cutoff, "sync": sync_codes[0] if len(sync_codes) == 1 else sync_codes,
+    "sync_word": sync_word, "sync_codes": sync_codes,
     "control": control, "runs": [int(r) for r in runs],
     "lengths": [int(n) for n in lengths], "reruns": 1, "crop": False,
     "shared_counts": True,
