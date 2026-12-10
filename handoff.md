@@ -107,12 +107,15 @@ first-pair benchmark (+0.0220). At **1,000,000 candidates with sync `b`**
 (`-w 1`), the full ordinal-symbol matrix produced all 36 profiles and
 738 paired cutoff rows. Median gaps across trajectories were **−0.4908**
 at 8,192, **−0.5636** at 32,768, and **−0.5782** at 65,536, with **0/6**
-positive pairs at each length. The long-stream direction persists across
+positive pairs at each length. An independent Lightsabr run reproduced all
+18 sync-`b` gaps to the four digits displayed. The long-stream direction persists across
 both tested sync symbols, but the magnitude changes substantially. For
 run 01 at 8,192 symbols, switching from `a` to `b` changed the gap from
 +0.0220 to −0.5073. Treat the output as a fixed-sync profile comparison,
-not a sync-invariant entropy estimate. Next, inspect per-cutoff support
-and use known-entropy controls to test a pre-specified way to handle sync
+not a sync-invariant entropy estimate. Next, swap labels `a` and `b` in the same input and remap the sync symbol
+accordingly. The selected sync events then stay identical; a change exposes
+sensitivity to symbol numbering in the finite search. Inspect per-cutoff
+support and use known-entropy controls to test a pre-specified way to handle sync
 before treating the Lorenz separation as a general result.
 
 ### Next tests
