@@ -75,14 +75,45 @@ The values below are from the reported Lightsabr output, rounded to four decimal
 | Symbols | Run 01 | Run 02 | Run 03 | Run 04 | Run 05 | Run 06 | Median gap | Positive pairs |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 8,192 | +0.0220 | −0.0831 | −0.0754 | −0.0389 | −0.0235 | −0.0660 | −0.0525 | 1/6 |
-| 32,768 | −0.1903 | −0.1476 | −0.1474 | −0.1912 | −0.1576 | −0.1728 | −0.1651 | 0/6 |
+| 32,768 | −0.1903 | −0.1476 | −0.1474 | −0.1912 | −0.1576 | −0.1728 | −0.1652 | 0/6 |
 | 65,536 | −0.1897 | −0.1877 | −0.2051 | −0.1866 | −0.1956 | −0.2132 | −0.1927 | 0/6 |
 
 The negative long-stream gaps persist at the larger budget and increase
 in magnitude. Only the first short pilot pair remains positive. Next,
-repeat exactly this matrix using `-w 1` (symbol `b`) to isolate sensitivity
-to the synchronization symbol. Do not interpret the paired gaps as true
+compare this against the `-w 1` run below to isolate sensitivity to the
+synchronization symbol. Do not interpret the paired gaps as true
 entropy-rate differences or an inferential test.
+
+### Parameterized Lorenz runner
+
+From `synthetic_benchmarks/`:
+
+```bash
+./run_lorenz_sweep.sh -d 1000000 -M 40 -w 0 --out lorenz-1m-a
+./run_lorenz_sweep.sh -d 1000000 -M 40 -w 1 --out lorenz-1m-b
+```
+
+[`run_lorenz_sweep.sh`](synthetic_benchmarks/run_lorenz_sweep.sh) defaults
+to all six runs and all three lengths, with the ordinal-symbol surrogate.
+Use `--run 1 --length 8192` to try one pair first, or
+`--control continuous` for the separate continuous IAAFT sensitivity
+check. `-M` is inclusive. Cropping remains off and reruns remain at one.
+The output directory must be new; omit `--out` for a fresh temporary
+directory. Outputs include both JSON profiles, `median_gaps.csv`,
+`cutoff_gaps.csv` (one row per cutoff and pair), and `run_settings.json`.
+
+Validated the runner on both surrogate types and confirmed the `-w 0`
+first-pair benchmark (+0.0220). At **1,000,000 candidates with sync `b`**
+(`-w 1`), the full ordinal-symbol matrix produced all 36 profiles and
+738 paired cutoff rows. Median gaps across trajectories were **−0.4908**
+at 8,192, **−0.5636** at 32,768, and **−0.5782** at 65,536, with **0/6**
+positive pairs at each length. The long-stream direction persists across
+both tested sync symbols, but the magnitude changes substantially. For
+run 01 at 8,192 symbols, switching from `a` to `b` changed the gap from
++0.0220 to −0.5073. Treat the output as a fixed-sync profile comparison,
+not a sync-invariant entropy estimate. Next, inspect per-cutoff support
+and use known-entropy controls to test a pre-specified way to handle sync
+before treating the Lorenz separation as a general result.
 
 ### Next tests
 
