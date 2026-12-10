@@ -70,6 +70,39 @@ Six separately initialized simulations use `(sigma, rho, beta)=(10,28,8/3)`. The
 
 The Lorenz system is a synthetic nonlinear dynamical system. These data do not establish a true Lorenz entropy rate, show that a difference is due to a particular mechanism, or substitute for independent real flow runs. This pilot has one surrogate of each type per length/run; generate more independently seeded surrogates before treating it as a formal surrogate-data significance test.
 
+## Known-rate sync selection suite
+
+Run from this folder with the checked-in `nero_new` and Python 3
+(standard library only):
+
+```bash
+./run_known_rate_suite.py --out known-rate-results
+```
+
+This generates seven processes with analytic rates: fair and biased
+IID coins, two stationary symmetric Markov chains, and adjacent,
+interleaved, and biased XOR blocks. The matched Markov chain and the
+two fair XOR constructions all have rate 2/3 bit/symbol. The adjacent
+and interleaved XOR streams also both have fair, pairwise-independent
+bits, but their XOR constraints occur at different lags.
+
+The runner screens every binary word of lengths 1–5 that meets the
+minimum support on all calibration seeds. It freezes four rules before
+scoring fresh seeds: fixed `a`, a supported robust minimum of the
+calibration rates, an average of three low-ranked words, and an average
+of short words near the next-symbol probability extremes. It evaluates
+the same selected words at both candidate depths. No rule uses the
+known entropy value for selection.
+
+Use `--help` for options including `--depth`, `--check-depth`,
+`--max-cutoff`, `--max-word`, `--min-support`, and seed counts.
+Use `--process xor_adjacent` for a single-process run. The destination
+must be new. It contains the generated streams, full JSON cutoff
+profiles, frozen selections, held-out seed estimates, and `summary.csv`.
+See [the checked-in summary](known_rate_summary.csv) and
+[handoff](../handoff.md#known-rate-suite-held-out-sync-selection) for the
+reference run and interpretation.
+
 ## Use and reproduce
 
 Symbol streams are gzip-compressed single ASCII runs, with no headers or blank lines. From the repo root:
