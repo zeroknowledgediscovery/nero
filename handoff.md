@@ -321,6 +321,33 @@ all 84 `q`s are followed by `u`; in the arXiv window that holds for
 local context, not proof that it calibrates the entropy rate. Do not infer
 a corpus difference from these two examples.
 
+### Beat the default `q` on each English path
+
+Screened 27 observed sync words of length 1–3 per text on the same
+80,000-symbol windows. Candidates were chosen for low worst-half empirical
+next-symbol entropy with at least 60 total occurrences and 22 per half
+for the screening rule; standard reference words were also included if
+they met the full-window count. Ranked the supported whole-window
+medians at depth 200k, then tested the six lowest per text plus `q`
+at depth 2M, on the whole window (cutoffs 0–40) and each half separately
+(cutoffs 0–20). This is a screened search with a within-document check,
+not independent validation or an exhaustive word search.
+
+| Text | Word | Occurrences | Whole median | First half median | Second half median |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Gutenberg | `q` | 84 | 1.045 | 1.076 | 0.881 |
+| Gutenberg | `wit` | 143 | 1.200 | 1.102 | 1.152 |
+| arXiv | `q` | 87 | 1.085 | 0.883 | 1.067 |
+| arXiv | `za` | 157 | 0.083 | 0.113 | 0.024 |
+| arXiv | `fun` | 97 | 0.090 | 0.110 | 0.051 |
+
+No screened word beat `q` on the Gutenberg sample. Both arXiv candidates
+beat `q` in each half; their exact ranking changes with depth. The very
+low arXiv values have concrete lexical support: 152 of 157 `za`s are
+followed by `tion`, and 96 of 97 `fun`s by `ctio`. Thus even a stable
+rate minimum can correspond to a repeated local spelling pattern and
+does not on its own validate a whole-text entropy-rate estimate.
+
 ### Next test: equal entropy, different dependence
 
 Defer additional Lorenz relabeling and sync sweeps. The next priority is an
