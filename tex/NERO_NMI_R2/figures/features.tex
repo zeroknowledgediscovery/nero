@@ -1,0 +1,8 @@
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=2.0cm},width=6.1cm,height=5.2cm,xmin=.45,xmax=.9,xlabel={AUC},xbar,bar width=5pt,y dir=reverse,tick label style={font=\scriptsize},title style={font=\small\bfseries},xmajorgrids,grid style={gray!20}]
+\nextgroupplot[title={a. Cutoff geometry pilot},ytick={0,...,3},yticklabels={Base 46,Order-free 38,Geometry 133,Shuffled 133},ymin=-.5,ymax=3.5]
+\addplot[fill=teal!70!black,draw=none] table[x=paired_auc,y=index,col sep=comma]{data/geometry.csv};
+\nextgroupplot[title={b. Held-out generator},ytick={0,...,5},yticklabels={Claude,GPT-3.5,GPT-4,GPT-4o,GPT-5,Gemini},ymin=-.5,ymax=5.5]
+\addplot[fill=blue!65!black,draw=none] table[x=auc,y=index,col sep=comma]{data/unseen_generator.csv};
+\end{groupplot}
+\end{tikzpicture}

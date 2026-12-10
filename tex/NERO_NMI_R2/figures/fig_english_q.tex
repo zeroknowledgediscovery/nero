@@ -1,0 +1,95 @@
+
+\begin{tikzpicture}
+\begin{groupplot}[
+ group style={group size=2 by 1,horizontal sep=2.45cm},
+ width=6.35cm,scale only axis, axis on top,
+ xmin=-.5,xmax=25.5,axis x line*=top,axis y line*=left,
+ y dir=reverse, tick align=outside, tick style={draw=none},
+ tick label style={font=\scriptsize}, x tick label style={font=\scriptsize,inner sep=1pt},
+ title style={font=\small\bfseries,at={(0,1.10)},anchor=south west},
+ colormap={nerodelta}{rgb255=(40,94,151) rgb255=(247,249,251) rgb255=(170,56,42)},
+ point meta min=-2.5,point meta max=2.5,
+xtick={0,...,25},xticklabels={a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z}]
+\nextgroupplot[title={Human-authored ($n=20$)},height=5.700cm,ymin=-.5,ymax=29.5,ytick={3.5,10.5,16.5},yticklabels={{Gutenberg fiction},{Gutenberg nonfiction},{arXiv}}]
+\addplot[matrix plot*,mesh/cols=26,mesh/ordering=x varies,point meta=explicit,draw=none] table[x=x,y=y,meta=delta,col sep=comma] {data/q_matrix_0.csv};
+\fill[gray!18] (axis cs:-.5,2.5) rectangle (axis cs:25.5,3.5);
+\node[font=\tiny,text=black!62,inner sep=0pt] at (axis cs:8.5,3) {q incomplete};
+\fill[gray!18] (axis cs:24.5,-0.5) rectangle (axis cs:25.5,0.5);
+\node[font=\tiny,text=gray] at (axis cs:25,0) {$\times$};
+\fill[gray!18] (axis cs:24.5,3.5) rectangle (axis cs:25.5,4.5);
+\node[font=\tiny,text=gray] at (axis cs:25,4) {$\times$};
+\fill[gray!18] (axis cs:24.5,4.5) rectangle (axis cs:25.5,5.5);
+\node[font=\tiny,text=gray] at (axis cs:25,5) {$\times$};
+\fill[gray!18] (axis cs:24.5,5.5) rectangle (axis cs:25.5,6.5);
+\node[font=\tiny,text=gray] at (axis cs:25,6) {$\times$};
+\fill[gray!18] (axis cs:24.5,6.5) rectangle (axis cs:25.5,7.5);
+\node[font=\tiny,text=gray] at (axis cs:25,7) {$\times$};
+\fill[gray!18] (axis cs:8.5,7.5) rectangle (axis cs:9.5,8.5);
+\node[font=\tiny,text=gray] at (axis cs:9,8) {$\times$};
+\fill[gray!18] (axis cs:24.5,7.5) rectangle (axis cs:25.5,8.5);
+\node[font=\tiny,text=gray] at (axis cs:25,8) {$\times$};
+\fill[gray!18] (axis cs:24.5,8.5) rectangle (axis cs:25.5,9.5);
+\node[font=\tiny,text=gray] at (axis cs:25,9) {$\times$};
+\fill[gray!18] (axis cs:24.5,9.5) rectangle (axis cs:25.5,10.5);
+\node[font=\tiny,text=gray] at (axis cs:25,10) {$\times$};
+\fill[gray!18] (axis cs:24.5,10.5) rectangle (axis cs:25.5,11.5);
+\node[font=\tiny,text=gray] at (axis cs:25,11) {$\times$};
+\fill[gray!18] (axis cs:8.5,15.5) rectangle (axis cs:9.5,16.5);
+\node[font=\tiny,text=gray] at (axis cs:9,16) {$\times$};
+\fill[black!82] (axis cs:25,1) circle[radius=.56pt];
+\fill[black!82] (axis cs:9,10) circle[radius=.56pt];
+\fill[black!82] (axis cs:9,15) circle[radius=.56pt];
+\fill[black!82] (axis cs:25,16) circle[radius=.56pt];
+\draw[black!70,line width=.4pt] (axis cs:-.5,7.5)--(axis cs:25.5,7.5);
+\draw[black!70,line width=.4pt] (axis cs:-.5,13.5)--(axis cs:25.5,13.5);
+\draw[black!85,line width=.55pt] (axis cs:15.5,-.5) rectangle (axis cs:16.5,19.5);
+\nextgroupplot[title={Model-generated ($n=30$)},height=5.700cm,ymin=-.5,ymax=29.5,ytick={4.5,14.5,24.5},yticklabels={{Claude Sonnet 4},{Gemini 2.5 Pro},{GPT-5}},colorbar horizontal,colorbar style={width=4.25cm,height=.15cm,at={(rel axis cs:.5,-.12)},anchor=north,axis x line*=bottom,x dir=normal,y dir=normal,xlabel={Median minus q (bits/symbol)},xlabel style={font=\scriptsize,yshift=1pt},xticklabel style={font=\scriptsize}}]
+\addplot[matrix plot*,mesh/cols=26,mesh/ordering=x varies,point meta=explicit,draw=none] table[x=x,y=y,meta=delta,col sep=comma] {data/q_matrix_1.csv};
+\fill[gray!18] (axis cs:-.5,11.5) rectangle (axis cs:25.5,12.5);
+\node[font=\tiny,text=black!62,inner sep=0pt] at (axis cs:8.5,12) {q incomplete};
+\fill[gray!18] (axis cs:-.5,20.5) rectangle (axis cs:25.5,21.5);
+\node[font=\tiny,text=black!62,inner sep=0pt] at (axis cs:8.5,21) {q incomplete};
+\fill[gray!18] (axis cs:-.5,22.5) rectangle (axis cs:25.5,23.5);
+\node[font=\tiny,text=black!62,inner sep=0pt] at (axis cs:8.5,23) {q incomplete};
+\fill[gray!18] (axis cs:-.5,27.5) rectangle (axis cs:25.5,28.5);
+\node[font=\tiny,text=black!62,inner sep=0pt] at (axis cs:8.5,28) {q incomplete};
+\fill[gray!18] (axis cs:8.5,2.5) rectangle (axis cs:9.5,3.5);
+\node[font=\tiny,text=gray] at (axis cs:9,3) {$\times$};
+\fill[gray!18] (axis cs:8.5,5.5) rectangle (axis cs:9.5,6.5);
+\node[font=\tiny,text=gray] at (axis cs:9,6) {$\times$};
+\fill[gray!18] (axis cs:24.5,10.5) rectangle (axis cs:25.5,11.5);
+\node[font=\tiny,text=gray] at (axis cs:25,11) {$\times$};
+\fill[gray!18] (axis cs:24.5,18.5) rectangle (axis cs:25.5,19.5);
+\node[font=\tiny,text=gray] at (axis cs:25,19) {$\times$};
+\fill[gray!18] (axis cs:24.5,19.5) rectangle (axis cs:25.5,20.5);
+\node[font=\tiny,text=gray] at (axis cs:25,20) {$\times$};
+\fill[gray!18] (axis cs:24.5,21.5) rectangle (axis cs:25.5,22.5);
+\node[font=\tiny,text=gray] at (axis cs:25,22) {$\times$};
+\fill[gray!18] (axis cs:24.5,23.5) rectangle (axis cs:25.5,24.5);
+\node[font=\tiny,text=gray] at (axis cs:25,24) {$\times$};
+\fill[gray!18] (axis cs:22.5,25.5) rectangle (axis cs:23.5,26.5);
+\node[font=\tiny,text=gray] at (axis cs:23,26) {$\times$};
+\fill[gray!18] (axis cs:24.5,25.5) rectangle (axis cs:25.5,26.5);
+\node[font=\tiny,text=gray] at (axis cs:25,26) {$\times$};
+\fill[gray!18] (axis cs:24.5,26.5) rectangle (axis cs:25.5,27.5);
+\node[font=\tiny,text=gray] at (axis cs:25,27) {$\times$};
+\fill[gray!18] (axis cs:8.5,28.5) rectangle (axis cs:9.5,29.5);
+\node[font=\tiny,text=gray] at (axis cs:9,29) {$\times$};
+\fill[gray!18] (axis cs:22.5,28.5) rectangle (axis cs:23.5,29.5);
+\node[font=\tiny,text=gray] at (axis cs:23,29) {$\times$};
+\fill[gray!18] (axis cs:24.5,28.5) rectangle (axis cs:25.5,29.5);
+\node[font=\tiny,text=gray] at (axis cs:25,29) {$\times$};
+\fill[black!82] (axis cs:9,1) circle[radius=.56pt];
+\fill[black!82] (axis cs:9,4) circle[radius=.56pt];
+\fill[black!82] (axis cs:25,6) circle[radius=.56pt];
+\fill[black!82] (axis cs:9,9) circle[radius=.56pt];
+\fill[black!82] (axis cs:25,9) circle[radius=.56pt];
+\fill[black!82] (axis cs:9,10) circle[radius=.56pt];
+\fill[black!82] (axis cs:9,14) circle[radius=.56pt];
+\fill[black!82] (axis cs:25,17) circle[radius=.56pt];
+\fill[black!82] (axis cs:9,18) circle[radius=.56pt];
+\draw[black!70,line width=.4pt] (axis cs:-.5,9.5)--(axis cs:25.5,9.5);
+\draw[black!70,line width=.4pt] (axis cs:-.5,19.5)--(axis cs:25.5,19.5);
+\draw[black!85,line width=.55pt] (axis cs:15.5,-.5) rectangle (axis cs:16.5,29.5);
+\end{groupplot}
+\end{tikzpicture}

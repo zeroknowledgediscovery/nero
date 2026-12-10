@@ -1,0 +1,9 @@
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=2.3cm},width=6.4cm,height=5.5cm,tick label style={font=\scriptsize},title style={font=\small\bfseries}]
+\nextgroupplot[title={a. NERO trained: paired corpus AUC},xmin=-.5,xmax=4.5,ymin=-.5,ymax=3.5,xtick={0,...,4},xticklabels={Claude,GPT-4,GPT-4o,GPT-5,Gemini},x tick label style={rotate=35,anchor=east},ytick={0,...,3},yticklabels={arXiv,Gutenberg,LOC,US PD},y dir=reverse,colormap/viridis,point meta min=.45,point meta max=1,colorbar horizontal,colorbar style={at={(rel axis cs:.5,-.30)},anchor=north,width=4cm,height=.15cm}]
+\addplot[matrix plot*,mesh/cols=5,mesh/ordering=x varies,point meta=explicit] table[x=x,y=y,meta=nero,col sep=comma]{data/corpus_generator_auc.csv};
+\nextgroupplot[title={b. GPT-5 by prompt family},xbar,bar width=4pt,xmin=0,xmax=1,ytick={0,...,5},yticklabels={{Antagonist pursuit (22)},{Competition (20)},{Life challenge (17)},{Hero vs nemesis (16)},{Romance (20)},{Speculative world (14)}},y dir=reverse,ymin=-.6,ymax=5.6,xlabel={AUC},legend style={at={(.98,.98)},anchor=north east,font=\tiny},xmajorgrids,grid style={gray!20}]
+\addplot[fill=teal!65!black,draw=none] table[x=nero,y=index,col sep=comma]{data/gpt5_topic.csv};\addlegendentry{NERO}
+\addplot[fill=orange!85!black,draw=none] table[x=binoculars,y=index,col sep=comma]{data/gpt5_topic.csv};\addlegendentry{Binoculars}
+\end{groupplot}
+\end{tikzpicture}

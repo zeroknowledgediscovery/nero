@@ -1,0 +1,25 @@
+human_category,ai_generator,n_human,n_ai,auc
+Gutenberg fiction,Claude Sonnet 4,7,10,0.9285714285714286
+Gutenberg fiction,Gemini 2.5 Pro,7,9,0.9682539682539683
+Gutenberg fiction,GPT-5,7,7,0.9183673469387755
+Gutenberg fiction,All AI,7,26,0.9395604395604396
+Gutenberg nonfiction,Claude Sonnet 4,6,10,0.5166666666666667
+Gutenberg nonfiction,Gemini 2.5 Pro,6,9,0.7592592592592593
+Gutenberg nonfiction,GPT-5,6,7,0.6428571428571429
+Gutenberg nonfiction,All AI,6,26,0.6346153846153846
+arXiv,Claude Sonnet 4,6,10,0.8166666666666667
+arXiv,Gemini 2.5 Pro,6,9,0.8703703703703703
+arXiv,GPT-5,6,7,0.8571428571428571
+arXiv,All AI,6,26,0.8461538461538461
+arXiv ML,Claude Sonnet 4,3,10,0.7
+arXiv ML,Gemini 2.5 Pro,3,9,0.7777777777777778
+arXiv ML,GPT-5,3,7,0.8095238095238095
+arXiv ML,All AI,3,26,0.7564102564102564
+arXiv astronomy,Claude Sonnet 4,3,10,0.9333333333333333
+arXiv astronomy,Gemini 2.5 Pro,3,9,0.9629629629629629
+arXiv astronomy,GPT-5,3,7,0.9047619047619048
+arXiv astronomy,All AI,3,26,0.9358974358974359
+All human,Claude Sonnet 4,19,10,0.7631578947368421
+All human,Gemini 2.5 Pro,19,9,0.8713450292397661
+All human,GPT-5,19,7,0.8120300751879699
+All human,All AI,19,26,0.8137651821862348

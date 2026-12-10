@@ -1,0 +1,8 @@
+\begin{tikzpicture}
+\begin{axis}[width=.92\linewidth,height=8.5cm,xlabel={Median nonzero NERO rate (bits/symbol)},ytick={0,...,12},yticklabels={{gutenberg (2364)},{gutenberg\_legacy (1)},{arxiv (283)},{loc\_pd (39)},{us\_pd (47)},{gpt4o\_api (172)},{gpt4o\_legacy (49)},{gpt35\_legacy (49)},{gpt40\_legacy (21)},{claude (499)},{gemini (521)},{gpt5 (109)},{gpt40\_api (25)}},y dir=reverse,ymin=-.5,ymax=12.5,tick label style={font=\scriptsize},axis lines=left,xmajorgrids,grid style={gray!20},legend style={font=\scriptsize,at={(.98,.02)},anchor=south east}]
+\addplot+[only marks,mark=*,blue!70!black,error bars/.cd,x dir=both,x explicit] table[col sep=comma,x=median,y=index,x error plus expr=\thisrow{p95}-\thisrow{median},x error minus expr=\thisrow{median}-\thisrow{p05}]{data/cohort_rates.csv};
+\addlegendentry{Median, 5th--95th percentile}
+\addplot+[only marks,mark=diamond*,orange!85!black] table[col sep=comma,x=mean,y=index]{data/cohort_rates.csv};
+\addlegendentry{Mean}
+\end{axis}
+\end{tikzpicture}
