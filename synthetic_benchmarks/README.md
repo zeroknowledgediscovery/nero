@@ -4,46 +4,20 @@ These are generated data, not experimental turbulence measurements and not detec
 
 ## Quick test with `nero_new`
 
-Use the checked-in Linux x86-64 binary. Start in `synthetic_benchmarks/`
-(`cd synthetic_benchmarks` from the repository root). This runs four inputs,
-each across cutoffs 0–40, and prints the median of each 41-value profile.
-It needs Bash, tar, gzip, and Python 3 (standard library only). It does not
-train a model or modify the checkout.
+Use the checked-in Linux x86-64 binary. From the repository root:
 
 ```bash
-(
-  set -euo pipefail
-  work=$(mktemp -d /tmp/nero-pilot.XXXXXX)
-  tar -xf symbols.tar -C "$work"
-  export OMP_NUM_THREADS=1
-
-  for input in \
-    binary/run_01_iid \
-    binary/run_01_xor \
-    lorenz/run_01_8192_x \
-    lorenz/run_01_8192_symbol_iaaft
-  do
-    gzip -dc "$work/$input.txt.gz" > "$work/$input.txt"
-    ../bin/nero_new -f "$work/$input.txt" -w 0 -x 0 -R 1 \
-      -d 20000 -M 40 --shared-counts -o "$work/$input.json"
-  done
-
-  python3 - "$work" <<'PY'
-import json
-import statistics
-import sys
-from pathlib import Path
-
-root = Path(sys.argv[1])
-for p in sorted(root.glob("*/*.json")):
-    rates = json.loads(p.read_text())["entropy_rate"]
-    if len(rates) != 41:
-        raise ValueError(f"{p}: expected 41 cutoffs, got {len(rates)}")
-    print(f"{p.stem:30s} median={statistics.median(rates):.3f} bits/symbol")
-PY
-  echo "Full profiles: $work"
-)
+bash synthetic_benchmarks/run_pilot.sh                  # depth 20000, cutoffs 0–40
+bash synthetic_benchmarks/run_pilot.sh -d 50000 -M 20   # depth 50000, cutoffs 0–20
 ```
+
+From this folder, use `bash run_pilot.sh` with the same options. The
+[script](run_pilot.sh) runs four inputs and prints the median of each profile.
+The `-d` (`--depth`) option sets the candidate budget; `-M`
+(`--max-cutoff`) is the **inclusive** upper cutoff, so `-M 20` gives 21
+values. JSON profiles are saved in the temporary directory printed at the end.
+The script requires Bash, tar, gzip and Python 3 (standard library only).
+It does not train a model or modify the checkout.
 
 | Input | Expected NERO median (bits/symbol) |
 | --- | ---: |
@@ -52,11 +26,11 @@ PY
 | Lorenz original (8,192 symbols) | 0.931 |
 | Lorenz symbol-matched surrogate (8,192 symbols) | 0.848 |
 
-These are pilot results with a 20,000-candidate cap, not default-depth results.
+These are the script's default pilot results (20,000-candidate cap, cutoffs 0–40), not the binary's default-depth results.
 The XOR entropy rate is known to be **2/3**; 0.794 is the estimator output.
-The true entropy rates of the Lorenz inputs are not known. To run the other
-independent replicates, replace `run_01` with `run_02` through `run_06`.
-Keep the input length and options fixed within each comparison.
+The true entropy rates of the Lorenz inputs are not known. For the other independent replicates, see the full matrix commands in
+[`handoff.md`](../handoff.md#full-shipped-matrix). Keep the input length and
+options fixed within each comparison.
 
 The fast path requires a fixed sync symbol and no cropping. Here `-w 0`
 selects `a`, `-x 0` disables cropping, and `-R 1` avoids rerunning the same
