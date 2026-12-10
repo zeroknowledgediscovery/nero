@@ -348,6 +348,40 @@ followed by `tion`, and 96 of 97 `fun`s by `ctio`. Thus even a stable
 rate minimum can correspond to a repeated local spelling pattern and
 does not on its own validate a whole-text entropy-rate estimate.
 
+### Is `q` a useful default across saved English samples?
+
+Extended the single-letter comparison to ten 80,000-symbol windows: three
+Gutenberg books, one arXiv paper, and two each of the **actual saved** Claude
+Sonnet 4, Gemini 2.5 Pro and GPT-5 generations (IDs 0 and 10 where recorded;
+NERO input checkout `d62f384cce923b2c00c64890ecd366241c79861d`).
+These are a small convenience sample, not a corpus-wide test. Settings:
+`nero_new`, candidate budget 200k, no cropping, one rerun, cutoffs 0–40 on
+the full windows and 0–20 for each 40,000-symbol half. Compared
+`q,e,t,u,k,r,i`; `qu` was checked on the full window as a paired context test.
+
+| Sample | q occurrences | q median | qu median | q absolute half gap |
+| --- | ---: | ---: | ---: | ---: |
+| Gutenberg 84 | 84 | 1.103 | 1.762 | 0.127 |
+| Gutenberg 1342 | 78 | 1.016 | 1.522 | 0.017 |
+| Gutenberg 2701 | 91 | 1.143 | 1.677 | 0.104 |
+| arXiv 0704.2239v3 | 87 | 1.138 | 1.454 | 0.141 |
+| Claude 0 | 103 | 0.816 | 0.851 | 0.147 |
+| Claude 10 | 64 | 0.970 | 1.475 | 0.106 |
+| Gemini 0 | 50 | 0.880 | 1.497 | 0.207 |
+| Gemini 10 | 61 | 0.760 | 1.179 | 0.199 |
+| GPT-5 0 | 41 | 0.725 | 1.364 | insufficient cutoff support |
+| GPT-5 10 | 42 | 0.906 | 1.398 | insufficient cutoff support |
+
+`q` was lowest of the seven single-letter choices and gave 41 positive
+cutoffs on all ten full windows; `qu` was higher on every text. In nine
+texts every `q` was followed by `u`; arXiv had 74/87. The lower conditional estimate does not establish whole-text calibration. For split halves, only eight
+documents returned all 21 positive cutoffs on both sides under `q`;
+in each GPT-5 first half just 15 of 21 were positive, with 15 occurrences.
+`q` had the smallest valid absolute half difference on two of ten
+documents; median gap was 0.134 among its eight complete pairs,
+versus 0.024 for `e` across ten complete pairs. Keep `q` as an explicit
+legacy low-scoring reference, not as a universally stable or calibrated default.
+
 ### Next test: equal entropy, different dependence
 
 Defer additional Lorenz relabeling and sync sweeps. The next priority is an
