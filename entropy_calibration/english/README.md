@@ -34,3 +34,14 @@ The criteria distinguish two separate questions: whether q consistently yields a
 ## Frozen-run check
 
 `q` gave a complete profile in 45/50 windows. It ranked first in 33, second in 11, and third in one. The five incomplete profiles had 30–38 usable `q` anchors. Only `j` and `z` ever had lower supported medians on the same window as a complete `q` profile. Across all 50 windows, 3,543 of 3,700 observed `q`s were followed by `u`: 2,967/2,971 outside arXiv and 576/729 in the arXiv stratum. These are descriptive results on the selected sources, not accuracy estimates or a universal “q is best” result.
+
+
+## Exploratory genre, topic and generator results (2026-12-10)
+
+Run `python3 analyze_subgroups.py` from this folder (standard library only). It regenerates:
+
+- `genre_q_summary.csv`: complete-profile counts, rate ranges/medians, q rank and anchor support by source, plus arXiv ML versus astronomy.
+- `genre_q_auc.csv`: complete-case zero-shot AUC for each human source versus each of the three saved generators. These 80k windows are not matched by genre; 5 incomplete q profiles are excluded, including 3 GPT-5 windows. Pooled AUC 0.8138 (19 human, 26 AI).
+- `heldout_topic_auc.csv`: fixed Notebook 012 outer-test scores, joined by numeric `natural_group` topic ID to the 1,000 archived prompts. Six deterministic template families (164 antagonist, 182 competition, 175 life challenge, 165 hero/nemesis, 154 romance, 160 speculative-world prompts). Includes five current API cohorts, 1,326 AI rows across 500 distinct topics, and all 2,734 human controls (2,666 with finite Binoculars). Excludes 119 legacy AI rows whose prompt provenance was not established. The output reports document and distinct topic counts, NERO-only and paired NERO/Binoculars AUC, with ties half-weighted. The human controls are fixed across topics, not topic-matched. Rewrites are retained as in Notebook 012. No retraining or selection on these scores; descriptive and exploratory, not independent validation. No CIs computed; small GPT-4.0 and GPT-5 topic strata require caution. The source predictions use the historical NERO pipeline, not the 80k-window new-binary run. The script is a standard-library reproduction of the directly computed results; it has not been executed in a lab checkout.
+
+The 50-window and larger held-out results are separate experiments; neither establishes genre-invariant detection. A future matched study should cross human and AI topic/genre under common generation prompts and normalization, using new test groups and group-aware uncertainty.
