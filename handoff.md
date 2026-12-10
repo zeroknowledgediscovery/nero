@@ -118,23 +118,24 @@ sensitivity to symbol numbering in the finite search. Inspect per-cutoff
 support and use known-entropy controls to test a pre-specified way to handle sync
 before treating the Lorenz separation as a general result.
 
-### Next tests
+### Next test: equal entropy, different dependence
 
-1. **Localize the XOR bias.** Compare equal-length prefixes of 15k, 50k
-   and 150k across seeds, both sync symbols (`-w 0` and `-w 1`), and
-   multiple sync-prefix lengths. Inspect the 41 values with support and
-   context depth before interpreting a median as calibrated entropy.
-2. **Test the Lorenz sign reversal.** Plot the paired differences and
-   cutoff profiles by length, then repeat selected pairs at higher
-   candidate budgets and with alternate fixed sync symbols. Use multiple
-   independent surrogates per trajectory and add a separate control
-   preserving the full categorical first-order transition counts.
-3. **Test whether the full profile adds information.** Compare median
-   versus ordered profile on known-entropy processes, including two with
-   the same true entropy but different memory (phase-randomized XOR and a
-   symmetric binary Markov chain with transition probability chosen so its
-   binary entropy is 2/3). Then compare the representations on Lorenz,
-   holding out entire trajectories and keeping nested lengths together.
+Defer additional Lorenz relabeling and sync sweeps. The next priority is an
+estimator control with a known answer:
+
+1. Compare phase-randomized adjacent XOR triples with two independently
+   seeded, phase-randomized XOR streams interleaved bit by bit. Both have
+   balanced bits, pairwise independence and true rate 2/3 bit per symbol.
+   The imposed XOR linkage is across adjacent positions in the first
+   process and every other position in the second.
+2. Use equal lengths, fresh independent seeds, and identical search
+   budgets. Check `a` and `b` sync separately. Keep prefixes and both
+   sync settings for a stream together when splitting train/test groups.
+3. Compare the scalar median alone to the median-centered 41-cutoff
+   profile on held-out seeds. Include an order-free summary of the centered
+   values to distinguish profile shape from the marginal score
+   distribution. Do not treat reliable separation as calibration, since
+   the two true entropy rates are equal.
 
 
 ## Notebook 013 — cutoff-response geometry (2026-12-09)
