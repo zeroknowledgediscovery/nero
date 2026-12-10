@@ -14,6 +14,13 @@ Updated 2026-12-10. This is the continuation note for the binary, benchmarks, an
   The four-input run was reproduced on Lightsabr: IID **0.996**, XOR
   **0.794**, Lorenz original **0.931**, Lorenz ordinal-symbol IAAFT **0.848**
   bits/symbol (medians; 8,192 symbols for Lorenz).
+  Use [`run_pilot.sh`](synthetic_benchmarks/run_pilot.sh) with `-d` and
+  `-M` to vary candidate budget and inclusive maximum cutoff.
+- **1,000,000-candidate Lightsabr check** (`-M 40`, same pilot inputs):
+  IID **0.996**, XOR **0.796**, Lorenz original **0.882**, Lorenz surrogate
+  **0.860**. The Lorenz difference remained positive for this pair, but
+  shrank from **0.083 to 0.022** bits/symbol (rounded). This is a depth
+  sensitivity check, not a failed reproduction of the fixed-settings pilot.
 
 ### Full shipped matrix
 
