@@ -414,6 +414,45 @@ check, not independent validation. A lower score does not establish
 whole-document accuracy; some candidates are locally predictable
 fragments of repeated words.
 
+### Held-out per-path calibration across five known-rate processes
+
+Completed 120 path-length evaluations with
+[`run_sync_calibration.py`](synthetic_benchmarks/run_sync_calibration.py).
+See the [frozen protocol](synthetic_benchmarks/SYNC_CALIBRATION.md),
+[per-path results](synthetic_benchmarks/sync_calibration_validation.csv),
+and [summary with Wilson intervals](synthetic_benchmarks/sync_calibration_summary.csv).
+For each of 12 fresh paths per process, the rule selects a word using two
+blocks and scores it on the untouched third. Neither true rates nor
+hidden phases are used in selection. Compare nested 50k- and 500k-symbol
+prefixes within the same paths; they are not independent replicates.
+
+At 500k symbols per block, the table counts held-out estimates within
+0.05 bits/symbol of truth out of 12. Unsupported estimates count as misses.
+
+| Process | True rate | Fixed a | Per-path ≤5 | Per-path ≤10 | ≤10 median |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fair IID | 1.0000 | 12 | 12 | 12 | 0.9902 |
+| Biased IID | 0.7219 | 12 | 12 | 9 | 0.7303 |
+| Symmetric Markov | 0.6667 | 12 | 12 | 11 | 0.6664 |
+| Adjacent XOR | 0.6667 | 0 | 12 | 12 | 0.6451 |
+| Interleaved XOR | 0.6667 | 0 | 0 | 12 | 0.6982 |
+
+The ≤10 rule passed on **56/60 long paths** versus 36/60 for fixed
+`a` and 48/60 for the ≤5 rule. It met the predeclared descriptive
+per-process ≥80% target on four of five processes. It improved
+interleaved XOR from 7/12 short paths to 12/12 long paths, and all 12 long
+estimates were supported (range 0.6316–0.7055). Biased IID is the exception:
+fixed `a` and the ≤5 rule each achieved 12/12, while the ≤10 rule lost
+support on two paths and missed once among the remaining ten.
+Even 12/12 has a 95% Wilson lower bound of about 0.76, so these results
+do not establish population reliability above 80%.
+
+Paper framing: the data-driven per-path rule can approximate known rates
+in these tested processes and materially reduces the large positive bias
+of a fixed one-letter anchor on delayed dependence. Longer anchors are
+not uniformly helpful; report the biased-IID exception and the residual
+bias on XOR. Do not claim exact convergence or universal calibration.
+
 ### Next test: equal entropy, different dependence
 
 Defer additional Lorenz relabeling and sync sweeps. The next priority is an
