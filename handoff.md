@@ -194,6 +194,56 @@ estimate was `bbaab` (0.64131), not the closest. Both phase purity and
 which phase is selected matter. This exploratory sweep is not an
 independent test of the selected word.
 
+### Known-rate suite: held-out sync selection
+
+Use [`run_known_rate_suite.py`](synthetic_benchmarks/run_known_rate_suite.py)
+from `synthetic_benchmarks/`:
+
+```bash
+./run_known_rate_suite.py --out known-rate-results
+```
+
+The reference run generated seven 50,000-symbol processes. For each
+process, three calibration seeds screened all binary words of lengths
+1–5 with at least 250 next-symbol observations on every seed. The robust
+minimum selects the shortest well-supported word within 0.005 bits of
+the smallest median of calibration measurements. It is selected without
+the true rate and tested on **six independent seeds** per process at
+both 20,000 and 200,000 candidates (cutoffs 0–40). The other rules are
+fixed `a`, an equal average of the three lowest-ranked words, and an
+average of short words near the two conditional next-symbol probability
+extremes. All selections are frozen before any validation measurements.
+
+| Process | True rate | Fixed `a` median | Robust-min median | Robust-min word |
+| --- | ---: | ---: | ---: | --- |
+| Fair IID | 1.0000 | 0.9951 | 0.9949 | `b` |
+| Biased IID, P(b)=0.2 | 0.7219 | 0.7164 | 0.7066 | `babb` |
+| Symmetric Markov, flip 0.1 | 0.4690 | 0.4653 | 0.4681 | `bbbbb` |
+| Symmetric Markov, rate matched to XOR | 0.6667 | 0.6620 | 0.6552 | `abbba` |
+| Adjacent fair XOR | 0.6667 | 0.8154 | 0.6414 | `aaba` |
+| Interleaved fair XOR | 0.6667 | 0.8983 | 0.8307 | `aabba` |
+| Biased XOR, input P(b)=0.2 | 0.4813 | 0.5800 | 0.4685 | `aaba` |
+
+These are held-out medians at 200,000 candidates. Robust minimization
+reduced average absolute error across the 42 validation streams from
+**0.0706 to 0.0331** bits/symbol, with all 42 supported. It improved
+average error on **4 of 7** processes at both depths. At 20,000 candidates
+the corresponding errors were 0.0713 vs 0.0340. The three-word ensemble
+lost support on two biased-IID seeds, so its marginal MAE is not directly
+comparable on all 42 streams. See the
+[reference summary](synthetic_benchmarks/known_rate_summary.csv) for
+per-process seed ranges, support, and all four rules.
+
+Selection helps the XOR cases relative to fixed `a`, but it is not a
+general calibration rule. Adjacent XOR is stably low (0.6391–0.6425);
+interleaved XOR remains high (0.7701–0.8367) even though both truths are
+2/3. A five-letter word gives at most three symbols from either
+interleaved component and cannot uniquely determine even one block
+phase. Identifying both phases by this construction requires at least
+four observations in each component, hence at least eight symbols
+overall. Test longer, well-supported anchors on longer streams before
+interpreting this as a failure for all sync-word lengths.
+
 ### Next test: equal entropy, different dependence
 
 Defer additional Lorenz relabeling and sync sweeps. The next priority is an
