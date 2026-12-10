@@ -1,0 +1,218 @@
+% Importable fragment. See README.md for preamble and input-path requirements.
+\providecommand{\NeroCalibrationPath}{}
+\section{Calibration on known-rate sources and synchronization in English}
+\label{sec:nero-sync-calibration}
+
+A synchronization word is an observed context from which a sequence model begins
+to explore possible continuations. It is not a label for the source, and its own
+predictability is not the entropy rate of the source. We therefore make two
+separate checks. In synthetic sequences with known entropy rates, we ask whether
+a synchronization rule that sees only the sequence yields an accurate estimate
+on a held-out block. In English, where the true rate is not known, we ask whether
+\texttt{q} is a reproducible, lexically motivated fixed baseline rather than
+choosing a new minimum after seeing every letter's result.
+
+\subsection{Why synchronization can help}
+
+For a stationary process $X_t$ on a finite alphabet $\mathcal{A}$, write the
+entropy rate in bits per symbol as
+\begin{equation}
+h=\lim_{n\to\infty}\frac{H(X_1,\ldots,X_n)}{n}
+ =\lim_{k\to\infty}H(X_{t+1}\mid X_{t-k+1:t}).
+\label{eq:nero-sync-rate}
+\end{equation}
+A history $w$ has a next-symbol distribution (a \emph{symbolic derivative})
+$\phi_w(a)=\Pr(X_{t+1}=a\mid X_{t-|w|+1:t}=w)$. We estimate it by counting
+overlapping occurrences with a following symbol:
+\begin{equation}
+ \widehat{\phi}_w(a)=\frac{N(wa)}{\sum_{b\in\mathcal{A}}N(wb)}.
+\label{eq:nero-symbolic-derivative}
+\end{equation}
+If a unifilar probabilistic finite-state automaton represents the process,
+let $S_t$ be its current state, $p_s$ its next-symbol distribution, and
+$\mu_w(s)$ the state posterior after observing $w$. Then
+$\phi_w=\sum_s\mu_w(s)p_s$. A word synchronizes approximately when the
+posterior concentrates on a state, not merely when one next letter becomes
+likely. For example, if $\mu_w(s_*)\ge 1-\epsilon$,
+$\|\phi_w-p_{s_*}\|_{\mathrm{TV}}\le\epsilon$ by convexity. The converse
+does not hold: distinct states can have identical one-step emissions while
+differing in their distributions of longer continuations. If the predictive
+state is determined by the infinite past, conditioning on that past gives
+\begin{equation}
+ h=\sum_s\pi_s H(p_s),\qquad
+ H(p)=-\sum_a p(a)\log_2 p(a),
+\label{eq:nero-sync-pfsa}
+\end{equation}
+where $\pi_s$ are stationary state probabilities. For a stationary finite
+unifilar model, this expression also follows directly from the block
+chain rule given $S_0$: the past outputs and $S_0$ determine each
+subsequent state, and removing the conditioning on $S_0$ changes block
+entropy by at most $\log_2 |\mathcal{S}|$ bits. Thus even perfect
+synchronization locates a starting state; the rate still averages over the
+states the process visits.
+
+The Fractal-net supplementary theory distinguishes exact and approximate
+synchronization (Secs.~II-E and IV-B), derives the stationary entropy-rate
+formula for its PFSA setting (Sec.~VI-A, Theorem~16), and describes a
+convex-hull search on empirical symbolic derivatives (Sec.~VIII-A1).
+The related arXiv treatment specifies the GenESeSS selection and state
+inference procedure~\cite{NeroFractalNet2020,NeroDataSmashing2019}.
+In a binary alphabet, the hull of the next-symbol probabilities is an
+interval, so its two endpoints suggest candidate contexts. An empirical
+extreme is a screening criterion, not a certificate of a concentrated
+state posterior, particularly for rare words.
+
+NERO expands continuations of the synchronization word and pools their
+empirical next-symbol distributions at each substring-occurrence cutoff.
+More precisely, with cutoff $m$, let $\mathcal{V}_{m,w}$ contain the
+candidate contexts $v$ starting with $w$ that were visited within the
+search budget and have $n_v=\sum_a N(va)>m$. The implementation groups
+their estimated derivatives by a fixed merging tolerance. If $C$ denotes
+a resulting group and $\widehat p_C$ the representative derivative, the
+computed quantity is
+\begin{equation}
+ \widehat h_m(w)= \sum_C
+ \frac{\sum_{v\in C}n_v}{\sum_{v\in\mathcal{V}_{m,w}} n_v}
+ H(\widehat p_C).
+\label{eq:nero-cutoff-weighted}
+\end{equation}
+These are occurrence weights over visited contexts, which can overlap;
+they are not guaranteed to equal stationary state weights. We use the
+median over cutoffs $m=0,\ldots,40$ as the window-level estimate.
+The cutoff profile varies the minimum support for including a context;
+its index is not a time coordinate. The theory explains the role of
+synchronization and the target rate, but does not establish consistency
+of this finite-budget median or of a rule that minimizes it.
+
+\subsection{Known-rate controls and held-out calibration}
+
+We used five binary sources: fair IID; biased IID with $p=0.2$; a
+stationary symmetric two-state Markov chain; and two delayed-dependence
+controls based on parity. The two IID rates are $1$ and
+$h_2(0.2)=0.721928$ bits/symbol, where $h_2$ is binary entropy. The
+Markov chain flips its current bit with probability $p_*$, chosen so that
+$h_2(p_*)=2/3$; conditioning on the preceding bit gives that rate
+exactly. For the adjacent parity control, independently drawn fair
+bits $(A,B)$ generate blocks $(A,B,A\oplus B)$, observed from a uniformly
+random phase. Each complete block contributes two bits of entropy;
+boundary symbols and initial phase affect the finite-block entropy by
+only $O(1)$. In the interleaved control, two independent copies of that
+process alternate symbols. Their block entropies add, preserving $2/3$
+bits/symbol while moving the parity dependence farther apart. Both parity
+controls have pairwise independent bits, so pairwise correlations alone
+do not identify their reduced rates.
+
+For each source we generated 12 independent paths. Each path supplied
+two selection blocks and a third disjoint evaluation block. We used
+50,000 and 500,000 symbols per block, with shorter blocks nested within
+longer blocks at fixed positions; results at the two lengths are paired,
+not independent. Before scoring, words required at least 60 anchors in
+\emph{each} selection block. Within length bands 1--2, 3--5, 6--8 and
+9--10, the candidate rule nominates robust low and high endpoints of
+the next-symbol probability across the two blocks. Within 0.01 of an
+endpoint it prefers shorter words, then greater minimum support, then
+lexicographic order. We include \texttt{a} as a reference candidate.
+For each word-length cap (5 or 10), we choose the word minimizing the
+larger of its two selection-block NERO medians (ties prefer shorter
+words and then lexicographic order). The separately scored fixed
+baseline uses \texttt{a}. Selection and evaluation used candidate
+budgets 20,000 and 200,000, respectively, with one rerun and no input
+cropping. The evaluation block and true rate were not used for selection. Blocks from the same path need not be
+independent; e.g., they can share the initial parity phase. An evaluation with fewer than 60 anchors was unsupported.
+
+\input{\NeroCalibrationPath figures/synthetic_numbers.tex}
+Figure~\ref{fig:nero-sync-known-rate} shows the signed error relative to
+each known rate. At 500,000 symbols per block, the fixed, up-to-five and
+up-to-ten rules scored within $0.05$ bits/symbol on \NeroFixedLong{},
+\NeroFiveLong{} and \NeroTenLong{} of 60 paths, respectively; unsupported
+cases count as misses. In the interleaved parity source, allowing up to
+ten symbols gave \NeroInterShort{}/12 and \NeroInterLong{}/12 hits at the
+two lengths, whereas neither shorter-sync rule gave a hit at either
+length. This is practical recovery on the tested controls, not exact
+convergence. The longer-word rule missed three of twelve biased IID
+paths (two were unsupported), whereas fixed \texttt{a} missed none
+at the longer length. Searching for a low reading can introduce
+underestimation as well as reduce overestimation.
+
+\begin{figure}[tbp]
+\centering
+\resizebox{\linewidth}{!}{\input{\NeroCalibrationPath figures/fig_known_rates.tex}}
+\caption{Known-rate calibration on a disjoint evaluation block.
+Signed relative error is $100(\widehat h-h)/h$; zero denotes exact
+recovery. All panels use the same bins and scales. Panel counts
+show finite scored paths, out of 60 per length and rule.
+Unsupported paths have no bin. The $0.05$ bits/symbol tolerance
+reported in the text is on the unnormalized scale.}
+\label{fig:nero-sync-known-rate}
+\end{figure}
+
+\subsection{A fixed single-letter anchor for English}
+
+The choice of \texttt{q} exploits a specific orthographic constraint:
+in ordinary English spelling it is usually followed by \texttt{u}.
+Syncing on \texttt{q} retains that low-uncertainty transition; syncing
+on \texttt{qu} starts after it. The standalone \texttt{u}, by contrast,
+also mixes many contexts unrelated to \texttt{q}. This motivates a
+fixed anchor across documents without requiring that lower estimated
+values be better. In particular, the near-deterministic continuation
+of \texttt{q} shows low local uncertainty, not localization to a
+unique latent state in English. Rare letters can also select
+document-specific technical terms or character names, and a very
+low estimate may reflect that repeated local context.
+
+\input{\NeroCalibrationPath figures/english_numbers.tex}
+We tested every letter \texttt{a}--\texttt{z} on \NeroEnglishN{}
+archived English windows of 80,000 normalized symbols each
+(\NeroHumanN{} human, \NeroAiN{} model-generated). The human sources
+include Gutenberg fiction and nonfiction and arXiv papers. The model
+cohorts are archived Claude Sonnet~4, Gemini~2.5 Pro, and GPT-5 outputs.
+All letters were scored with identical
+candidate budgets (200,000), one rerun and no cropping. The input
+alphabet includes the space symbol; the sweep treats only the 26
+letters as candidate anchors. The sampling manifest
+records source and provenance; selection did not use the new NERO
+scores. We compared full-profile medians only when every one of the
+41 cutoff estimates was positive (the implementation can return zero
+when no contexts survive a cutoff). A missing profile is not evidence
+of zero source entropy. We report these descriptive rankings only for
+windows with a complete \texttt{q} profile.
+
+Figure~\ref{fig:nero-sync-english} shows every letter's median minus the
+\texttt{q} median. Across the sweep, \texttt{q} had a complete profile
+in \NeroQComplete{} of \NeroEnglishN{} windows; it was lowest in
+\NeroQFirst{} and ranked among the first three in \NeroQTopThree{}.
+Only \texttt{j} and \texttt{z} ever scored strictly below a rankable
+\texttt{q}. For example, in the excerpt from \emph{Pride and Prejudice},
+\texttt{z} scored 0.522 versus 1.016 bits/symbol for \texttt{q}; 80 of 82
+\texttt{z} occurrences were in forms of Elizabeth, Eliza, or Lizzy/Lizzie.
+A following \texttt{u}
+accounted for \NeroQNextU{} of \NeroQAnchors{} observed \texttt{q}
+transitions (\NeroQUPercent{}\%). The breakdown supports an orthographic, rather
+than universal, explanation: 2,967 of 2,971 occurrences outside arXiv
+were followed by \texttt{u}, compared with 576 of 729 in arXiv, where
+\texttt{q} also appears in technical notation and acronyms. A separate position-by-position check compared
+marginal symbol entropy after the same eligible \texttt{q} anchors with
+50 equal-count random non-\texttt{q} anchor draws per document. Median
+entropy across documents at offsets one, two, four, and eight was
+0.00, 1.50, 2.62, and 3.62 bits, respectively, versus 3.83, 3.82,
+3.83, and 3.81 bits for the controls. The effect is strongest at the
+first position but extends beyond it. This is a local predictability
+check, not a re-estimate of NERO with the first transition removed.
+These results establish the behavior
+of a fixed orthographic anchor on the sampled windows; they do not
+measure its entropy-rate error, establish that it is optimal, or test
+whether it improves human--AI classification. The known-rate experiment
+and the English comparison answer different questions.
+
+\begin{figure}[tbp]
+\centering
+\resizebox{\linewidth}{!}{\input{\NeroCalibrationPath figures/fig_english_q.tex}}
+\caption{Exhaustive comparison of the 26 single-letter synchronization
+choices on English windows. Each cell is the difference from the
+same-window \texttt{q} median. Negative cells are marked with a dot;
+gray crosses indicate an incomplete profile for that letter. A gray
+row indicates an incomplete \texttt{q} profile, so no within-row
+comparison is possible. Rows are grouped by source (window IDs in the manifest);
+the outlined column is the fixed \texttt{q} reference.}
+\label{fig:nero-sync-english}
+\end{figure}

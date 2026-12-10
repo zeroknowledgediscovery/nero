@@ -1,0 +1,42 @@
+
+\begin{tikzpicture}
+\definecolor{nhistbase}{HTML}{627085}
+\definecolor{nhistfive}{HTML}{287B86}
+\definecolor{nhistten}{HTML}{214C9A}
+\begin{groupplot}[
+  group style={group size=3 by 2,horizontal sep=1.05cm,vertical sep=0.92cm,
+    xlabels at=edge bottom,xticklabels at=edge bottom,ylabels at=edge left,yticklabels at=edge left},
+  width=4.35cm,height=2.50cm,scale only axis,axis lines=left,
+  tick label style={font=\scriptsize},label style={font=\small\bfseries},
+  xtick={-30,-20,-10,0,10,20,30},ylabel={Path count},
+  ytick distance=10,ymajorgrids,grid style={gray!24},
+  title style={at={(0,1.02)},anchor=south west,font=\small\bfseries},
+  enlarge x limits=false,clip mode=individual,
+xmin=-37,xmax=37,ymin=0,ymax=40]
+\nextgroupplot[title={Fixed letter a}]
+\addplot[ybar,bar width=2,draw=white,line width=.2pt,fill=nhistbase] coordinates {(-36,0) (-34,0) (-32,0) (-30,0) (-28,0) (-26,0) (-24,0) (-22,0) (-20,0) (-18,0) (-16,0) (-14,0) (-12,0) (-10,0) (-8,0) (-6,0) (-4,0) (-2,4) (0,32) (2,0) (4,0) (6,0) (8,0) (10,0) (12,0) (14,0) (16,0) (18,0) (20,0) (22,12) (24,0) (26,0) (28,0) (30,2) (32,0) (34,10) (36,0)};
+\draw[dashed,black!70] (axis cs:0,0)--(axis cs:0,40);
+\node[anchor=north east,font=\scriptsize,fill=white,inner sep=1pt] at (rel axis cs:.99,.98) {50,000 symbols: 60/60};
+\nextgroupplot[title={Per path, $|w|\leq 5$}]
+\addplot[ybar,bar width=2,draw=white,line width=.2pt,fill=nhistfive] coordinates {(-36,0) (-34,0) (-32,0) (-30,0) (-28,0) (-26,0) (-24,0) (-22,0) (-20,0) (-18,0) (-16,0) (-14,0) (-12,0) (-10,1) (-8,0) (-6,2) (-4,15) (-2,8) (0,20) (2,2) (4,0) (6,0) (8,0) (10,0) (12,0) (14,1) (16,1) (18,0) (20,0) (22,0) (24,0) (26,0) (28,0) (30,8) (32,2) (34,0) (36,0)};
+\draw[dashed,black!70] (axis cs:0,0)--(axis cs:0,40);
+\node[anchor=north east,font=\scriptsize,fill=white,inner sep=1pt] at (rel axis cs:.99,.98) {50,000 symbols: 60/60};
+\nextgroupplot[title={Per path, $|w|\leq 10$}]
+\addplot[ybar,bar width=2,draw=white,line width=.2pt,fill=nhistten] coordinates {(-36,0) (-34,0) (-32,0) (-30,0) (-28,0) (-26,0) (-24,0) (-22,0) (-20,0) (-18,0) (-16,0) (-14,0) (-12,0) (-10,3) (-8,12) (-6,6) (-4,4) (-2,16) (0,6) (2,3) (4,5) (6,0) (8,0) (10,0) (12,0) (14,0) (16,0) (18,1) (20,0) (22,0) (24,0) (26,0) (28,0) (30,0) (32,0) (34,0) (36,0)};
+\draw[dashed,black!70] (axis cs:0,0)--(axis cs:0,40);
+\node[anchor=north east,font=\scriptsize,fill=white,inner sep=1pt] at (rel axis cs:.99,.98) {50,000 symbols: 56/60};
+\nextgroupplot[title={}]
+\addplot[ybar,bar width=2,draw=white,line width=.2pt,fill=nhistbase] coordinates {(-36,0) (-34,0) (-32,0) (-30,0) (-28,0) (-26,0) (-24,0) (-22,0) (-20,0) (-18,0) (-16,0) (-14,0) (-12,0) (-10,0) (-8,0) (-6,0) (-4,0) (-2,0) (0,36) (2,0) (4,0) (6,0) (8,0) (10,0) (12,0) (14,0) (16,12) (18,0) (20,0) (22,2) (24,0) (26,0) (28,0) (30,10) (32,0) (34,0) (36,0)};
+\draw[dashed,black!70] (axis cs:0,0)--(axis cs:0,40);
+\node[anchor=north east,font=\scriptsize,fill=white,inner sep=1pt] at (rel axis cs:.99,.98) {500,000 symbols: 60/60};
+\nextgroupplot[title={}]
+\addplot[ybar,bar width=2,draw=white,line width=.2pt,fill=nhistfive] coordinates {(-36,0) (-34,0) (-32,0) (-30,0) (-28,0) (-26,0) (-24,0) (-22,0) (-20,0) (-18,0) (-16,0) (-14,0) (-12,0) (-10,0) (-8,0) (-6,1) (-4,13) (-2,1) (0,33) (2,0) (4,0) (6,0) (8,0) (10,2) (12,0) (14,0) (16,0) (18,0) (20,0) (22,0) (24,1) (26,9) (28,0) (30,0) (32,0) (34,0) (36,0)};
+\draw[dashed,black!70] (axis cs:0,0)--(axis cs:0,40);
+\node[anchor=north east,font=\scriptsize,fill=white,inner sep=1pt] at (rel axis cs:.99,.98) {500,000 symbols: 60/60};
+\nextgroupplot[title={}]
+\addplot[ybar,bar width=2,draw=white,line width=.2pt,fill=nhistten] coordinates {(-36,0) (-34,0) (-32,0) (-30,0) (-28,0) (-26,0) (-24,0) (-22,0) (-20,0) (-18,0) (-16,0) (-14,1) (-12,0) (-10,1) (-8,1) (-6,2) (-4,15) (-2,7) (0,10) (2,6) (4,9) (6,6) (8,0) (10,0) (12,0) (14,0) (16,0) (18,0) (20,0) (22,0) (24,0) (26,0) (28,0) (30,0) (32,0) (34,0) (36,0)};
+\draw[dashed,black!70] (axis cs:0,0)--(axis cs:0,40);
+\node[anchor=north east,font=\scriptsize,fill=white,inner sep=1pt] at (rel axis cs:.99,.98) {500,000 symbols: 58/60};
+\end{groupplot}
+\node[anchor=north,font=\small\bfseries] at ([yshift=-.50cm]group c2r2.south) {Signed error (\% of true rate)};
+\end{tikzpicture}
