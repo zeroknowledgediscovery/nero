@@ -19,7 +19,18 @@ The `-d` (`--depth`) option sets the candidate budget; `-M`
 values. JSON profiles are saved in the temporary directory printed at the end.
 Use `--test xor`, `--test iid`, or `--test lorenz` to run a subset;
 `--run 2` through `--run 6` select another replicate. Set `-w 0` for sync
-`a`, `-w 1` for `b`, or `-w both` to compare both on identical inputs.
+`a`, `-w 1` for `b`, or `-w both` to compare those single letters on identical inputs.
+For a multi-symbol prefix, use `-w ab` or `-w 0,1`. The runners pass it to
+`nero_new` as `-w 0 1` (two arguments, in order). For example:
+
+```bash
+./run_pilot.sh --test xor -w ab -d 20000 -M 40
+./run_lorenz_sweep.sh --run 1 --length 8192 -w ab -d 20000 -M 40
+```
+
+The binary tests contain only `a` and `b`; the Lorenz tests contain `a`–`h`.
+A prefix absent from an input produces unsupported zero rates, not evidence
+that the input has zero entropy. The runners warn in that case.
 Use `--out DIR` to keep outputs in a new directory you choose. With both
 sync settings, JSON files are grouped under `sync-0/` and `sync-1/`.
 Run `./run_pilot.sh --help` for all options.
