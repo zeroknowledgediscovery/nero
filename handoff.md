@@ -123,6 +123,46 @@ sensitivity to symbol numbering in the finite search. Inspect per-cutoff
 support and use known-entropy controls to test a pre-specified way to handle sync
 before treating the Lorenz separation as a general result.
 
+### XOR synchronization: shortest word versus calibrated estimate
+
+Lightsabr run 01 at two million candidates gave `ababa` **0.660** and
+`ababaa` **0.636** for cutoffs 0–10; for 0–40 those values were **0.672**
+and **0.642**. The theoretical entropy rate is 2/3 under all these settings.
+
+An exact parity check over the three possible block alignments shows that
+no word shorter than four symbols identifies the block phase. The
+four shortest phase-identifying words are `aaba`, `abaa`, `baab`,
+and `bbbb`. The word `abaa` forces the next position to be the XOR
+bit. `ababa` forces the next position to be the second fresh bit;
+`ababaa` forces it to be the XOR bit. `abaaa` ends at a block boundary.
+These are distinct selected predictive states even though all identify
+the block alignment.
+
+At the same settings (2,000,000 candidates, cutoffs 0–40, one uncropped
+shared-count sweep), the six XOR replicates gave:
+
+| Sync word | Median across runs | Range of run medians |
+| --- | ---: | ---: |
+| `abaa` | 0.6421 | 0.6415–0.6430 |
+| `ababa` | 0.6744 | 0.6723–0.6752 |
+| `ababaa` | 0.6449 | 0.6424–0.6477 |
+| `abaaa` | 0.6996 | 0.6993–0.7005 |
+
+Among these four, `ababa` was closest to 2/3 on the six checked-in runs.
+This is a candidate calibration choice for the next fresh-seed test,
+not a universal optimum. Do not rank sync words by the lowest NERO
+estimate. First require evidence that the word identifies a predictive
+state and occurs often enough, then check the resulting estimate on
+independent data. Freeze the selection rule before using it to compare
+text sources or original and surrogate trajectories.
+
+The same settings on the six IID controls gave estimates spanning
+0.9913–0.9951 (truth 1). An especially informative comparison:
+`abaa` and `abaaa` have identical observed occurrence counts on every XOR
+replicate (3,030–3,244), since the additional parity bit is forced. Yet
+the estimates shift from about 0.642 to 0.700 as the word boundary moves.
+The sensitivity is not explained by fewer sync-word occurrences alone.
+
 ### Next test: equal entropy, different dependence
 
 Defer additional Lorenz relabeling and sync sweeps. The next priority is an
