@@ -9,6 +9,7 @@ Use the checked-in Linux x86-64 binary. From the repository root:
 ```bash
 bash synthetic_benchmarks/run_pilot.sh                  # depth 20000, cutoffs 0–40
 bash synthetic_benchmarks/run_pilot.sh -d 50000 -M 20   # depth 50000, cutoffs 0–20
+bash synthetic_benchmarks/run_pilot.sh --test xor -w both -d 1000000 -M 40
 ```
 
 From this folder, use `bash run_pilot.sh` with the same options. The
@@ -16,8 +17,15 @@ From this folder, use `bash run_pilot.sh` with the same options. The
 The `-d` (`--depth`) option sets the candidate budget; `-M`
 (`--max-cutoff`) is the **inclusive** upper cutoff, so `-M 20` gives 21
 values. JSON profiles are saved in the temporary directory printed at the end.
-The script requires Bash, tar, gzip and Python 3 (standard library only).
-It does not train a model or modify the checkout.
+Use `--test xor`, `--test iid`, or `--test lorenz` to run a subset;
+`--run 2` through `--run 6` select another replicate. Set `-w 0` for sync
+`a`, `-w 1` for `b`, or `-w both` to compare both on identical inputs.
+Use `--out DIR` to keep outputs in a new directory you choose. With both
+sync settings, JSON files are grouped under `sync-0/` and `sync-1/`.
+Run `./run_pilot.sh --help` for all options.
+
+The script uses Bash, tar, gzip, awk and sort. It does not require Python,
+train a model, or modify the checkout when using the default output directory.
 
 | Input | Expected NERO median (bits/symbol) |
 | --- | ---: |
