@@ -1,0 +1,10 @@
+/build/
+/__pycache__/
+/standalone.aux
+/standalone.bbl
+/standalone.blg
+/standalone.fdb_latexmk
+/standalone.fls
+/standalone.log
+/standalone.out
+/standalone.pdf

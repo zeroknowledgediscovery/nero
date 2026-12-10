@@ -1,0 +1,7 @@
+/work/
+/profiles/
+/*.log
+/__pycache__/
+
+/letter_results.csv
+/reproduced/

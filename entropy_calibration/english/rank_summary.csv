@@ -1,0 +1,51 @@
+document,group,category,title,complete_letters,q_complete,q_anchors,q_followed_by_u,q_entropy_next_symbol,q_median_rate,q_rank,winner,winner_median_rate,margin,letters_below_q
+pg84,human,Gutenberg fiction,Frankenstein,25,1,83,83,-0.0,1.0994148303250009,1,q,1.0994148303250009,0.0,
+pg1342,human,Gutenberg fiction,Pride and Prejudice,26,1,78,78,-0.0,1.016110375017552,2,z,0.52204438271073,0.494065992306822,z
+pg2701,human,Gutenberg fiction,Moby-Dick,26,1,91,91,-0.0,1.1426972760622576,1,q,1.1426972760622576,0.0,
+pg74,human,Gutenberg fiction,The Adventures of Tom Sawyer,24,0,38,38,-0.0,,,j,2.0964361608060718,,
+pg768,human,Gutenberg fiction,Wuthering Heights,25,1,55,55,-0.0,1.0637874373633582,1,q,1.0637874373633582,0.0,
+pg1260,human,Gutenberg fiction,Jane Eyre,25,1,61,60,0.12068101401352381,1.0302419981643192,1,q,1.0302419981643192,0.0,
+pg98,human,Gutenberg fiction,A Tale of Two Cities,25,1,67,67,-0.0,1.056840492258128,1,q,1.056840492258128,0.0,
+pg345,human,Gutenberg fiction,Dracula,25,1,51,51,-0.0,0.9719495252594833,1,q,0.9719495252594833,0.0,
+pg3300,human,Gutenberg nonfiction,The Wealth of Nations,24,1,178,178,-0.0,0.6730255613122621,1,q,0.6730255613122621,0.0,
+pg2009,human,Gutenberg nonfiction,On the Origin of Species,25,1,58,56,0.2508796910719543,1.14197078996275,1,q,1.14197078996275,0.0,
+pg1497,human,Gutenberg nonfiction,The Republic,25,1,79,79,-0.0,0.8844005128642815,2,j,0.5255836134193983,0.35881689944488315,j
+pg7370,human,Gutenberg nonfiction,Second Treatise of Government,25,1,64,64,-0.0,0.8990034628305327,1,q,0.8990034628305327,0.0,
+pg205,human,Gutenberg nonfiction,"Walden, and On the Duty of Civil Disobedience",26,1,65,65,-0.0,1.047740368067772,1,q,1.047740368067772,0.0,
+pg4363,human,Gutenberg nonfiction,Beyond Good and Evil,26,1,89,89,-0.0,0.9650021753747396,1,q,0.9650021753747396,0.0,
+arxiv0704.2239v3,human,arXiv,Studying Reionization with Ly-alpha Emitters,26,1,86,75,0.6391632802814947,1.1266339123664244,1,q,1.1266339123664244,0.0,
+arxiv1910.10683v4,human,arXiv,Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer,26,1,169,162,0.33691146013145845,0.8159023572203888,2,j,0.4501129627855721,0.36578939443481673,j
+arxiv2005.14165v4,human,arXiv,Language Models are Few-Shot Learners,25,1,155,95,1.4641594697468627,1.3648712513802066,2,z,1.1025984099861847,0.26227284139402185,z
+arxiv2204.02311v5,human,arXiv,PaLM: Scaling Language Modeling with Pathways,26,1,123,88,1.197870392696045,1.4179195536179974,1,q,1.4179195536179974,0.0,
+arxiv1502.01589v3,human,arXiv,Planck 2015 Results XIII: Cosmological Parameters,26,1,101,72,1.0300329404199642,1.03356945345312,1,q,1.03356945345312,0.0,
+arxiv1303.5076v3,human,arXiv,Planck 2013 Results XVI: Cosmological Parameters,26,1,95,84,0.6173925712109829,0.9948900788905654,1,q,0.9948900788905654,0.0,
+claude_0,AI,Claude Sonnet 4,Claude Sonnet 4 archive ID 0,26,1,103,103,-0.0,0.8159945819987561,1,q,0.8159945819987561,0.0,
+claude_1,AI,Claude Sonnet 4,Claude Sonnet 4 archive ID 1,26,1,104,104,-0.0,1.0256690771070753,2,j,0.6997072300561912,0.32596184705088416,j
+claude_2,AI,Claude Sonnet 4,Claude Sonnet 4 archive ID 2,26,1,57,57,-0.0,0.8781865277136774,1,q,0.8781865277136774,0.0,
+claude_3,AI,Claude Sonnet 4,Claude Sonnet 4 archive ID 3,25,1,66,66,-0.0,0.9775148568382207,1,q,0.9775148568382207,0.0,
+claude_4,AI,Claude Sonnet 4,Claude Sonnet 4 archive ID 4,26,1,94,94,-0.0,1.000326900547567,2,j,0.9203285769543589,0.07999832359320813,j
+claude_5,AI,Claude Sonnet 4,Claude Sonnet 4 archive ID 5,26,1,76,76,-0.0,0.9075155633001281,1,q,0.9075155633001281,0.0,
+claude_6,AI,Claude Sonnet 4,Claude Sonnet 4 archive ID 6,25,1,53,53,-0.0,0.9178800405859955,2,z,0.4835343333912495,0.43434570719474597,z
+claude_7,AI,Claude Sonnet 4,Claude Sonnet 4 archive ID 7,26,1,104,104,-0.0,0.7861841561018141,1,q,0.7861841561018141,0.0,
+claude_9,AI,Claude Sonnet 4,Claude Sonnet 4 archive ID 9,26,1,82,82,-0.0,0.9818447924945866,1,q,0.9818447924945866,0.0,
+claude_10,AI,Claude Sonnet 4,Claude Sonnet 4 archive ID 10,26,1,64,64,-0.0,0.9699835003766117,3,j,0.8294498710626782,0.14053362931393354,jz
+gemini_0,AI,Gemini 2.5 Pro,Gemini 2.5 Pro archive ID 0,26,1,50,50,-0.0,0.8803627675753465,2,j,0.7904148708936901,0.08994789668165637,j
+gemini_1,AI,Gemini 2.5 Pro,Gemini 2.5 Pro archive ID 1,25,1,90,90,-0.0,0.9851461792902948,1,q,0.9851461792902948,0.0,
+gemini_2,AI,Gemini 2.5 Pro,Gemini 2.5 Pro archive ID 2,25,0,31,31,-0.0,,,j,1.1907583046425134,,
+gemini_3,AI,Gemini 2.5 Pro,Gemini 2.5 Pro archive ID 3,26,1,42,42,-0.0,0.837445052845853,1,q,0.837445052845853,0.0,
+gemini_4,AI,Gemini 2.5 Pro,Gemini 2.5 Pro archive ID 4,26,1,50,50,-0.0,0.8161950031972172,2,j,0.793537365264087,0.022657637933130137,j
+gemini_5,AI,Gemini 2.5 Pro,Gemini 2.5 Pro archive ID 5,26,1,58,58,-0.0,0.6271432077196849,1,q,0.6271432077196849,0.0,
+gemini_6,AI,Gemini 2.5 Pro,Gemini 2.5 Pro archive ID 6,26,1,54,54,-0.0,0.5506399087691223,1,q,0.5506399087691223,0.0,
+gemini_7,AI,Gemini 2.5 Pro,Gemini 2.5 Pro archive ID 7,26,1,59,59,-0.0,0.8483845065545557,2,z,0.6990417443665438,0.1493427621880119,z
+gemini_8,AI,Gemini 2.5 Pro,Gemini 2.5 Pro archive ID 8,26,1,88,88,-0.0,1.0001348923172706,2,j,0.7054643417770197,0.29467055054025093,j
+gemini_9,AI,Gemini 2.5 Pro,Gemini 2.5 Pro archive ID 9,25,1,79,79,-0.0,0.7206386999813994,1,q,0.7206386999813994,0.0,
+gpt5_0,AI,GPT-5,GPT-5 archive ID 0,25,1,41,41,-0.0,0.7247905349179313,1,q,0.7247905349179313,0.0,
+gpt5_1,AI,GPT-5,GPT-5 archive ID 1,25,0,34,33,0.19143325481419343,,,z,1.5350687467605624,,
+gpt5_2,AI,GPT-5,GPT-5 archive ID 2,25,1,44,44,-0.0,0.9382802186894879,1,q,0.9382802186894879,0.0,
+gpt5_3,AI,GPT-5,GPT-5 archive ID 3,24,0,37,37,-0.0,,,j,1.3155999869111528,,
+gpt5_4,AI,GPT-5,GPT-5 archive ID 4,25,1,50,50,-0.0,0.9736506275387956,1,q,0.9736506275387956,0.0,
+gpt5_5,AI,GPT-5,GPT-5 archive ID 5,26,1,64,64,-0.0,0.6256683071159573,1,q,0.6256683071159573,0.0,
+gpt5_6,AI,GPT-5,GPT-5 archive ID 6,24,1,52,52,-0.0,0.902402799724759,1,q,0.902402799724759,0.0,
+gpt5_7,AI,GPT-5,GPT-5 archive ID 7,25,1,54,54,-0.0,1.0470852126169652,1,q,1.0470852126169652,0.0,
+gpt5_8,AI,GPT-5,GPT-5 archive ID 8,24,0,30,30,-0.0,,,j,1.2263163007368545,,
+gpt5_9,AI,GPT-5,GPT-5 archive ID 9,23,1,104,104,-0.0,0.5010836257613536,1,q,0.5010836257613536,0.0,

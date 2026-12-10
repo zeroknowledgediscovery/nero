@@ -1,0 +1,23 @@
+{
+  "symbols_per_block": [
+    50000,
+    500000
+  ],
+  "seeds_per_process": 12,
+  "master_seed": 20261212,
+  "processes": [
+    "iid_fair",
+    "iid_biased",
+    "markov_matched",
+    "xor_adjacent",
+    "xor_interleaved"
+  ],
+  "support_per_block": 60,
+  "select_depth": 20000,
+  "eval_depth": 200000,
+  "max_cutoff": 40,
+  "absolute_error_target": 0.05,
+  "pass_fraction": 0.8,
+  "includes_unsupported_as_misses": true,
+  "selector": "minimize maximum of two selection medians; next-symbol extrema nominees"
+}
