@@ -39,7 +39,7 @@ underlying raw-text NERO runs.
   conditional on the chosen pairs and window draw. The model panels overlap
   in their human references and should not be pooled.
 
-This draft did not edit Figures 1/2, the manuscript, or the repository.
+The R2 manuscript includes the standalone PDF as Figure 3. Build it before compiling the manuscript.
 
 Panel a displays 0–2 bits/symbol. The density estimation, medians, IQRs,
 and counts are calculated on the full archive, without filtering by rate.

@@ -8,7 +8,7 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{setspace,lineno,microtype}
 \newtheorem{proposition}{Proposition}
-\title{Entropy Rate as a Complexity Signature of Generative AI Systems}
+\title{Entropy-rate signatures of human and machine writing vary with corpus and generator}
 \author{Charles Ross Schmidt and Ishanu Chattopadhyay\\University of Kentucky\\Correspondence: \texttt{ishanu\_ch@uky.edu}}
 \date{}
 \begin{document}
@@ -16,29 +16,17 @@
 \doublespacing
 \linenumbers
 \begin{abstract}
-Can statistical structure in generated language be quantified without querying a reference language model? We investigate entropy rate as a representation-dependent signature of human and machine text using NERO, a nonparametric estimator based on empirical predictive contexts. On five binary sources of known entropy rate, a synchronization rule selected on separate blocks recovers the rate within 0.05 bits per symbol in 56 of 60 held-out blocks of 500,000 symbols, compared with 36 for a fixed one-symbol anchor. In 50 archived English passages of 80,000 symbols, the orthographically constrained letter \texttt{q} is supported in 45 and ranks among the three lowest single-letter estimates in all 45. Across 8,357 eligible documents from four human corpora and six model families, the output signature varies with both source and generator. In a group-disjoint test set of 4,179 documents, a NERO-only classifier achieves AUC 0.863; on 3,992 matched documents, zero-shot NERO, trained NERO and Binoculars achieve AUCs of 0.786, 0.857 and 0.966, respectively. Corpus and prompt-family analyses reveal substantial heterogeneity, and transfer to unseen generators is weaker. These results establish a model-access-free measurement of output structure, not an identification of intrinsic model complexity or a uniformly superior detector.
+How consistently does human writing differ from language-model output in its predictability? We measure entropy rate directly from character sequences using NERO, a nonparametric estimator that requires no reference language model. On five binary sources with known rates, a context selection rule recovered the target within 0.05 bits per symbol in 464 of 500 held-out million-symbol blocks. Across 8,357 archived documents, median estimates were 0.783 bits per symbol for human texts and 0.697 for model outputs. The pooled difference concealed substantial overlap. In fiction paired by broad theme, Gutenberg texts exceeded GPT-4o by 0.205 bits per symbol on average and GPT-5 by 0.078 (48 pairs each). For GPT-4 the estimated difference was negative and imprecise (12 pairs). On 3,992 held-out documents with both methods available, a classifier trained on NERO features achieved an area under the receiver operating characteristic curve of 0.857, compared with 0.966 for Binoculars. Entropy rate characterizes the predictability of sampled outputs under a specified representation. Its usefulness for distinguishing authorship depends on which texts are compared.
 \end{abstract}
 
 \section{Introduction}
-The similarity of human and model-generated language raises a question distinct from authorship attribution: which statistical properties of generated sequences persist across models and corpora? Most detection procedures use classifiers or scores derived from language models. Binoculars, for example, compares predictive quantities from two pretrained models \citep{Hans2024}. In contrast, a source-level entropy-rate statistic can be evaluated directly on a symbol sequence without access to a generating model or a reference language model. Such a statistic measures conditional unpredictability rather than correctness, coherence or semantic novelty.
+How much of a measured difference between human and machine writing survives a change of reference corpus? The question matters for interpreting both the statistical structure of generated language and the performance of authorship detectors. Binoculars, for example, compares predictive quantities from two pretrained models \citep{Hans2024}. Entropy rate asks how much uncertainty remains about the next symbol given the preceding sequence. It can be estimated directly from text without access to the generator.
 
-We study NERO (Nonparametric, learning-free Entropy-Rate Oracle), motivated by the probabilistic finite-state automata (PFSA) formalism \citep{NeroFractalNet2020,NeroDataSmashing2019}. Three questions organize the investigation. First, when can a finite-budget context-based estimator recover known rates, including processes with identical entropy and different dependence structures? Second, can a fixed synchronization anchor be motivated and empirically characterized in English? Third, how do the resulting entropy-rate signatures and cutoff-response profiles vary across human corpora and language-model output, and how much information do they provide for downstream discrimination?
+We study NERO (Nonparametric, learning-free Entropy-Rate Oracle), motivated by the probabilistic finite-state automata (PFSA) formalism \citep{NeroFractalNet2020,NeroDataSmashing2019}. We first test recovery on processes whose entropy rates are known, then characterize a fixed starting context in English. Three comparisons follow. The archive describes the observed mixture of sources. Equal-length prefixes put selected human and model texts on a common measurement protocol. Finally, pairing fiction by broad theme tests whether the direction of the difference persists within a narrower writing task.
 
-The expanded evaluation includes all eligible full-document records, separates related documents by group, compares detectors on exactly the same held-out records, and assesses heterogeneity rather than assuming a single human reference distribution. The aim is to characterize output distributions, not infer architectural capacity directly from their entropy.
+We evaluate authorship discrimination separately. A difference between population medians need not yield reliable decisions for individual documents. Conversely, a classifier can exploit differences in the composition of a benchmark that disappear when the generator or the human reference changes.
 
 \section{Results}
-
-\subsection{Entropy rate and algorithmic description length}
-For a stationary ergodic source with finite alphabet, the Shannon entropy rate is the asymptotic conditional uncertainty per symbol \citep{CoverThomas}. For computable sources under the usual typicality conditions, per-symbol algorithmic description length approaches this quantity in the appropriate asymptotic sense \citep{LiVitanyi}. Algorithmic statistics separates the description of a model or set from the description of an element conditional on it \citep{Gacs2001}. This connection must not be inverted without assumptions.
-
-\begin{proposition}[Conditional support comparison]
-Let \(P_n,Q_n\) be distributions on length-\(n\) sequences and suppose that for each distribution there are sets \(A_n,B_n\) with probabilities approaching one. Assume asymptotic uniform typicality, in the sense that \(H(P_n)=\log_2|A_n|+o(n)\) and \(H(Q_n)=\log_2|B_n|+o(n)\). If both normalized entropies have limits and
-\[
-\liminf_{n\to\infty}n^{-1}\log_2(|A_n|/|B_n|)>0,
-\]
-then \(h(P)>h(Q)\).
-\end{proposition}
-The conclusion follows by subtracting the assumed entropy expansions, dividing by \(n\), and taking the limit. A fixed additive difference in descriptive complexity is insufficient to imply a positive rate gap. In particular, a short program that emits IID fair bits has high entropy rate although its mechanism is simple. The universal semimeasure dominates computable probability measures up to a multiplicative constant; it does not furnish a lower bound on their entropy rates. Thus an observed rate difference constrains output unpredictability under the chosen encoding and sampling regime; it does not by itself order the Kolmogorov complexities of the generating algorithms. Decoding parameters, prompt distributions, and representation are part of that regime.
 
 \input{calibration.tex}
 
@@ -60,12 +48,30 @@ GPT-5 &219&219\\\midrule
 Total &8357&7982\\\bottomrule
 \end{tabular}\end{table}
 
-Figure~\ref{fig:rates} characterizes the median nonzero NERO score by source on the fixed held-out set. Mean rates are heterogeneous even within the same model family: legacy GPT-4o is approximately 0.626 and API GPT-4o 0.670; legacy GPT-4 is 0.715 and API GPT-4 is 0.772. GPT-5 (0.732) does not exceed API GPT-4. Human means range from approximately 0.773 for current Gutenberg to 1.247 for arXiv (one additional legacy Gutenberg record has rate 0.755). These values do not support a universal monotonic trajectory or a unique human ceiling. Differences between API and legacy generations can reflect source, sampling and preprocessing, not model change alone.
+Across the archive, the median document score was 0.783 bits per symbol for human writing and 0.697 for model output (Fig.~\ref{fig:rates}a). The difference of 0.086 was smaller than the difference between two human cohorts alone. The median for arXiv was 1.152, compared with 0.776 for current Gutenberg (Fig.~\ref{fig:rates}b). The GPT-4 API median of 0.769 was close to the Gutenberg median, whereas the GPT-4o API and GPT-5 medians were 0.668 and 0.738. These values give no monotonic ordering by model release.
 
-\begin{figure}[tbp]\centering\resizebox{\linewidth}{!}{\input{figures/cohort_rates.tex}}\caption{Distribution of median nonzero cutoff scores in the 4,179 outer-test records by source. Points and percentile intervals are descriptive, not sampling confidence intervals. Corpus names are archived identifiers; counts are held-out records.}\label{fig:rates}\end{figure}
+We next fixed the anchor, input length and preprocessing for the 240 English windows used in Fig.~\ref{fig:calibration}. All 240 yielded a score when summarized over available positive estimates (Fig.~\ref{fig:rates}c). Gutenberg fiction and nonfiction had similar medians (1.038 and 1.033). GPT-4 scored 1.077, above both, whereas GPT-4o, Claude Sonnet~4, Gemini~2.5 Pro and GPT-5 scored 0.885, 0.871, 0.848 and 0.831, respectively. Restricting GPT-5 to its 16 complete profiles raised its median to 0.875. The remaining 14 windows supplied 24--40 usable estimates each. Because these samples differ from the archive in both composition and measurement protocol, changes in absolute level cannot be attributed to length alone.
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=\linewidth]{figure2/figure2.pdf}
+\caption{\textbf{Pooled and source-specific NERO estimates.} (a) Histograms use full class denominators. The display ends at 1.5 bits per symbol, leaving 158 human and zero model records at or above the limit. (b) All 13 archive cohorts on a logarithmic rate axis. (c) Fixed-\texttt{q} estimates from 80,000-symbol prefixes, with scored and attempted counts. Points in b and c mark medians. Thick and thin bars span the interquartile and 5th--95th percentile ranges. Prefix samples were not paired by topic.}\label{fig:rates}
+\end{figure}
+
+\subsection{The human reference and the direction of the fiction contrast}
+The archive distributions overlap near their centers even when they differ in their tails (Fig.~\ref{fig:matched}a). To examine variation within human writing, we added 89 US public-domain (US-PD) texts to the three human reference samples in the prefix experiment (Fig.~\ref{fig:matched}b). The 19 records whose titles indicated transcripts or oral histories had a median of 1.923 bits per symbol and a wide interquartile range (0.944--2.803). The other 70 had a median of 0.976 (0.916--1.080). Both US-PD groups used random windows. The title labels, transcription conventions and optical character recognition quality limit any inference about spoken language itself.
+
+Would a difference remain if both sides of the comparison were fiction? We paired Gutenberg fiction with generated narratives within romance and speculative fiction, holding the anchor and crop length fixed (Fig.~\ref{fig:matched}c). Gutenberg scored higher in 41 of 48 GPT-4o pairs and 35 of 48 GPT-5 pairs. Mean paired differences were \(+0.205\) bits per symbol for GPT-4o (95\% bootstrap interval \(+0.154\) to \(+0.254\)) and \(+0.078\) for GPT-5 (\(+0.034\) to \(+0.121\)). Only 4 of 12 GPT-4 pairs had a higher Gutenberg score. The mean was \(-0.088\), with an interval spanning zero (\(-0.186\) to \(+0.007\)).
+
+The direction of each point estimate persisted within both themes. For romance and speculative fiction, respectively, the differences were \(+0.267\) and \(+0.143\) for GPT-4o, \(+0.069\) and \(+0.088\) for GPT-5, and \(-0.121\) and \(-0.043\) for GPT-4. These comparisons narrow the range of subject matter but leave differences in plot, period and style. The smaller GPT-4 sample provides limited evidence about the sign of its population contrast.
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=\linewidth]{figure3/figure3.pdf}
+\caption{\textbf{Source distributions and paired differences in fiction.} (a) The archive in Fig.~\ref{fig:rates}, shown to 2 bits per symbol. All observations contribute to the summaries. The single legacy Gutenberg record appears as a point. (b) Selected human references using fixed \texttt{q}. Gutenberg and arXiv reuse the prefixes in Fig.~\ref{fig:rates}c. US-PD uses random windows. Ridges in a and b have equal peak height. Circles and bars indicate medians and interquartile ranges. (c) Each dot represents one Gutenberg score minus its paired model score. Positive values indicate less predictable human text. Diamonds show means and whiskers show 95\% bootstrap intervals conditional on the selected pairs and crops. GPT-4.0 denotes GPT-4. Human references overlap across comparisons.}\label{fig:matched}
+\end{figure}
+\FloatBarrier
 
 \subsection{Detection as a downstream test of the signature}
-The fixed entropy score is oriented toward the AI-positive class by negating the nonzero median. The trained score uses only NERO-derived features and group-disjoint model selection; it does not use the comparator detectors. The equal-weight ensemble of ExtraTrees and histogram gradient boosting on 129 shape features reaches AUC 0.8628 on the full outer test. On the 3,992 test records with both NERO and Binoculars scores, trained NERO reaches 0.8571 and Binoculars 0.9658; the paired difference is \(-0.1087\) (500 group-bootstrap replicates, 95\% interval \([-0.1202,-0.0967]\)). At 95\% specificity the sensitivities are 39.1\% and 88.7\%, respectively, and at 99\% specificity 18.5\% and 81.7\%. The method is not competitive with Binoculars as a pooled detector, although it requires no reference-model inference.
+The fixed entropy score is oriented toward the AI-positive class by negating the nonzero median. The trained score uses only NERO-derived features and group-disjoint model selection; it does not use the comparator detectors. The equal-weight ensemble of ExtraTrees and histogram gradient boosting on 129 shape features reaches AUC 0.8628 on the full outer test. On the 3,992 test records with both NERO and Binoculars scores, trained NERO reaches 0.8571 and Binoculars 0.9658 (Fig.~\ref{fig:roc}). The paired difference is \(-0.1087\) (500 group-bootstrap replicates, 95\% interval \([-0.1202,-0.0967]\)). At 95\% specificity the sensitivities are 39.1\% and 88.7\%, respectively, and at 99\% specificity 18.5\% and 81.7\%. The method is not competitive with Binoculars as a pooled detector, although it requires no reference-model inference.
 
 \begin{figure}[tbp]\centering\input{figures/roc.tex}\caption{Empirical receiver operating characteristic curves on exactly 3,992 shared outer-test documents (2,666 human and 1,326 AI). Points are computed at distinct score thresholds with ties handled jointly. AUC is the trapezoidal integral of the raw ROC, not its upper hull.}\label{fig:roc}\end{figure}
 
@@ -79,38 +85,166 @@ Verified \(\geq150{,}000\) chars &3007&--&.8607&--\\
 Three-way matched &3775&.7743&.8497&.9669\\\bottomrule
 \end{tabular}
 \end{table}
-On the three-way matched records ZeroGPT reaches 0.9671; the historical length policy does not recover the earlier high AUC. An exploratory ROC convex hull over 25 NERO-only learned scores increases the paired AUC to 0.8615 (full test 0.8671), versus a Binoculars hull of 0.9677. It uses the observed test ROC geometry and is descriptive: it does not represent a single classifier selected independently of test data. At 95\% and 99\% specificity its paired envelope sensitivities are 41.2\% and 20.6\%. Raw AUC remains the primary measure.
+On the three-way matched records ZeroGPT reaches 0.9671; applying the historical length policy changes trained AUC by less than 0.003 on paired records. An exploratory ROC convex hull over 25 NERO-only learned scores increases the paired AUC to 0.8615 (full test 0.8671), versus a Binoculars hull of 0.9677. It uses the observed test ROC geometry and is descriptive: it does not represent a single classifier selected independently of test data. At 95\% and 99\% specificity its paired envelope sensitivities are 41.2\% and 20.6\%. Raw AUC remains the primary measure.
 
 \subsection{Corpus, genre and prompt dependence}
 Among 3,825 nominal source combinations, all-available trained AUC has median 0.8727 (5th--95th percentile 0.7817--0.9572). On 465 distinct effective matched combinations, the corresponding median is 0.8664 (0.6922--0.9510), versus 0.9628 (0.7424--0.9964) for Binoculars. These are overlapping combinations and their percentiles do not estimate statistical uncertainty. No per-subset refitting was performed.
 
 The pairwise human-corpus versus generator results in Fig.~\ref{fig:subgroups} show why reporting only a pooled score is insufficient: trained NERO AUC is 0.956 for arXiv versus Claude, 0.489 for Gutenberg versus GPT-4, and 0.884 for US public-domain text versus GPT-5. The comparisons can have small AI or human samples (25 paired GPT-4 records, 46 US PD records). Against GPT-5, NERO exceeds Binoculars in three of four human-corpus comparisons, but not Gutenberg.
 
-The fixed-window English synchronization experiment provides a smaller separate protocol, not a statistically independent sample of the larger corpus. On complete \texttt{q} profiles (19 human and 26 AI), zero-shot AUC is 0.8138. Gutenberg fiction versus all model outputs gives 0.9396, nonfiction 0.6346, arXiv machine learning 0.7564 and astronomy 0.9359. Five incomplete profiles were excluded, including three GPT-5 windows. These are not genre-matched comparisons.
+
 
 For the larger corpus, 1,326 current API AI test rows map to 500 archived topic IDs across six narrative prompt families; 119 legacy AI rows lack comparable prompt provenance and are excluded. With a common set of 2,734 human controls, NERO zero-shot and trained AUCs are 0.7898 and 0.8600. On paired rows, trained NERO reaches 0.8571 versus 0.9658 for Binoculars. Within GPT-5, the paired AUCs are 0.7050 and 0.6865; NERO is higher in four of six prompt families, including hero/nemesis (0.723 versus 0.565; 16 AI documents). These are exploratory comparisons with shared controls, not evidence of a general advantage over Binoculars.
 
 \begin{figure}[tbp]\centering\resizebox{\linewidth}{!}{\input{figures/subgroups.tex}}\caption{Heterogeneity on fixed held-out scores. (a) NERO paired corpus--generator AUC; each cell uses the indicated human corpus and generator. (b) GPT-5 prompt-family comparison with fixed matched human controls; AI counts in labels. The groups are not independent and the analysis is not genre-matched.}\label{fig:subgroups}\end{figure}
 
 \subsection{Feature representation and generalization}
-The 41 NERO components form a threshold-response profile, not a time series. Expanded features improve each fixed classifier over the original 46 features. In matched LightGBM ablation, base features achieve 0.8283, base plus distribution features 0.8520, distribution alone 0.8493, all 172 features 0.8480, local features alone 0.8260 and sparsity alone 0.5063. Distribution features provide the strongest incremental contribution in these exploratory comparisons.
+Each of the 41 NERO components corresponds to a substring frequency cutoff. Expanded features improve each fixed classifier over the original 46 features. In matched LightGBM ablation, base features achieve 0.8283, base plus distribution features 0.8520, distribution alone 0.8493, all 172 features 0.8480, local features alone 0.8260 and sparsity alone 0.5063. Distribution features provide the strongest incremental contribution in these exploratory comparisons.
 
-A fixed regularized logistic pilot compared base, order-free, ordered-geometry and permuted-profile features on the same previously inspected split. Paired AUCs were 0.7854, 0.8217, 0.8219 and 0.8136, respectively (Fig.~\ref{fig:features}). Ordered geometry adds little over order-free features under this pilot; the difference from shuffled geometry suggests an ordering contribution but lacks a group-bootstrap uncertainty estimate. Full Notebook 013, including its different penalized smoothers, nested evaluation and separately tuned unseen-generator tests, has not been executed. Historical vector ordering requires verification because the original parallel binary did not reliably preserve cutoff order.
+A fixed regularized logistic pilot compared base, order-free, ordered-geometry and permuted-profile features on the same previously inspected split. Paired AUCs were 0.7854, 0.8217, 0.8219 and 0.8136, respectively (Fig.~\ref{fig:features}). Ordered geometry adds little over order-free features under this pilot; the difference from shuffled geometry suggests an ordering contribution but lacks a group-bootstrap uncertainty estimate. Historical vector ordering requires verification because the original parallel binary did not reliably preserve cutoff order.
 
 When an entire generator is withheld from training, fixed expanded LightGBM AUCs range from 0.5468 for GPT-4 to 0.8507 for GPT-4o. For paired GPT-4, AUC is 0.4263 versus Binoculars 0.9833; for GPT-5, 0.6249 versus 0.6865. Unseen-generator transfer is therefore not established. The separate pooled group-disjoint split holds out document groups, not generator families.
 
 \begin{figure}[tbp]\centering\resizebox{\linewidth}{!}{\input{figures/features.tex}}\caption{Exploratory feature and transfer diagnostics. (a) Fixed L2 logistic pilot on 3,992 paired held-out records; order-preserving geometry and shuffled nonzero components use the same mask. (b) Generator-holdout AUC on all eligible test rows for each held-out generator, using fixed expanded LightGBM. The two panels use different protocols and are not direct model comparisons.}\label{fig:features}\end{figure}
 
 \section{Discussion}
-The synthetic experiments establish finite-sample calibration under a frozen rule for five specific known-rate processes; they also illustrate why a synchronization word is not interchangeable with the entropy rate itself. The parity examples have identical rates to a symmetric Markov chain but different higher-order dependence. Longer anchors can improve recovery when the necessary predictive context is not represented by a shorter word. The tested selection rule still fails on some biased IID paths. As an additional diagnostic, earlier ordinal-symbol Lorenz versus IAAFT surrogate comparisons changed direction with sequence length and anchor: at 1 million candidates the median paired differences using sync \texttt{a} were \(-0.0525,-0.1652,-0.1927\) bits/symbol at 8,192, 32,768 and 65,536 symbols; with sync \texttt{b} they were \(-0.4908,-0.5636,-0.5782\). These are fixed-anchor descriptive differences, not true-rate measurements or a general chaos test. We therefore do not assert a universal calibration or consistency theorem for the implemented finite-budget median.
+A high-rate human corpus such as arXiv can increase aggregate separation even if literary prose overlaps model output. Yet restricting the comparison to fiction and pairing by theme still leaves positive mean differences for GPT-4o and GPT-5. Those contrasts therefore survive the removal of scientific writing from the human reference. The smaller GPT-4 comparison cautions against extending the same ordering to every generator.
+
+The two Gutenberg categories illustrate why genre labels alone are insufficient. Fiction and nonfiction had nearly identical medians under a common prefix protocol, while the two US-PD groups differed markedly under random cropping. Formatting, transcription errors and repeated technical strings can alter character transitions independently of narrative choices. The weak \texttt{q}-to-\texttt{u} constraint in arXiv makes this dependence on the writing system directly observable.
 
 For English, the \texttt{q} constraint is a useful reproducible operating choice. It does not identify a unique predictive state, and the best letter by empirical score need not be the most accurate estimator. More importantly, the classification results indicate that a model-access-free entropy signature can be informative without being the best pooled attribution tool. Lower measured entropy is not equivalent to lower intrinsic model capacity, and greater entropy is not equivalent to better language generation. A random or high-temperature sequence may have greater uncertainty while conveying little useful information. Temperature, prompt and genre interventions with independently measured coherence would be needed to disentangle these effects; no such intervention is claimed here.
 
-Limitations include the archive's unequal corpus sizes, incomplete comparator scores and possible near-duplicate documents not captured by the grouping heuristic, unverified historical cutoff ordering and preprocessing settings, and repeated use of the same outer test in subsequent exploratory analyses. The 50 fixed-window corpus is purposively sampled and cannot establish population-level English entropy-rate accuracy. The synthetic known-rate results are stronger direct validation than agreement with a literature value for English. No significance or generalization claim is made from overlapping cohort combinations, exploratory geometry, or small prompt strata. Prospective matched human--AI genre, prompt, length, decoding and version studies with independent held-out groups are needed to establish robustness.
+The English windows were selected from existing collections, and the prefix comparison reuses the anchor study. Matching by broad theme leaves prompt and historical differences uncontrolled. Repeating the crop draw and using new, independently selected books and prompts would test whether the paired differences persist. The archive has unequal source sizes, missing comparator scores and possible near-duplicates. Historical preprocessing and cutoff ordering remain incompletely documented. Reuse of the outer test set makes subgroup and feature analyses exploratory.
 
 \section{Methods}
+\subsection{Entropy rate and algorithmic description length}
+For a stationary ergodic source with finite alphabet, the Shannon entropy rate is the asymptotic conditional uncertainty per symbol \citep{CoverThomas}. For computable sources under the usual typicality conditions, per-symbol algorithmic description length approaches this quantity in the appropriate asymptotic sense \citep{LiVitanyi}. Algorithmic statistics separates the description of a model or set from the description of an element conditional on it \citep{Gacs2001}. This connection must not be inverted without assumptions.
+
+\begin{proposition}[Conditional support comparison]
+Let \(P_n,Q_n\) be distributions on length-\(n\) sequences and suppose that for each distribution there are sets \(A_n,B_n\) with probabilities approaching one. Assume asymptotic uniform typicality, in the sense that \(H(P_n)=\log_2|A_n|+o(n)\) and \(H(Q_n)=\log_2|B_n|+o(n)\). If both normalized entropies have limits and
+\[
+\liminf_{n\to\infty}n^{-1}\log_2(|A_n|/|B_n|)>0,
+\]
+then \(h(P)>h(Q)\).
+\end{proposition}
+The conclusion follows by subtracting the assumed entropy expansions, dividing by \(n\), and taking the limit. A fixed additive difference in descriptive complexity is insufficient to imply a positive rate gap. In particular, a short program that emits IID fair bits has high entropy rate although its mechanism is simple. The universal semimeasure dominates computable probability measures up to a multiplicative constant; it does not furnish a lower bound on their entropy rates. Thus an observed rate difference constrains output unpredictability under the chosen encoding and sampling regime; it does not by itself order the Kolmogorov complexities of the generating algorithms. Decoding parameters, prompt distributions, and representation are part of that regime.
+
+\subsection{Why synchronization can help}
+
+For a stationary process $X_t$ on a finite alphabet $\mathcal{A}$, write the
+entropy rate in bits per symbol as
+\begin{equation}
+h=\lim_{n\to\infty}\frac{H(X_1,\ldots,X_n)}{n}
+ =\lim_{k\to\infty}H(X_{t+1}\mid X_{t-k+1:t}).
+\label{eq:nero-sync-rate}
+\end{equation}
+A history $w$ has a next-symbol distribution (a \emph{symbolic derivative})
+$\phi_w(a)=\Pr(X_{t+1}=a\mid X_{t-|w|+1:t}=w)$. We estimate it by counting
+overlapping occurrences with a following symbol:
+\begin{equation}
+ \widehat{\phi}_w(a)=\frac{N(wa)}{\sum_{b\in\mathcal{A}}N(wb)}.
+\label{eq:nero-symbolic-derivative}
+\end{equation}
+If a unifilar probabilistic finite-state automaton represents the process,
+let $S_t$ be its current state, $p_s$ its next-symbol distribution, and
+$\mu_w(s)$ the state posterior after observing $w$. Then
+$\phi_w=\sum_s\mu_w(s)p_s$. A word synchronizes approximately when the
+posterior concentrates on a state, not merely when one next letter becomes
+likely. For example, if $\mu_w(s_*)\ge 1-\epsilon$,
+$\|\phi_w-p_{s_*}\|_{\mathrm{TV}}\le\epsilon$ by convexity. The converse
+does not hold: distinct states can have identical one-step emissions while
+differing in their distributions of longer continuations. If the predictive
+state is determined by the infinite past, conditioning on that past gives
+\begin{equation}
+ h=\sum_s\pi_s H(p_s),\qquad
+ H(p)=-\sum_a p(a)\log_2 p(a),
+\label{eq:nero-sync-pfsa}
+\end{equation}
+where $\pi_s$ are stationary state probabilities. For a stationary finite
+unifilar model, this expression also follows directly from the block
+chain rule given $S_0$: the past outputs and $S_0$ determine each
+subsequent state, and removing the conditioning on $S_0$ changes block
+entropy by at most $\log_2 |\mathcal{S}|$ bits. Thus even perfect
+synchronization locates a starting state; the rate still averages over the
+states the process visits.
+
+The Fractal-net supplementary theory distinguishes exact and approximate
+synchronization (Secs.~II-E and IV-B), derives the stationary entropy-rate
+formula for its PFSA setting (Sec.~VI-A, Theorem~16), and describes a
+convex-hull search on empirical symbolic derivatives (Sec.~VIII-A1).
+The related arXiv treatment specifies the GenESeSS selection and state
+inference procedure~\cite{NeroFractalNet2020,NeroDataSmashing2019}.
+In a binary alphabet, the hull of the next-symbol probabilities is an
+interval, so its two endpoints suggest candidate contexts. An empirical
+extreme is a screening criterion, not a certificate of a concentrated
+state posterior, particularly for rare words.
+
+NERO expands continuations of the synchronization word and pools their
+empirical next-symbol distributions at each substring-occurrence cutoff.
+More precisely, with cutoff $m$, let $\mathcal{V}_{m,w}$ contain the
+candidate contexts $v$ starting with $w$ that were visited within the
+search budget and have $n_v=\sum_a N(va)>m$. The implementation groups
+their estimated derivatives by a fixed merging tolerance. If $C$ denotes
+a resulting group and $\widehat p_C$ the representative derivative, the
+computed quantity is
+\begin{equation}
+ \widehat h_m(w)= \sum_C
+ \frac{\sum_{v\in C}n_v}{\sum_{v\in\mathcal{V}_{m,w}} n_v}
+ H(\widehat p_C).
+\label{eq:nero-cutoff-weighted}
+\end{equation}
+These are occurrence weights over visited contexts, which can overlap;
+they are not guaranteed to equal stationary state weights. We use the
+median over cutoffs $m=0,\ldots,40$ as the window-level estimate.
+The cutoff profile varies the minimum support for including a context;
+its index is not a time coordinate. The theory explains the role of
+synchronization and the target rate, but does not establish consistency
+of this finite-budget median or of a rule that minimizes it.
+
+\subsection{Synthetic sources and anchor selection}
+We used five binary sources: fair IID; biased IID with $p=0.2$; a
+stationary symmetric two-state Markov chain; and two delayed-dependence
+controls based on parity. The two IID rates are $1$ and
+$h_2(0.2)=0.721928$ bits/symbol, where $h_2$ is binary entropy. The
+Markov chain flips its current bit with probability $p_*$, chosen so that
+$h_2(p_*)=2/3$; conditioning on the preceding bit gives that rate
+exactly. For the adjacent parity control, independently drawn fair
+bits $(A,B)$ generate blocks $(A,B,A\oplus B)$, observed from a uniformly
+random phase. Each complete block contributes two bits of entropy;
+boundary symbols and initial phase affect the finite-block entropy by
+only $O(1)$. In the interleaved control, two independent copies of that
+process alternate symbols. Their block entropies add, preserving $2/3$
+bits/symbol while moving the parity dependence farther apart. Both parity
+controls have pairwise independent bits, so pairwise correlations alone
+do not identify their reduced rates.
+
+For each source we generated 100 independent paths. Each path supplied
+two selection blocks and a third disjoint evaluation block. We used
+50,000, 100,000, 200,000, 500,000 and 1,000,000 symbols per block, with shorter blocks nested within
+longer blocks at fixed positions; results at the five lengths are paired,
+not independent. Before scoring, words required at least 60 anchors in
+\emph{each} selection block. Within length bands 1--2, 3--5, 6--8 and
+9--10, the candidate rule nominates robust low and high endpoints of
+the next-symbol probability across the two blocks. Within 0.01 of an
+endpoint it prefers shorter words, then greater minimum support, then
+lexicographic order. We include \texttt{a} as a reference candidate.
+For each word-length cap (5 or 10), we choose the word minimizing the
+larger of its two selection-block NERO medians (ties prefer shorter
+words and then lexicographic order). The separately scored fixed
+baseline uses \texttt{a}. Selection and evaluation used candidate
+budgets 20,000 and 200,000, respectively, with one rerun and no input
+cropping. The evaluation block and true rate were not used for selection. Blocks from the same path need not be
+independent; e.g., they can share the initial parity phase. An evaluation with fewer than 60 anchors was unsupported.
+
+
+
 \subsection{Estimator and input protocol}
-NERO uses empirical next-symbol distributions of observed candidate contexts, merges similar distributions and computes an occurrence-weighted entropy profile across frequency cutoffs, as described in the calibration section. The new binary \texttt{nero\_new} fixes parallel cutoff ordering and supports shared counts for fixed-sync uncropped input; the original binary is unchanged. In the new calibration experiments, the 41 cutoffs run from 0 to 40 inclusively with fixed candidate budgets and no cropping, one rerun and one OpenMP thread. English is lowercased, stripped of non-ASCII-letter non-whitespace characters and whitespace is collapsed into a single space; the first 80,000 normalized symbols are retained for the fixed-window analysis. Original archived detector runs use stored 41-component vectors and may not share this precise window protocol; historical binary settings and per-vector ordering remain to be audited. Zero placeholders are excluded from historical nonzero medians; the new English sweep requires all 41 rates positive for ranking. A supported exact zero entropy cannot be distinguished from an unsupported cutoff by the stored legacy values alone.
+NERO uses empirical next-symbol distributions of observed candidate contexts, merges similar distributions and computes an occurrence-weighted entropy profile across frequency cutoffs, as defined in Eq.~\eqref{eq:nero-cutoff-weighted}. The new binary \texttt{nero\_new} fixes parallel cutoff ordering and supports shared counts for fixed-sync uncropped input; the original binary is unchanged. In the new calibration experiments, the 41 cutoffs run from 0 to 40 inclusively with fixed candidate budgets and no cropping, one rerun and one OpenMP thread. English is lowercased, stripped of non-ASCII-letter non-whitespace characters and whitespace is collapsed into a single space; the first 80,000 normalized symbols are retained for the fixed-window analysis. Original archived detector runs use stored 41-component vectors and may not share this precise window protocol; historical binary settings and per-vector ordering remain to be audited. Zero placeholders are excluded from historical nonzero medians; the new English sweep requires all 41 rates positive for ranking. A supported exact zero entropy cannot be distinguished from an unsupported cutoff by the stored legacy values alone.
+
+\subsection{Distribution estimates and fiction pairing}
+For each document we took the median of its finite, strictly positive cutoff estimates. This statistic is distinct from the scalar entropy field used for archive eligibility. The negative medians reproduce the zero-shot scores on all 4,179 test records to within \(10^{-8}\). We smoothed cohort distributions with a Gaussian kernel of bandwidth 0.06 bits per symbol and scaled each density to unit peak height. Quantiles use the unsmoothed observations.
+
+For US-PD and paired fiction we fixed \texttt{q} and used one randomly positioned contiguous 80,000-symbol crop per cutoff (seed 20261211). Thus a document score can combine different spans of the same text. We classified US-PD titles containing \emph{oral history} or \emph{transcript} as transcripts. The fiction panels comprise 7 romance and 5 speculative pairs for GPT-4 and 24 of each for GPT-4o and GPT-5. Each pair received equal weight. We resampled pairs with replacement within each theme, preserving theme counts, and took the 2.5th and 97.5th percentiles of 20,000 replicate means (seed 42). The intervals omit uncertainty from rematching and redrawing windows. We analyzed each generator separately because some books recur across panels.
 
 \subsection{Archive eligibility and grouping}
 We reconciled 13 full-document tables (four human families, eight AI source cohorts and current/legacy Gutenberg); eligible distinct records require a finite scalar entropy and 41 finite components with at least one nonzero. We exclude 100 invalid/all-zero records; 405 legacy Gutenberg rows are superseded by current usable matches. A secondary historical policy admits texts of at least 150,000 characters and permitted legacy unknown lengths; a stricter sensitivity requires a verified length. No scores are imputed. Group IDs unite related AI topic indices (including rewrite suffixes), unversioned arXiv IDs, Gutenberg IDs and exact rate fingerprints. No group has mixed labels. The heuristic does not prove absence of semantic overlap. A stratified two-fold grouped split (seed 42, first fold) yields 4,178 training and 4,179 test records, with 3,992 paired held-out rows in 3,159 groups.
@@ -118,10 +252,10 @@ We reconciled 13 full-document tables (four human families, eight AI source coho
 \subsection{Learning and evaluation}
 NERO-only features comprise 46 historical features, 30 distribution summaries, 16 sparsity summaries, 21 local, nine global and 50 relative features (172 total). The 129-feature shape representation excludes raw component values but retains normalized components. Fixed candidates include LightGBM, random forest, ExtraTrees and RBF SVC. Tuning evaluates grouped three-fold training-only validation across LightGBM, ExtraTrees, RF, RBF SVC, regularized logistic regression and histogram gradient boosting, with three feature representations. Candidate ranking uses pooled inner out-of-fold AUC, and equal-weight two- and three-model blends of the top five singles are considered. ExtraTrees (minimum leaf size 4) and histogram gradient boosting on the shape representation form the selected blend; inner AUC 0.8578. Classifier scores are not calibrated probabilities. The outer test remains untouched during this original selection, but subsequent analyses reuse it and are exploratory. Binoculars raw scores are negated to orient AI positive; ZeroGPT percentages are AI-positive as archived. Detector checkpoints, segment aggregation and ZeroGPT provenance require further archival verification; comparisons describe the stored scores only.
 
-AUC uses exact tied-score ROC integration. Paired comparisons use identical finite-score rows; 500 document-group bootstrap replicates estimate differences conditional on the fitted models and split. Subset AUC is weighted by the number of cross-label pairs and uses fixed outer-test scores. Nominal subsets with identical effective cohorts are collapsed before reporting percentiles. The convex hull is constructed from empirical ROC points of eight fixed learned scores, the tuned blend and sixteen additional ablation scores; no comparator scores enter the NERO envelope. The exact geometric hull results are from committed predictions; the added zedstat notebook cell is not independently executed in the lab. The feature-geometry pilot uses a fixed class-balanced standardized L2 logistic model (penalty .025, 180 full-batch steps, step .12, standardized inputs clipped at 8) with masked moving-average slopes and curvature, not the full Notebook 013 smoother. Shuffling preserves the mask and nonzero values. For unseen-generator analysis, the fixed expanded LightGBM excludes that generator from training.
+AUC uses exact tied-score ROC integration. Paired comparisons use identical finite-score rows; 500 document-group bootstrap replicates estimate differences conditional on the fitted models and split. Subset AUC is weighted by the number of cross-label pairs and uses fixed outer-test scores. Nominal subsets with identical effective cohorts are collapsed before reporting percentiles. The convex hull is constructed from empirical ROC points of eight fixed learned scores, the tuned blend and sixteen additional ablation scores; no comparator scores enter the NERO envelope. The feature-geometry pilot uses a fixed class-balanced standardized L2 logistic model (penalty .025, 180 full-batch steps, step .12, standardized inputs clipped at 8) with masked moving-average slopes and curvature, not the full Notebook 013 smoother. Shuffling preserves the mask and nonzero values. For unseen-generator analysis, the fixed expanded LightGBM excludes that generator from training.
 
 \subsection{Reproducibility and data availability}
-The repository \url{https://github.com/zeroknowledgediscovery/nero} contains the analysis notebooks, archived tables, synthetic generators, window manifests, frozen calibration results and plotting inputs. Notebook 012 is the executed expanded analysis (commit \texttt{09869ff}); its run metadata reports Python 3.13.9, NumPy 2.5.4, pandas 3.1.1, scikit-learn 1.9.0 and LightGBM 4.7.0, and a dirty working tree, so precise execution provenance requires reconciliation. Notebook 011's expanded section and Notebook 013's full experiment are pending. The known-rate and English analyses are in \texttt{entropy\_calibration/}, and the standalone revision includes CSV plotting inputs derived from these saved results. The frozen files and source mapping are documented in the accompanying README. No additional model was fitted for this revision.
+The repository \url{https://github.com/zeroknowledgediscovery/nero} contains the analysis notebooks, archived tables, synthetic generators, window manifests, frozen calibration results and plotting inputs. Notebook 012 is the executed expanded analysis (commit \texttt{09869ff}); its run metadata reports Python 3.13.9, NumPy 2.5.4, pandas 3.1.1, scikit-learn 1.9.0 and LightGBM 4.7.0, and a dirty working tree, so precise execution provenance requires reconciliation. The expanded calibration results are in \path{entropy_calibration/expanded/runs/}. The \path{figure2/} and \path{figure3/} directories under \path{tex/NERO_NMI_R2/} contain plotting scripts. The matched-fiction and US-PD tables contain frozen scores from which the figures can be reconstructed without generating new text.
 
 \section*{Acknowledgements}
 This work was supported in part by the Defense Advanced Research Projects Agency (DARPA) under the ARC program (HR0011-26-3-E016). Views, opinions, and findings expressed are solely those of the authors.
