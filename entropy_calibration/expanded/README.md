@@ -30,6 +30,59 @@ It retains 30 fresh windows in each of the other eight strata, fails if any quot
 
 Preparation prints candidate counts, checks 80k normalized symbols, logs exclusions, freezes source/window SHA-256s, and stops without scoring if a stratum is short. No source is chosen using existing NERO values or detector eligibility. Gutenberg metadata `human_text_categories/guten.csv` is used only for subject-based genre assignment; fiction is explicit and nonfiction is a conservative expository-subject heuristic (audit selected subjects/titles before submission). Gutenberg filenames must match ID (Guten_index<ID>.txt, pg<ID>.txt, <ID>.txt or <ID>-0.txt); arXiv filenames must encode an archived ID (PAPERS_YYMM.NNNN.txt or YYMM.NNNNN[vN].pdf/txt), before Nov 2022. LOC/US PD filenames must exactly match their repository detection table's first column. Ambiguous duplicate filenames are excluded. Model filenames must be base-generation stems with numeric ID (not rewrites). Pilot IDs and exact window hashes are excluded. Cross-generator shared topics are retained and recorded; the sample is not genre-matched or a random sample of English. Human raw-text directory availability and all 30-per-stratum quotas must be verified locally; derived CSVs alone are insufficient.
 
+## Standard compression benchmark
+
+From the repository root, run
+
+```bash
+cd entropy_calibration/expanded
+python3 -m unittest -v test_compression
+python3 run_compression.py --seeds 1 --jobs 2 --out runs/compression_smoke
+python3 run_compression.py --jobs 8
+```
+
+Python standard library only, including gzip and lzma. No NERO executable,
+network access, raw texts or model calls. Use the tracked runs/synthetic
+protocol. The smoke run selects seed 1 of each source at **all five lengths**.
+The full run regenerates 500 paths using the original generator and RNG,
+retains only the third million-symbol block, and scores its five nested
+prefixes independently. The first two blocks never train a compressor.
+Each prefix starts a new stream. Five lengths from one path are dependent.
+
+Primary comparison: gzip (DEFLATE level 6) and XZ (LZMA2 preset 1) on
+binary data packed MSB first, a=0 and b=1, with no padding. An ASCII
+sensitivity check uses one byte per a/b symbol. Neither stream includes
+the file newline. Estimate = 8 × complete compressed bytes / original
+symbols, including container metadata, with no clipping. A value above
+one is possible even for a binary source. These are finite code lengths
+for the specified codecs and representations. They do not bound the
+accuracy of other entropy estimators.
+
+Outputs under runs/compression/:
+
+- validation.csv contains 10,000 compression measurements (2,500 blocks
+  × two codecs × two encodings), including compressed sizes and block IDs.
+- summary.csv reports source-specific and pooled recovery within 0.05
+  bits/symbol, signed bias and mean absolute error. It also includes
+  the three saved NERO rules when the reference validation.csv is present.
+  Missing estimates count as misses. Bias and MAE use scored blocks only.
+- checks.json reports third-block SHA-256 matches against available
+  checkpoints (including the newline in the hash only), plus support
+  and truth checks against saved fixed_a rows. Counts alone do not prove
+  byte identity. A mismatch aborts summarization.
+- protocol.json freezes settings and paths/ holds resumable results.
+  Choose a fresh --out for a new seed count or script revision. Codec
+  versions can affect sizes. Record the Python, zlib and liblzma versions
+  when reproducing exact byte counts.
+
+The tracked compression_reference/ directory contains the full reference
+summary, protocol and verification counts (Python 3.12.16, zlib 1.3.2,
+liblzma 5.8.1). This run verified the 25 seed-1 hashes available locally
+and all 2,500 archived support counts. A full checkout can check more hashes.
+NERO per_path_5 and per_path_10 use two additional selection blocks.
+The compressors see only the evaluation block, so the adaptive comparison
+has unequal access to selection data. fixed_a is the single-block baseline.
+
 ## Independent commands
 
 ```bash
