@@ -1,0 +1,9 @@
+{
+  "estimator": "nero_new",
+  "sha256": "9f8f5e4b128e3c6bcf96c8930f74de430bc2c42cffb322f9d8b7ff9346a20486",
+  "flags": "-x 0 -R 1 -M 40 -d 200000 --shared-counts",
+  "threads_per_process": 1,
+  "documents": 240,
+  "letters": 26,
+  "runs": 6240
+}

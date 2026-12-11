@@ -1,0 +1,11 @@
+run_id	utc	mode	stage	status	git_commit	command
+20261211T140219Z-1328302	2026-12-11T14:02:19Z	inventory	inventory	START	bafa05a00ec197b8a3b8248cc87bf1f394956ffe	python3 prepare_english.py --inventory 
+20261211T140219Z-1328302	2026-12-11T14:02:22Z	inventory	inventory	EXIT_0	bafa05a00ec197b8a3b8248cc87bf1f394956ffe	python3 prepare_english.py --inventory 
+20261211T140844Z-1403390	2026-12-11T14:08:44Z	eight	prepare	START	bafa05a00ec197b8a3b8248cc87bf1f394956ffe	python3 prepare_english.py --available-eight --work runs/english_work_eight 
+20261211T140844Z-1403390	2026-12-11T14:08:44Z	eight	prepare	EXIT_0	bafa05a00ec197b8a3b8248cc87bf1f394956ffe	python3 prepare_english.py --available-eight --work runs/english_work_eight 
+20261211T140844Z-1403390	2026-12-11T14:08:44Z	eight	synthetic	START	bafa05a00ec197b8a3b8248cc87bf1f394956ffe	python3 run_synthetic.py --jobs 12 
+20261211T140844Z-1403390	2026-12-11T15:31:18Z	eight	synthetic	EXIT_0	bafa05a00ec197b8a3b8248cc87bf1f394956ffe	python3 run_synthetic.py --jobs 12 
+20261211T140844Z-1403390	2026-12-11T15:31:18Z	eight	english	START	bafa05a00ec197b8a3b8248cc87bf1f394956ffe	python3 run_english.py --work runs/english_work_eight --out runs/english_eight --jobs 12 
+20261211T140844Z-1403390	2026-12-11T15:35:20Z	eight	english	EXIT_0	bafa05a00ec197b8a3b8248cc87bf1f394956ffe	python3 run_english.py --work runs/english_work_eight --out runs/english_eight --jobs 12 
+20261211T140844Z-1403390	2026-12-11T15:35:20Z	eight	summary	START	bafa05a00ec197b8a3b8248cc87bf1f394956ffe	python3 summarize.py --english runs/english_eight --out runs/figure1_data_eight 
+20261211T140844Z-1403390	2026-12-11T15:35:24Z	eight	summary	EXIT_0	bafa05a00ec197b8a3b8248cc87bf1f394956ffe	python3 summarize.py --english runs/english_eight --out runs/figure1_data_eight 
