@@ -1,0 +1,43 @@
+\documentclass[tikz,border=2mm]{standalone}
+\usepackage{amsmath,pgfplots}
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\pgfplotsset{compat=1.18}
+\renewcommand{\familydefault}{\sfdefault}
+\definecolor{human}{HTML}{126E81}
+\definecolor{ai}{HTML}{C77D2D}
+\definecolor{ink}{HTML}{242A33}
+\pgfplotsset{paper/.style={scale only axis,axis lines=left,axis line style={ink,line width=.45pt,-},tick align=outside,tick style={ink,line width=.4pt},tick label style={font=\fontsize{7}{8}\selectfont,text=ink},label style={font=\fontsize{8}{9}\selectfont\bfseries,text=ink},legend style={font=\fontsize{7}{8}\selectfont,draw=none,fill=none,inner sep=2pt},grid style={gray!18,line width=.3pt},legend cell align=left,clip=false}}
+\newcommand{\heading}[4]{\node[anchor=west,font=\fontsize{9}{10}\selectfont\bfseries,text=ink] at (#1,#2) {#3\hspace{5pt}#4};}
+\newcommand{\hinterval}[2]{%
+\addplot+[only marks,mark=none,#1!75,error bars/.cd,x dir=both,x explicit,error bar style={line width=.55pt},error mark=none] table[x=median,y=y,x error minus expr=\thisrow{median}-\thisrow{p05},x error plus expr=\thisrow{p95}-\thisrow{median},col sep=comma]{#2};
+\addplot+[only marks,mark=none,#1,error bars/.cd,x dir=both,x explicit,error bar style={line width=2.7pt},error mark=none] table[x=median,y=y,x error minus expr=\thisrow{median}-\thisrow{p25},x error plus expr=\thisrow{p75}-\thisrow{median},col sep=comma]{#2};
+\addplot[only marks,mark=*,mark size=1.5,mark options={draw=ink,fill=white,line width=.5pt}] table[x=median,y=y,col sep=comma]{#2};}
+\newcommand{\vinterval}[2]{%
+\addplot+[only marks,mark=none,#1!75,error bars/.cd,y dir=both,y explicit,error bar style={line width=.65pt},error mark=none] table[x=x,y=median,y error minus expr=\thisrow{median}-\thisrow{p05},y error plus expr=\thisrow{p95}-\thisrow{median},col sep=comma]{#2};
+\addplot+[only marks,mark=none,#1,error bars/.cd,y dir=both,y explicit,error bar style={line width=4pt},error mark=none] table[x=x,y=median,y error minus expr=\thisrow{median}-\thisrow{p25},y error plus expr=\thisrow{p75}-\thisrow{median},col sep=comma]{#2};
+\addplot[only marks,mark=*,mark size=1.8,mark options={draw=ink,fill=white,line width=.5pt}] table[x=x,y=median,col sep=comma]{#2};}
+\input{data/coverage.tex}
+\begin{document}
+\begin{tikzpicture}[font=\sffamily]
+\heading{0}{12.45}{a}{Pooled archive distributions}
+\heading{8.9}{12.45}{b}{Source-specific archive estimates}
+\begin{axis}[paper,at={(1.02cm,6.17cm)},anchor=south west,width=6.75cm,height=5.58cm,clip=true,xmin=0,xmax=1.5,ymin=0,ymax=32,xtick={0,.3,.6,.9,1.2,1.5},ytick={0,10,20,30},xlabel={Entropy rate (bits/symbol)},ylabel={Documents per 0.05-bit bin (\%)},ymajorgrids,legend style={at={(.03,.98)},anchor=north west}]
+\addplot[human,fill=human,fill opacity=.15,line width=.9pt,const plot] table[x=x,y=human,col sep=comma]{data/hist_steps.csv} \closedcycle;\addlegendentry{Human ($n=5{,}465$)}
+\addplot[ai,fill=ai,fill opacity=.13,line width=.9pt,const plot] table[x=x,y=ai,col sep=comma]{data/hist_steps.csv} \closedcycle;\addlegendentry{AI ($n=2{,}892$)}
+\node[anchor=north east,font=\fontsize{6.5}{8}\selectfont,text=ink,align=right] at (rel axis cs:.98,.98) {Central range shown\\158 human, 0 AI\\at $\hat H\geq1.5$};
+\end{axis}
+\begin{axis}[paper,at={(12.22cm,6.17cm)},anchor=south west,width=5.10cm,height=5.58cm,xmode=log,log basis x=10,xmin=.33,xmax=3.35,xtick={.4,.6,.8,1,1.5,2,3},xticklabels={0.4,0.6,0.8,1,1.5,2,3},minor x tick num=0,ymin=-.55,ymax=12.55,y dir=reverse,ytick={0,...,12},yticklabels={{Gutenberg (4728)},{Gutenberg legacy (1)},{arXiv (566)},{LOC PD (77)},{US PD (93)},{GPT-3.5 legacy (99)},{GPT-4 legacy (41)},{GPT-4 API (50)},{GPT-4o legacy (98)},{GPT-4o API (343)},{Claude 4 (999)},{Gemini 2.5 (1043)},{GPT-5 (219)}},yticklabel style={font=\fontsize{6.5}{8}\selectfont},xlabel={Entropy rate (bits/symbol; log scale)},xmajorgrids]
+\hinterval{human}{data/archive_human.csv}
+\hinterval{ai}{data/archive_ai.csv}
+\draw[gray!45,densely dashed] (axis cs:.33,4.5)--(axis cs:3.35,4.5);
+\end{axis}
+\heading{0}{4.72}{c}{Standardized 80,000-symbol windows}
+\begin{axis}[paper,at={(1.02cm,.48cm)},anchor=south west,width=16.3cm,height=3.65cm,xmin=-.5,xmax=7.5,ymin=.4,ymax=2.4,ytick={.5,1,1.5,2},xtick={0,...,7},standard counts,xticklabel style={align=center,font=\fontsize{7}{8}\selectfont},ylabel={Entropy rate (bits/symbol)},ymajorgrids]
+\vinterval{human}{data/standard_human.csv}
+\vinterval{ai}{data/standard_ai.csv}
+\draw[gray!45,densely dashed] (axis cs:2.5,.4)--(axis cs:2.5,2.4);
+\node[anchor=north east,font=\fontsize{6.8}{8}\selectfont,text=ink] at (rel axis cs:.99,.98) {Scored windows: \NEROscored};
+\node[anchor=north west,font=\fontsize{6.8}{8}\selectfont,text=ink] at (rel axis cs:.02,.98) {Scored / attempted shown below};
+\end{axis}
+\end{tikzpicture}
+\end{document}
