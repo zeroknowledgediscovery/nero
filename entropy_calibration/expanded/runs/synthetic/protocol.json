@@ -1,0 +1,29 @@
+{
+  "binary_sha256": "9f8f5e4b128e3c6bcf96c8930f74de430bc2c42cffb322f9d8b7ff9346a20486",
+  "eval_depth": 200000,
+  "generator_sha256": "f66a6e06f7f10c238c4f53cd68350115bc550f7f10a1536e511017a8b42f0304",
+  "master_seed": 2026121301,
+  "max_cutoff": 40,
+  "nested_prefixes": true,
+  "processes": [
+    "iid_fair",
+    "iid_biased",
+    "markov_matched",
+    "xor_adjacent",
+    "xor_interleaved"
+  ],
+  "runner_sha256": "49533cc16cd6c3170cb6e861be5ff2fd1dca0a4f436e4fd8ae5ebb50a1b38b06",
+  "seeds_per_process": 100,
+  "select_depth": 20000,
+  "selector_sha256": "5e10314b5f109359e366e94e5690aca47187fe55272c99ac35b546a6e78a1ed0",
+  "support": 60,
+  "symbols_per_block": [
+    50000,
+    100000,
+    200000,
+    500000,
+    1000000
+  ],
+  "tolerance": 0.05,
+  "unsupported_as_miss": true
+}

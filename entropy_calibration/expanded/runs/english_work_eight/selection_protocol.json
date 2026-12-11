@@ -1,0 +1,17 @@
+{
+  "normalize_sha256": "5f2a0cae8744c555b1828be76640144881470b6635fcdab0b81a8cc7a00d9913",
+  "per_stratum": 30,
+  "seed": 2026121302,
+  "selector_sha256": "94f0101110dc3665274ddc01b47e95ddc2cff5f517a529d3cf74ac0a92f09515",
+  "strata": [
+    "Gutenberg fiction",
+    "Gutenberg nonfiction",
+    "arXiv",
+    "GPT-4o",
+    "GPT-4",
+    "Claude Sonnet 4",
+    "Gemini 2.5 Pro",
+    "GPT-5"
+  ],
+  "symbols": 80000
+}

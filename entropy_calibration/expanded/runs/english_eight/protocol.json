@@ -1,0 +1,8 @@
+{
+  "binary_sha256": "9f8f5e4b128e3c6bcf96c8930f74de430bc2c42cffb322f9d8b7ff9346a20486",
+  "cutoff": 40,
+  "depth": 200000,
+  "manifest_sha256": "66c697f3e37da4cfef5cc47c57c9eecf254d066a8d3038b3c2f092c27e169b4e",
+  "runner_sha256": "1a5a50188e7b8f77af688b8d82d92d85f6e9d2a1529431580cbf8374384c3e17",
+  "threads": 1
+}

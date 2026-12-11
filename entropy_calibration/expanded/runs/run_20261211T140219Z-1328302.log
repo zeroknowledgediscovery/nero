@@ -1,0 +1,16 @@
+[inventory] python3 prepare_english.py --inventory 
+gutenberg_dir: /home/ishanu/Dropbox/ZED/Research/recogai_new/nero/nero-data/table_data/gutenberg/human_generated_text [exists]
+arxiv_dir: /home/ishanu/Dropbox/ZED/Research/recogai_new/nero/nero-data/table_data/arxiv_entropy/papers [exists]
+loc_dir: /home/ishanu/Dropbox/ZED/Research/nero/api_data_collection/ai_data/loc-pd/generated_text [missing]
+uspd_dir: /home/ishanu/Dropbox/ZED/Research/nero/api_data_collection/ai_data/us-pd/generated_text [missing]
+Gutenberg fiction: 2078 raw candidates / 30 required
+Gutenberg nonfiction: 1049 raw candidates / 30 required
+arXiv: 46 raw candidates / 30 required
+LOC public domain: 0 raw candidates / 30 required
+US public domain: 0 raw candidates / 30 required
+GPT-4o: 307 raw candidates / 30 required
+GPT-4: 50 raw candidates / 30 required
+Claude Sonnet 4: 990 raw candidates / 30 required
+Gemini 2.5 Pro: 990 raw candidates / 30 required
+GPT-5: 209 raw candidates / 30 required
+Candidate inventory only; normalized length and duplication still require staging.
