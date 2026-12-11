@@ -1,9 +1,7 @@
 % December 2026 revision of the June 2026 Nature Machine Intelligence draft.
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,graphicx,pgfplots,placeins}
-\usepgfplotslibrary{groupplots}
-\pgfplotsset{compat=1.18}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,graphicx,placeins}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
 \usepackage{setspace,lineno,microtype}
@@ -56,7 +54,7 @@ The direction of each point estimate persisted within both themes. For romance a
 \FloatBarrier
 
 \subsection{Authorship discrimination}
-We tested how well these differences distinguish individual documents in a group-disjoint evaluation. On the same 3,992 held-out records, the area under the receiver operating characteristic curve (AUC) was 0.786 for the negative median NERO estimate, 0.857 for a classifier trained on NERO features and 0.966 for Binoculars \citep{Hans2024}. The trained NERO classifier trailed Binoculars by 0.109 AUC units (95\% group-bootstrap interval for the deficit, 0.097--0.120). Generalization to unseen generators remains uncertain. When GPT-4 was withheld from training, the corresponding LightGBM model achieved an AUC of 0.547 on the full GPT-4 comparison (Supplementary Figs.~\ref{fig:roc}--\ref{fig:features}).
+On 3,992 held-out documents with scores from all three methods, the area under the receiver operating characteristic curve (AUC) was 0.786 for the negative median NERO estimate, 0.857 for the trained NERO classifier and 0.966 for Binoculars \citep{Hans2024}. Binoculars exceeded the trained classifier by 0.109 AUC units (95\% group-bootstrap interval, 0.097--0.120). In a separate test of transfer to unseen generators, a classifier trained without GPT-4 achieved an AUC of only 0.547 on the GPT-4 comparison.
 
 \section{Discussion}
 The parity controls separate two quantities that can look similar on simple sources. Entropy rate describes uncertainty under the source distribution. Compressed length also reflects which regularities a particular coding algorithm can exploit at the available sample size. Interleaving left the known rate unchanged, yet increased the median length of both compressed streams. Allowing NERO to use longer starting words reduced its median estimate on that source from 0.822 to 0.686 bits per symbol, close to the target of 0.667. The benefit depended on the source and the amount of data available for context selection.
@@ -65,7 +63,7 @@ For English, the strongest evidence comes from comparing fiction within themes. 
 
 The synthetic controls provide known targets for binary sequences. The English comparisons use a fixed starting context and have no known target rate. Absolute values can depend on character encoding, formatting and context frequency. Controlled comparisons across decoding settings, with independent measures of coherence, would help distinguish changes in predictability from changes in language quality.
 
-Matching by broad theme leaves prompt and historical differences uncontrolled. Repeating the crop draw and using new, independently selected books and prompts would test whether the paired differences persist. The archive has unequal source sizes, missing comparator scores and possible near-duplicates. Historical preprocessing and cutoff ordering remain incompletely documented. Reuse of the outer test set makes subgroup and feature analyses exploratory.
+Matching by broad theme leaves prompt and historical differences uncontrolled. Repeating the crop draw and using new, independently selected books and prompts would test whether the paired differences persist. The archive has unequal source sizes, missing comparator scores and possible near-duplicates. Historical preprocessing and cutoff ordering remain incompletely documented. 
 
 \section{Methods}
 \subsection{Entropy rate and algorithmic description length}
@@ -198,10 +196,10 @@ For each document we took the median of its finite, strictly positive cutoff est
 For US-PD and paired fiction we used the same starting context and one randomly positioned contiguous 80,000-symbol crop per cutoff (seed 20261211). Thus a document score can combine different spans of the same text. We classified US-PD titles containing \emph{oral history} or \emph{transcript} as transcripts. The fiction panels comprise 7 romance and 5 speculative pairs for GPT-4 and 24 of each for GPT-4o and GPT-5. Each pair received equal weight. We resampled pairs with replacement within each theme, preserving theme counts, and took the 2.5th and 97.5th percentiles of 20,000 replicate means (seed 42). The intervals omit uncertainty from rematching and redrawing windows. We analyzed each generator separately because the 108 pairings use 48 distinct Gutenberg titles.
 
 \subsection{Archive eligibility and grouping}
-We reconciled 13 full-document tables (four human families, eight AI source cohorts and current/legacy Gutenberg); eligible distinct records require a finite scalar entropy and 41 finite components with at least one nonzero. We exclude 100 invalid/all-zero records; 405 legacy Gutenberg rows are superseded by current usable matches. A secondary historical policy admits texts of at least 150,000 characters and permitted legacy unknown lengths; a stricter sensitivity requires a verified length. No scores are imputed. Group IDs unite related AI topic indices (including rewrite suffixes), unversioned arXiv IDs, Gutenberg IDs and exact rate fingerprints. No group has mixed labels. The heuristic does not prove absence of semantic overlap. A stratified two-fold grouped split (seed 42, first fold) yields 4,178 training and 4,179 test records, with 3,992 paired held-out rows in 3,159 groups.
+We reconciled 13 full-document tables (four human families, eight AI source cohorts and current/legacy Gutenberg); eligible distinct records require a finite scalar entropy and 41 finite components with at least one nonzero. We exclude 100 invalid/all-zero records; 405 legacy Gutenberg rows are superseded by current usable matches. No scores are imputed. Group IDs unite related AI topic indices (including rewrite suffixes), unversioned arXiv IDs, Gutenberg IDs and exact rate fingerprints. No group has mixed labels. The heuristic does not prove absence of semantic overlap. A stratified two-fold grouped split (seed 42, first fold) yields 4,178 training and 4,179 test records, with 3,992 paired held-out rows in 3,159 groups.
 
 \subsection{Reproducibility and data availability}
-The repository \url{https://github.com/zeroknowledgediscovery/nero} contains the analysis notebooks, archived tables, synthetic generators, window manifests, frozen calibration results and plotting inputs. Notebook 012 is the executed expanded analysis (commit \texttt{09869ff}); its run metadata reports Python 3.13.9, NumPy 2.5.4, pandas 3.1.1, scikit-learn 1.9.0 and LightGBM 4.7.0, and a dirty working tree, so precise execution provenance requires reconciliation. Calibration outputs and compressor summaries are in the \path{runs/} and \path{compression_reference/} directories under \path{entropy_calibration/expanded/}. The \path{figure1/}, \path{figure2/} and \path{figure3/} directories under \path{tex/NERO_NMI_R2/} contain plotting scripts. The matched-fiction and US-PD tables contain frozen scores from which the figures can be reconstructed without generating new text.
+The repository \url{https://github.com/zeroknowledgediscovery/nero} contains the analysis notebooks, archived tables, synthetic generators, window manifests, frozen calibration results and plotting inputs. The detector results use the predictions archived with Notebook 012. Its execution metadata records uncommitted changes, so the exact training environment cannot be reconstructed from the commit alone. Calibration outputs and compressor summaries are in the \path{runs/} and \path{compression_reference/} directories under \path{entropy_calibration/expanded/}. The \path{figure1/}, \path{figure2/} and \path{figure3/} directories under \path{tex/NERO_NMI_R2/} contain plotting scripts. The matched-fiction and US-PD tables contain frozen scores from which the figures can be reconstructed without generating new text.
 
 \section*{Acknowledgements}
 This work was supported in part by the Defense Advanced Research Projects Agency (DARPA) under the ARC program (HR0011-26-3-E016). Views, opinions, and findings expressed are solely those of the authors.
@@ -214,11 +212,8 @@ The authors declare no competing interests.
 \bibliography{references}
 \clearpage
 \section*{Supplementary Information}
-\setcounter{figure}{0}
 \setcounter{table}{0}
-\renewcommand{\thefigure}{S\arabic{figure}}
 \renewcommand{\thetable}{S\arabic{table}}
-\renewcommand{\theHfigure}{supp.\arabic{figure}}
 \renewcommand{\theHtable}{supp.\arabic{table}}
 \subsection*{Compression and input representation}
 At one million symbols the mean absolute errors over all 500 bit-packed blocks were 0.131 bits per symbol for gzip and 0.139 for XZ. Encoding each binary symbol as one ASCII byte increased these errors to 0.371 and 0.483. Neither compressor met the 0.05 tolerance on any ASCII block at this length. On bit-packed biased independent sequences, the median gzip length of 0.776 exceeded the target of 0.722 by only 0.054. The continuous errors in Fig.~\ref{fig:calibration}c show how close a method comes to the recovery threshold.
@@ -236,9 +231,9 @@ Comparison & Positive & \texttt{q} difference & Across letters\\\midrule
 
 Gutenberg fiction scored higher than GPT-4o and Claude Sonnet~4 for all 26 letters and higher than GPT-5 for 22. For Gemini the direction split evenly. The arXiv comparison reversed direction between \texttt{q} and the median across letters. For \texttt{q}, 216 of 240 windows had positive estimates at all 41 cutoffs. GPT-5 contributed 14 of the 24 partial profiles, each with 24--40 usable estimates. Restricting GPT-5 to complete profiles raised its median from 0.831 to 0.875 bits per symbol.
 \clearpage
-\subsection*{Archive coverage and detector evaluation}
+\subsection*{Archive coverage and authorship evaluation}
 \begin{table}[htbp]\centering\caption{Eligible records and finite Binoculars coverage before the outer split. Human and model family totals combine API/legacy sources where appropriate.}\label{tab:coverage}
-\begin{tabular}{lrr}\toprule Source & Eligible & Paired\\\midrule
+\begin{tabular}{lrr}\toprule Source & Eligible & With Binoculars score\\\midrule
 Gutenberg & 4729 & 4728\\
 arXiv & 566 & 431\\
 Library of Congress public domain &77&77\\
@@ -252,47 +247,9 @@ GPT-5 &219&219\\\midrule
 Total &8357&7982\\\bottomrule
 \end{tabular}\end{table}
 
-\subsection{Learning and evaluation}
-NERO-only features comprise 46 historical features, 30 distribution summaries, 16 sparsity summaries, 21 local, nine global and 50 relative features (172 total). The 129-feature shape representation excludes raw component values but retains normalized components. Fixed candidates include LightGBM, random forest, ExtraTrees and RBF SVC. Tuning evaluates grouped three-fold training-only validation across LightGBM, ExtraTrees, RF, RBF SVC, regularized logistic regression and histogram gradient boosting, with three feature representations. Candidate ranking uses pooled inner out-of-fold AUC, and equal-weight two- and three-model blends of the top five singles are considered. ExtraTrees (minimum leaf size 4) and histogram gradient boosting on the shape representation form the selected blend; inner AUC 0.8578. Classifier scores are not calibrated probabilities. The outer test remains untouched during this original selection, but subsequent analyses reuse it and are exploratory. Binoculars raw scores are negated to orient AI positive; ZeroGPT percentages are AI-positive as archived. Detector checkpoints, segment aggregation and ZeroGPT provenance require further archival verification; comparisons describe the stored scores only.
+We treated model-generated text as the positive class and negated the median NERO estimate and the archived Binoculars score to orient both measures in that direction. The comparison used only held-out records with finite scores from both systems. The archived Binoculars scores lack complete documentation of model checkpoints and segment aggregation.
 
-AUC uses exact tied-score ROC integration. Paired comparisons use identical finite-score rows; 500 document-group bootstrap replicates estimate differences conditional on the fitted models and split. Subset AUC is weighted by the number of cross-label pairs and uses fixed outer-test scores. Nominal subsets with identical effective cohorts are collapsed before reporting percentiles. The convex hull is constructed from empirical ROC points of eight fixed learned scores, the tuned blend and sixteen additional ablation scores; no comparator scores enter the NERO envelope. The feature-geometry pilot uses a fixed class-balanced standardized L2 logistic model (penalty .025, 180 full-batch steps, step .12, standardized inputs clipped at 8) with masked moving-average slopes and curvature, not the full Notebook 013 smoother. Shuffling preserves the mask and nonzero values. For unseen-generator analysis, the fixed expanded LightGBM excludes that generator from training.
+We selected the trained classifier by grouped three-fold cross-validation on the training set. We ranked individual models by pooled out-of-fold AUC and evaluated equal-weight combinations of two or three of the five highest-ranked models. The selected classifier averaged ExtraTrees and histogram gradient boosting predictions from 129 features describing the NERO profile. We estimated the AUC difference by resampling held-out document groups 500 times with the fitted models and split fixed.
 
-\FloatBarrier
-\subsection*{Detection as a downstream test of the signature}
-The fixed entropy score is oriented toward the AI-positive class by negating the nonzero median. The trained score uses only NERO-derived features and group-disjoint model selection; it does not use the comparator detectors. The equal-weight ensemble of ExtraTrees and histogram gradient boosting on 129 shape features reaches AUC 0.8628 on the full outer test. On the 3,992 test records with both NERO and Binoculars scores, trained NERO reaches 0.8571 and Binoculars 0.9658 (Fig.~\ref{fig:roc}). The paired difference is \(-0.1087\) (500 group-bootstrap replicates, 95\% interval \([-0.1202,-0.0967]\)). At 95\% specificity the sensitivities are 39.1\% and 88.7\%, respectively, and at 99\% specificity 18.5\% and 81.7\%. The method is not competitive with Binoculars as a pooled detector, although it requires no reference-model inference.
-
-\begin{figure}[tbp]\centering\input{figures/roc.tex}\caption{Empirical receiver operating characteristic curves on exactly 3,992 shared outer-test documents (2,666 human and 1,326 AI). Points are computed at distinct score thresholds with ties handled jointly. AUC is the trapezoidal integral of the raw ROC, not its upper hull.}\label{fig:roc}\end{figure}
-
-\begin{table}[tbp]\centering\caption{AUC on fixed test populations. Dashes indicate unavailable or omitted comparisons.}\label{tab:auc}
-\begin{tabular}{lrrrr}\toprule Population & \(n\) & Zero shot & Trained & Binoculars\\\midrule
-All test &4179&.7971&.8628&--\\
-Matched test &3992&.7856&.8571&.9658\\
-Historical length policy &3127&--&.8634&--\\
-Length-policy matched &2991&.7929&.8595&.9675\\
-Verified \(\geq150{,}000\) chars &3007&--&.8607&--\\
-Three-way matched &3775&.7743&.8497&.9669\\\bottomrule
-\end{tabular}
-\end{table}
-On the three-way matched records ZeroGPT reaches 0.9671; applying the historical length policy changes trained AUC by less than 0.003 on paired records. An exploratory ROC convex hull over 25 NERO-only learned scores increases the paired AUC to 0.8615 (full test 0.8671), versus a Binoculars hull of 0.9677. It uses the observed test ROC geometry and is descriptive: it does not represent a single classifier selected independently of test data. At 95\% and 99\% specificity its paired envelope sensitivities are 41.2\% and 20.6\%. Raw AUC remains the primary measure.
-
-\FloatBarrier
-\subsection*{Corpus and prompt dependence}
-Among 3,825 nominal source combinations, all-available trained AUC has median 0.8727 (5th--95th percentile 0.7817--0.9572). On 465 distinct effective matched combinations, the corresponding median is 0.8664 (0.6922--0.9510), versus 0.9628 (0.7424--0.9964) for Binoculars. These are overlapping combinations and their percentiles do not estimate statistical uncertainty. No per-subset refitting was performed.
-
-The pairwise human-corpus versus generator results in Fig.~\ref{fig:subgroups} show why reporting only a pooled score is insufficient: trained NERO AUC is 0.956 for arXiv versus Claude, 0.489 for Gutenberg versus GPT-4, and 0.884 for US public-domain text versus GPT-5. The comparisons can have small AI or human samples (25 paired GPT-4 records, 46 US PD records). Against GPT-5, NERO exceeds Binoculars in three of four human-corpus comparisons, but not Gutenberg.
-
-For the larger corpus, 1,326 current API AI test rows map to 500 archived topic IDs across six narrative prompt families; 119 legacy AI rows lack comparable prompt provenance and are excluded. With a common set of 2,734 human controls, NERO zero-shot and trained AUCs are 0.7898 and 0.8600. On paired rows, trained NERO reaches 0.8571 versus 0.9658 for Binoculars. Within GPT-5, the paired AUCs are 0.7050 and 0.6865; NERO is higher in four of six prompt families, including hero/nemesis (0.723 versus 0.565; 16 AI documents). These are exploratory comparisons with shared controls, not evidence of a general advantage over Binoculars.
-
-\begin{figure}[tbp]\centering\resizebox{\linewidth}{!}{\input{figures/subgroups.tex}}\caption{Heterogeneity on fixed held-out scores. (a) NERO paired corpus--generator AUC; each cell uses the indicated human corpus and generator. (b) GPT-5 prompt-family comparison with fixed matched human controls; AI counts in labels. The groups are not independent and the analysis is not genre-matched.}\label{fig:subgroups}\end{figure}
-
-\FloatBarrier
-\subsection*{Feature representation and generalization}
-Each of the 41 NERO components corresponds to a substring frequency cutoff. Expanded features improve each fixed classifier over the original 46 features. In matched LightGBM ablation, base features achieve 0.8283, base plus distribution features 0.8520, distribution alone 0.8493, all 172 features 0.8480, local features alone 0.8260 and sparsity alone 0.5063. Distribution features provide the strongest incremental contribution in these exploratory comparisons.
-
-A fixed regularized logistic pilot compared base, order-free, ordered-geometry and permuted-profile features on the same previously inspected split. Paired AUCs were 0.7854, 0.8217, 0.8219 and 0.8136, respectively (Fig.~\ref{fig:features}). Ordered geometry adds little over order-free features under this pilot; the difference from shuffled geometry suggests an ordering contribution but lacks a group-bootstrap uncertainty estimate. Historical vector ordering requires verification because the original parallel binary did not reliably preserve cutoff order.
-
-When an entire generator is withheld from training, fixed expanded LightGBM AUCs range from 0.5468 for GPT-4 to 0.8507 for GPT-4o. For paired GPT-4, AUC is 0.4263 versus Binoculars 0.9833; for GPT-5, 0.6249 versus 0.6865. Unseen-generator transfer is therefore not established. The separate pooled group-disjoint split holds out document groups, not generator families.
-
-\begin{figure}[tbp]\centering\resizebox{\linewidth}{!}{\input{figures/features.tex}}\caption{Exploratory feature and transfer diagnostics. (a) Fixed L2 logistic pilot on 3,992 paired held-out records; order-preserving geometry and shuffled nonzero components use the same mask. (b) Generator-holdout AUC on all eligible test rows for each held-out generator, using fixed expanded LightGBM. The two panels use different protocols and are not direct model comparisons.}\label{fig:features}\end{figure}
-\clearpage
+The primary split held out document groups while allowing the same generator to appear in training and testing. To examine transfer, we separately excluded each generator from training and evaluated a fixed LightGBM classifier on the corresponding comparison. AUC ranged from 0.547 for GPT-4 to 0.851 for GPT-4o. This analysis used a different classifier and test population from the primary comparison.
 \end{document}
