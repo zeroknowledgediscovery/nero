@@ -1,0 +1,22 @@
+{
+  "documents": 240,
+  "known_rate_intervals": "5th to 95th percentile",
+  "letter_intervals": "IQR and full range",
+  "offset_intervals": "IQR",
+  "q_complete": 216,
+  "recovery_intervals": "pointwise stratified path bootstrap 95%",
+  "source_sha256": {
+    "english_letter_delta.csv": "052f40b8536c620316f58df337c7024d57ed2251c45bc1f5e45fcc2622e87890",
+    "english_offset_entropy.csv": "e62447f32f29a4e742c8b372405f16c965dcb49c53dfbd406b9c31281f6569ca",
+    "english_rank_support.csv": "d1747d1d961de8a894e837f8689b7053d48c665be2148307fd1bee52a5cb0ced",
+    "synthetic_estimates.csv": "1fe5becf321413ceea3a8fa29cec89592a3d583de61d5fa1d024a56684e6b385",
+    "synthetic_histogram.csv": "74df86849a6b3202b6b1f40e53234c2a1289b765e72f4bbceb603a35bcdfb193",
+    "synthetic_recovery.csv": "65c4e65a3a8731d136b6b9f8b009af0c04ed304a2f86be3a2a717cbc87f711b6"
+  },
+  "supported_at_plot_length": {
+    "fixed_a": 500,
+    "per_path_10": 484,
+    "per_path_5": 500
+  },
+  "symbols_per_block": 500000
+}
