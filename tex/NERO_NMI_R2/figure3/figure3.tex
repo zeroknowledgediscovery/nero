@@ -1,52 +1,37 @@
-\documentclass[tikz,border=3mm]{standalone}
+\documentclass[tikz,border=2mm]{standalone}
 \usepackage{pgfplots}
-\pgfplotsset{compat=1.18}
+\usepackage{lmodern}
 \renewcommand{\familydefault}{\sfdefault}
-\definecolor{human}{HTML}{187484}
-\definecolor{machine}{HTML}{BD6A28}
-\definecolor{transcript}{HTML}{6C4B81}
-\definecolor{ink}{HTML}{202B3A}
-\definecolor{subtle}{HTML}{546474}
-\pgfplotsset{panel/.style={scale only axis,axis lines=left,axis line style={ink,line width=.45pt,-},tick align=outside,tick style={ink,line width=.4pt},tick label style={font=\small,text=ink},label style={font=\small\bfseries,text=ink},grid style={gray!18,line width=.35pt},xmajorgrids,y dir=reverse,height=3.2cm,minor tick num=0,axis on top=false}}
-\input{data/archive_labels.tex}
-\input{data/genre_labels.tex}
-\newcommand{\ridge}[3]{%
-\addplot[draw=none,fill=#3,fill opacity=.24] table[x=x,y=ridge,col sep=comma]{data/#1#2.csv} ;
-\addplot[#3,line width=.7pt] table[x=x,y=ridge,col sep=comma]{data/#1#2.csv};}
-\newcommand{\iqr}[1]{%
-\addplot+[only marks,mark=none,ink,error bars/.cd,x dir=both,x explicit,error mark=none,error bar style={line width=1.45pt}] table[x=median,y expr=\thisrow{row}+.045,x error minus expr=\thisrow{median}-\thisrow{p25},x error plus expr=\thisrow{p75}-\thisrow{median},col sep=comma]{data/#1_summary.csv};
-\addplot[only marks,mark=*,mark size=1.6,mark options={draw=ink,fill=white,line width=.65pt}] table[x=median,y expr=\thisrow{row}+.045,col sep=comma]{data/#1_summary.csv};}
-\newcommand{\blocktitle}[4]{\node[anchor=west,text=ink,font=\bfseries\large] at (#1,#2) {#3\enspace #4};}
-\newcommand{\sub}[3]{\node[anchor=west,text=subtle,font=\small] at (#1,#2) {#3};}
+\pgfplotsset{compat=1.18}
+\definecolor{ink}{HTML}{202D40}
+\definecolor{ocean}{HTML}{08798A}
+\definecolor{plum}{HTML}{784A91}
+\pgfplotsset{panel/.style={scale only axis,anchor=south west,axis lines=left,
+axis line style={ink,-},tick align=outside,tick style={ink},grid style={gray!18},
+tick label style={font=\small,text=ink},label style={font=\small\bfseries,text=ink}}}
 \begin{document}
-\begin{tikzpicture}[font=\sffamily]
-\node[anchor=west,font=\Large\bfseries,text=ink] at (0,11.72) {NERO entropy estimates across sources and genres};
-\blocktitle{0}{10.99}{a}{All archived cohorts}
-\sub{0}{10.55}{8,357 documents; display limited to 2 bits/symbol}
-\blocktitle{10.15}{10.99}{b}{Human text by genre}
-\sub{10.15}{10.55}{Fixed q, 80,000 symbols; selected samples}
-\blocktitle{10.15}{5.23}{c}{Matched fiction}
-\sub{10.15}{4.84}{Fixed q, random 80,000-symbol window per cutoff}
-\begin{axis}[panel,archive labels,at={(3.28cm,1.12cm)},anchor=south west,width=6.34cm,height=8.93cm,xmin=0,xmax=2,xtick={0,.5,1,1.5,2},ymin=-.85,ymax=12.55,ytick={0,...,12},xlabel={NERO estimate (bits per symbol)}]
-\pgfplotsinvokeforeach{0,2,3,4}{\ridge{archive}{#1}{human}}
-\pgfplotsinvokeforeach{5,...,12}{\ridge{archive}{#1}{machine}}
-\pgfplotsinvokeforeach{0,...,12}{\draw[gray!32,line width=.36pt] (axis cs:0,#1)--(axis cs:2,#1);}
-\draw[gray!65,dashed,line width=.52pt] (axis cs:0,4.18)--(axis cs:2,4.18);
-\iqr{archive}
+\begin{tikzpicture}[font=\sffamily,text=ink]
+\node[anchor=west,font=\large\bfseries] at (0,8.05) {a\quad US public-domain texts};
+\node[anchor=west,font=\large\bfseries] at (6.5,8.05) {b\quad Fiction paired by theme};
+\begin{axis}[panel,at={(1.1cm,1cm)},width=4.7cm,height=6.4cm,ymin=0,ymax=4,
+xmin=-.5,xmax=1.5,ytick={0,1,2,3,4},xtick={0,1},xticklabels={{Transcripts\\(19)},{Other texts\\(70)}},
+xticklabel style={align=center},ylabel={NERO estimate (bits per symbol)},ymajorgrids]
+\addplot[only marks,mark=*,mark size=1.6,plum,opacity=.65] table[x=x,y=rate,col sep=comma]{data/us0.csv};
+\addplot[only marks,mark=*,mark size=1.6,ocean,opacity=.55] table[x=x,y=rate,col sep=comma]{data/us1.csv};
+\addplot+[only marks,mark=none,ink,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={line width=2pt}] table[x=x,y=median,y error minus expr=\thisrow{median}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{median},col sep=comma]{data/us_summary.csv};
+\addplot[only marks,mark=*,mark size=2.6,mark options={fill=white,draw=ink,line width=.9pt}] table[x=x,y=median,col sep=comma]{data/us_summary.csv};
 \end{axis}
-\begin{axis}[panel,genre labels,at={(13.85cm,6.32cm)},anchor=south west,width=5.85cm,height=3.73cm,xmin=0,xmax=4,xtick={0,1,2,3,4},ymin=-.83,ymax=4.55,ytick={0,...,4},xlabel={NERO estimate (bits per symbol)}]
-\pgfplotsinvokeforeach{0,1,2,4}{\ridge{genre}{#1}{human}}
-\ridge{genre}{3}{transcript}
-\pgfplotsinvokeforeach{0,...,4}{\draw[gray!32,line width=.36pt] (axis cs:0,#1)--(axis cs:4,#1);}
-\draw[gray!65,dashed,line width=.52pt] (axis cs:0,2.18)--(axis cs:4,2.18);
-\iqr{genre}
+\begin{axis}[panel,at={(9.5cm,1cm)},width=8.4cm,height=6.4cm,xmin=-.5,xmax=.8,ymin=-.55,ymax=9.8,y dir=reverse,
+xtick={-.5,-.25,0,.25,.5,.75},ytick={0,1,2,3.6,4.6,5.6,7.2,8.2,9.2},
+yticklabels={{\bfseries GPT-4 (12)},Romance (7),Speculative (5),{\bfseries GPT-4o (48)},Romance (24),Speculative (24),{\bfseries GPT-5 (48)},Romance (24),Speculative (24)},
+xlabel={Gutenberg $-$ model (bits per symbol)},xmajorgrids]
+\draw[ink!70,densely dashed] (axis cs:0,-.55)--(axis cs:0,9.8);
+\pgfplotsinvokeforeach{2.8,6.4}{\draw[gray!40] (axis cs:-.5,#1)--(axis cs:.8,#1);}
+\pgfplotsinvokeforeach{00,01,10,11,20,21}{
+\addplot[only marks,mark=*,mark size=1.35,ocean,opacity=.54] table[x=gap,y=y,col sep=comma]{data/dots#1.csv};}
+\addplot[only marks,mark=diamond*,mark size=2.5,mark options={fill=white,draw=ink,line width=.75pt}] table[x=mean,y=y,col sep=comma]{data/theme_summary.csv};
+\addplot+[only marks,mark=none,ink,error bars/.cd,x dir=both,x explicit,error mark=none,error bar style={solid,line width=1.1pt}] table[x=mean,y=y,x error minus expr=\thisrow{mean}-\thisrow{lower},x error plus expr=\thisrow{upper}-\thisrow{mean},col sep=comma]{data/pair_summary.csv};
+\addplot[only marks,mark=diamond*,mark size=3,ink] table[x=mean,y=y,col sep=comma]{data/pair_summary.csv};
 \end{axis}
-\begin{axis}[panel,at={(13.85cm,1.12cm)},anchor=south west,width=5.85cm,height=3.31cm,xmin=-.54,xmax=.78,xtick={-.5,-.25,0,.25,.5,.75},ymin=-.55,ymax=2.55,ytick={0,1,2},yticklabels={{GPT-4.0 (12 pairs)},{GPT-4o (48 pairs)},{GPT-5 (48 pairs)}},xlabel={Gutenberg $-$ model (bits per symbol)}]
-\draw[gray!85,dashed,line width=.65pt] (axis cs:0,-.55)--(axis cs:0,2.55);
-\addplot[only marks,mark=*,mark size=1.02,human,opacity=.44] table[x=gap,y=row,col sep=comma]{data/pairs.csv};
-\addplot+[only marks,mark=none,ink,error bars/.cd,x dir=both,x explicit,error mark=none,error bar style={line width=1.12pt}] table[x=mean,y=row,x error minus expr=\thisrow{mean}-\thisrow{lower},x error plus expr=\thisrow{upper}-\thisrow{mean},col sep=comma]{data/pair_summary.csv};
-\addplot[only marks,mark=diamond*,mark size=2.45,ink] table[x=mean,y=row,col sep=comma]{data/pair_summary.csv};
-\end{axis}
-\node[anchor=west,text=subtle,font=\small] at (0,-.39) {a,b: Circles mark medians; bars span IQR. b: Gutenberg/arXiv use prefixes; US-PD uses random windows. c: Means with 95\% bootstrap intervals.};
 \end{tikzpicture}
 \end{document}

@@ -1,45 +1,26 @@
-# NERO Figure 3: cohort, genre, and matched-fiction results
+# Figure 3 — within-collection variation and paired fiction
 
-From the repository root, run:
+From the repository root run `bash tex/NERO_NMI_R2/figure3/build_figure3.sh`.
+Use `--csv-only` for the plotting tables. Python 3, pdfLaTeX, Latin Modern,
+standalone and PGFPlots 1.18 suffice. The script reads only the two tracked
+tables in inputs/ and regenerates data/ and figure3.pdf. It reproduces the
+analysis from frozen estimates. No estimator runs or model calls are needed.
 
-```bash
-bash tex/NERO_NMI_R2/figure3/build_figure3.sh
-```
+Both experiments used fixed q and one random contiguous 80,000-symbol crop per
+cutoff (seed 20261211). The 8,357 archive records and the standardized
+prefix summaries are shown in Figure 2. Some source documents may recur.
 
-This regenerates `data/` and `figure3.pdf` offline. Use `--csv-only` to
-regenerate just the tables. The build requires Python 3 and, for the PDF,
-a local LaTeX installation with pdfLaTeX, standalone and PGFPlots (compat
-1.18). It needs no raw texts, private files, prior ZIPs, NERO binary,
-network, or new model generations.
+- **a**. All 89 records from uspd_q_scores.csv. Catalog titles containing
+  “oral history” or “transcript” identify 19 records. Other texts number 70.
+  Jittered dots show individual scores. Open circles and bars give medians
+  and interquartile ranges.
+- **b**. From matched_q_scores.csv, subtract ai_q from human_q per row.
+  Each dot is one pair, with vertical jitter. Open diamonds show means
+  within romance and speculative fiction. Filled diamonds show overall
+  means with equal weight per pair. Percentile intervals use 20,000 draws
+  with replacement within theme, preserving counts (seed 42). They are
+  conditional on selected pairs and crops. GPT-4o and GPT-5 share all 48
+  Gutenberg identifiers. GPT-4 uses a subset of 12. Do not pool these as
+  independent samples or interpret the intervals as model comparisons.
 
-The archive and standardized window inputs come from tracked NERO data.
-The matched-fiction and US-PD inputs are the frozen per-document q scores
-in `inputs/`, projected from the seeded random-80K pilots (December 11,
-2026; seed 20261211; one contiguous crop per cutoff; identical q anchor).
-The US-PD source identifiers, public OCR links and hashes are recorded
-in its CSV. The build reproduces the analyses and rendering, not the
-underlying raw-text NERO runs.
-
-- **a:** Notebook 012's 8,357 eligible archived records in 13 cohorts. Scores
-  are medians of positive finite archived cutoff estimates; raw scalar
-  entropy_rate columns are not used. Input tables are checksum-verified.
-- **b:** 30 per Gutenberg fiction, Gutenberg nonfiction, and arXiv stratum
-  from the standardized Figure 2 figure input (fixed normalized prefixes);
-  and 89 US-PD OCR reruns (random 80K windows per cutoff). q held fixed.
-  US-PD transcripts are labeled by “oral history” or “transcript” in
-  archive titles. These are selected reference samples, not a genre
-  breakdown covering all 8,357 texts. LOC is shown in panel a only.
-- **a/b:** Gaussian smoothing uses a common bandwidth of 0.06 bits/symbol.
-  Each ridge is normalized to the same peak height to compare shape, not
-  prevalence. Circles are empirical medians; bars show IQR.
-- **c:** From the random 80K pilot, fixed-q per-text medians, using the larger
-  panel for each model. Dots are paired Gutenberg-minus-model differences,
-  jittered vertically for readability. Diamond and whiskers are the mean
-  and a 95% within-theme paired bootstrap interval (20,000 draws, seed 42),
-  conditional on the chosen pairs and window draw. The model panels overlap
-  in their human references and should not be pooled.
-
-The R2 manuscript includes the standalone PDF as Figure 3. Build it before compiling the manuscript.
-
-Panel a displays 0–2 bits/symbol. The density estimation, medians, IQRs,
-and counts are calculated on the full archive, without filtering by rate.
+For the earlier three-panel figure with density ridges, see commit 7614e7d.
