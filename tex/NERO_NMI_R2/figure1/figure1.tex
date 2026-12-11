@@ -1,0 +1,48 @@
+\documentclass[tikz,border=2mm]{standalone}
+\usepackage{pgfplots,lmodern}
+\renewcommand{\familydefault}{\sfdefault}
+\definecolor{ink}{HTML}{1E3043}
+\definecolor{sea}{HTML}{047C78}
+\definecolor{blue}{HTML}{3354AB}
+\definecolor{red}{HTML}{C05420}
+\definecolor{purple}{HTML}{873F85}
+\pgfplotsset{compat=1.18,
+panel/.style={scale only axis,anchor=south west,axis lines=left,axis line style={ink,-},
+tick align=outside,tick style={ink},grid style={gray!22},ymajorgrids,
+tick label style={font=\small,text=ink},label style={font=\small\bfseries,text=ink}},
+nT/.style={sea,mark=*,mark size=2.6pt,line width=1.15pt},
+nF/.style={blue,mark=square*,mark size=2.1pt,line width=1pt},
+gz/.style={red,mark=triangle*,mark size=3pt,line width=1pt},
+xz/.style={purple,mark=diamond,mark size=4.4pt,line width=1pt,densely dashed,mark options={solid}},
+lengthpanel/.style={panel,width=6.85cm,height=4.0cm,xmin=43,xmax=1170,xtick={50,100,200,500,1000},xticklabels={50k,100k,200k,500k,1M},minor x tick num=0,xlabel={Symbols per block}}}
+\newcommand{\curves}[1]{%
+\addplot[nT] table[x=k,y=n10#1,col sep=comma]{curves.csv};
+\addplot[nF] table[x=k,y=n5#1,col sep=comma]{curves.csv};
+\addplot[gz] table[x=k,y=gz#1,col sep=comma]{curves.csv};
+\addplot[xz] table[x=k,y=xz#1,col sep=comma]{curves.csv};}
+\begin{document}
+\begin{tikzpicture}[text=ink]
+\node[anchor=west,font=\large\bfseries] at (0,12.05) {a\quad Median estimates at one million symbols};
+\begin{axis}[panel,at={(1.45cm,6.85cm)},width=15.95cm,height=4.25cm,
+xmin=-.48,xmax=4.48,ymin=.595,ymax=1.055,ytick={.6,.7,.8,.9,1},xtick={0,...,4},
+xticklabels={Fair IID,Biased IID,Markov,Adjacent XOR,Interleaved XOR},
+ylabel={Bits per symbol},legend style={at={(.5,1.015)},anchor=south,legend columns=5,
+font=\small,draw=none,/tikz/every even column/.append style={column sep=9pt}}]
+\addplot[ink,forget plot,only marks,mark=-,mark size=27pt,line width=1pt] table[x=x,y=target,col sep=comma]{rates.csv};
+\addlegendimage{ink,line width=1pt,mark=none}
+\addplot[nT,only marks] table[x expr=\thisrow{x}-.24,y=n10,col sep=comma]{rates.csv};
+\addplot[nF,only marks] table[x expr=\thisrow{x}-.08,y=n5,col sep=comma]{rates.csv};
+\addplot[gz,only marks] table[x expr=\thisrow{x}+.08,y=gz,col sep=comma]{rates.csv};
+\addplot[xz,only marks] table[x expr=\thisrow{x}+.24,y=xz,col sep=comma]{rates.csv};
+\legend{Known rate,NERO ($\leq10$),NERO ($\leq5$),gzip,XZ}
+\end{axis}
+\node[anchor=west,font=\large\bfseries] at (0,5.65) {b\quad Recovery within 0.05 bits};
+\node[anchor=west,font=\large\bfseries] at (8.98,5.65) {c\quad Mean absolute error};
+\begin{axis}[xmode=log,lengthpanel,at={(1.45cm,1cm)},ymin=0,ymax=100,ytick={0,20,...,100},ylabel={Blocks recovered (\%)}]
+\curves{hit}
+\end{axis}
+\begin{axis}[xmode=log,lengthpanel,at={(10.55cm,1cm)},ymin=0,ymax=.21,ytick={0,.05,.1,.15,.2},ylabel={Bits per symbol},scaled y ticks=false,yticklabel style={/pgf/number format/fixed}]
+\curves{mae}
+\end{axis}
+\end{tikzpicture}
+\end{document}

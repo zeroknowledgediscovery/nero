@@ -1,43 +1,15 @@
-% Importable fragment. See README.md for preamble and input-path requirements.
+\subsection{Recovering a common entropy rate from different dependence structures}
+A symmetric Markov chain and two parity processes all generate \(2/3\) bits per symbol. In the Markov chain the preceding bit predicts the next. In the parity processes every pair of bits is independent, yet two bits jointly determine a third. Interleaving two parity sequences increases the spacing between related bits while preserving the entropy rate. These sources let us vary the structure of dependence while holding the target fixed.
 
-\subsection{Calibration on known-rate sources and synchronization in English}
-\label{sec:nero-sync-calibration}
+At one million symbols, NERO with a maximum starting word length of ten gave median estimates of 0.658, 0.641 and 0.686 bits per symbol for the Markov, adjacent parity and interleaved parity sources, respectively (Fig.~\ref{fig:calibration}a). For the same evaluation blocks, median compressed lengths rose from 0.757 to 0.897 to 0.948 for gzip and from 0.775 to 0.887 to 0.949 for XZ. Thus the two compressors used nearly one bit per symbol for interleaved parity even though its entropy rate was one-third lower than that of a fair coin.
 
-NERO estimates next-symbol uncertainty by grouping contexts with similar continuation frequencies. We summarize the resulting estimates across 41 frequency cutoffs by their median. A synchronization word is an observed context from which a sequence model begins
-to explore possible continuations. It is not a label for the source, and its own
-predictability is not the entropy rate of the source. We therefore make two
-separate checks. In synthetic sequences with known entropy rates, we ask whether
-a synchronization rule that sees only the sequence yields an accurate estimate
-on a held-out block. In English, where the true rate is not known, we ask whether
-\texttt{q} is a reproducible, lexically motivated fixed baseline rather than
-choosing a new minimum after seeing every letter's result.
+We added fair and biased independent sources and measured recovery within 0.05 bits per symbol of the known rate (Fig.~\ref{fig:calibration}b). Across 100 paths per source at one million symbols, the ten-symbol rule recovered 464 of 500 blocks (92.8\%). The five-symbol rule recovered 400 (80.0\%), missing every interleaved parity block and recovering every other block. Each compressor recovered 100 (20.0\%), all from the fair independent source. NERO used two separate blocks to select a starting word for each path. The compressors received only the evaluation block.
 
-\subsubsection{Known-rate controls and held-out calibration}
-
-We generated 100 paths from each of five binary sources and selected the starting word on two blocks disjoint from evaluation. The controls include a Markov chain and two parity processes with the same entropy rate of \(2/3\) bits per symbol. The parity processes have pairwise independent symbols, so recovering their rate requires sensitivity to longer dependencies. We compared a fixed letter with starting words of up to five or ten symbols (Methods).
-
-We counted a held-out estimate as successful if its absolute error was at most 0.05 bits per symbol, counting unsupported blocks as failures (Fig.~\ref{fig:calibration}a--c). At one million symbols, the fixed anchor succeeded on 300 of 500 paths, the five-symbol rule on 400 and the ten-symbol rule on 464 (92.8\%, 95\% bootstrap interval 90.8--94.8\%). The ten-symbol rule improved from 67.2\% at 50,000 symbols but recovery was uneven. It fell from 87.0\% at 100,000 to 81.6\% at 200,000 before rising to 87.8\% at 500,000. The synthetic controls quantify performance under this search budget without establishing convergence.
-
-\subsubsection{A fixed single-letter anchor for English}
-
-The choice of \texttt{q} exploits a specific orthographic constraint:
-in ordinary English spelling it is usually followed by \texttt{u}.
-Syncing on \texttt{q} retains that low-uncertainty transition; syncing
-on \texttt{qu} starts after it. The standalone \texttt{u}, by contrast,
-also mixes many contexts unrelated to \texttt{q}. This motivates a
-fixed anchor across documents without requiring that lower estimated
-values be better. In particular, the near-deterministic continuation
-of \texttt{q} shows low local uncertainty, not localization to a
-unique latent state in English. Rare letters can also select
-document-specific technical terms or character names, and a very
-low estimate may reflect that repeated local context.
-
-
-We compared all 26 letters on 240 normalized English prefixes, 30 from each of eight strata (Fig.~\ref{fig:calibration}d--f). The pooled fraction of \texttt{q} occurrences followed by \texttt{u} was 64.1\% (17,748/27,690). Almost half the occurrences came from arXiv, where the fraction was 28.6\% (3,950/13,828), compared with 99.5\% (13,798/13,862) elsewhere. The pooled transition therefore describes neither setting well.
-
-For ranking anchors we required positive estimates at all 41 cutoffs. Among 216 windows with complete \texttt{q} profiles, \texttt{q} ranked lowest in 142, second in 60 and third in five. Nine ranked fourth or lower. We retained \texttt{q} across strata to keep the measurement rule fixed. A low rank measures relative predictability under that rule and cannot validate an unknown English entropy rate.
+Longer starting words did not always improve recovery. At 50,000 symbols, the five-symbol rule recovered 77.0\% of blocks and the ten-symbol rule recovered 67.2\%. The ten-symbol rule had lower mean absolute error among scored blocks at every length (Fig.~\ref{fig:calibration}c), but lacked sufficient support on 38 of the shortest blocks and nine of the longest. On the 491 million-symbol blocks scored by all four methods, mean absolute errors were 0.021 and 0.031 bits per symbol for the ten- and five-symbol rules, respectively, compared with 0.132 for gzip and 0.139 for XZ.
 
 \begin{figure}[tbp]\centering
-\includegraphics[width=\linewidth]{../../entropy_calibration/expanded/runs/figure1_data_eight/figure1.pdf}
-\caption{\textbf{Known-rate controls and English anchor diagnostics.} (a,b) Estimates by source and signed relative errors at 500,000 symbols. Points and ranges in a summarize medians and 5th--95th percentiles. (c) Recovery on 100 paths per source per length. Pointwise 95\% intervals resample paths within source (2,000 replicates). (d) Marginal entropy by offset from \texttt{q} or random anchors. (e) Within-window differences from \texttt{q} for letters with complete profiles. Panels d and e show medians and interquartile ranges, with full ranges in e. (f) Rank among eligible letters, lowest estimate first. Incomplete \texttt{q} profiles are counted separately.}\label{fig:calibration}
+\includegraphics[width=\linewidth]{figure1/figure1.pdf}
+\caption{\textbf{Entropy estimates and compressed lengths on five binary sources.}
+(a) Black lines mark analytical rates. Symbols show medians over scored blocks. NERO labels give the maximum starting word length. gzip and XZ operate on bit-packed sequences. (b) Percentage of 500 evaluation blocks per length within 0.05 bits per symbol of the target, counting unsupported estimates as failures. The compressor curves coincide except at 100,000 symbols. (c) Mean absolute error over each method's scored blocks. Block lengths are nested within paths.}\label{fig:calibration}
 \end{figure}
+\FloatBarrier
