@@ -2,20 +2,31 @@
 
 No downloads, API calls, pip installs or model generation. Requires Python 3, the frozen Linux x86-64 `bin/nero_new` executable, this repository checkout, and locally available raw text archives. Poppler `pdftotext` is only required for local PDFs. The full benchmark is **100 fresh paths per each of five processes × five nested lengths × three rules = 7,500 held-out evaluations**, plus **300 fresh English windows × 26 letters = 7,800 letter evaluations**. Actual estimator calls exceed the synthetic evaluation count because selection uses two blocks and multiple nominated words. Existing pilot results and manuscript are unchanged.
 
-## Full run (offline)
+## Verified archive paths and exact offline commands
 
-From the repository root:
+From the current NERO checkout, run:
 
 ```bash
 cd entropy_calibration/expanded
-JOBS=8 bash run_offline.sh \
-  --gutenberg-dir /path/to/gutenberg/texts \
-  --arxiv-dir /path/to/arxiv/texts_or_pdfs \
-  --loc-dir /path/to/loc/texts \
-  --uspd-dir /path/to/uspd/texts
+bash run_offline.sh --inventory
+JOBS=12 bash run_offline.sh --synthetic-only
 ```
 
-Replace the four paths with the local archives on your machine. Repeated directory flags are allowed. Model directories default to repository conventions (GPT-4, GPT-4o, Claude, Gemini, GPT-5); use `--ai-dir 'GPT-4=/path/to/texts'` etc. if stored separately. The wrapper is intended for default output directories and full settings; for alternate work directories or sample counts run the individual scripts below.
+The inventory is non-scoring and records candidate counts in runs/english_work/inventory.csv. Gutenberg and arXiv default to the verified sibling Dropbox archive under `../recogai_new/nero/nero-data/table_data/` relative to the NERO root: `gutenberg/human_generated_text` and `arxiv_entropy/papers`. An older `recogai_` copy is a fallback if the primary directory is absent. Set `NERO_ARCHIVE_ROOT` to the local table_data directory if the current checkout is not next to that archive. All five AI model directories are under the current repo's `api_data_collection/generated_txt/` (Claude defaults to api_claude_sonnet_4.0). See RUN_PLAN.md for exact locations.
+
+LOC and US PD raw text were NOT found in the current GitHub or inspected Dropbox archives; their CSVs and JSON profiles cannot regenerate the text. Do not use entropy JSON or truncated length-test copies as raw documents. Supply the raw text locations from the lab if available, via `NERO_LOC_DIR` and `NERO_USPD_DIR` or the original directory flags. Once inventory and staging meet every quota, the original full run is:
+
+```bash
+JOBS=12 bash run_offline.sh
+```
+
+If the two public-domain sources cannot be recovered, an explicit **separate** 240-document/6,240-letter run is available; this is not the approved 300-document design. Use it only if intentionally accepting the narrower cohort:
+
+```bash
+JOBS=12 bash run_offline.sh --available-eight
+```
+
+It retains 30 fresh windows in each of the other eight strata, fails if any quota is unmet, and writes english_work_eight, english_eight and figure1_data_eight. No implicit fallback or rescaling of the target. The synthetic run directory is shared and restartable. Inventory checks raw candidate IDs only; normalizing, exact duplicate checks and eligibility happen before scoring. For separate local directories use repeated --gutenberg-dir/--arxiv-dir/--loc-dir/--uspd-dir flags or --ai-dir 'GPT-4=/path/to/texts'. The launcher records actual stage commands, UTC starts/exits and Git HEAD in runs/run_record.tsv, and captures output in runs/run_<id>.log. The tracked RUN_PLAN.md records the intended experiment, not a claim that it has run.
 
 Preparation prints candidate counts, checks 80k normalized symbols, logs exclusions, freezes source/window SHA-256s, and stops without scoring if a stratum is short. No source is chosen using existing NERO values or detector eligibility. Gutenberg metadata `human_text_categories/guten.csv` is used only for subject-based genre assignment; fiction is explicit and nonfiction is a conservative expository-subject heuristic (audit selected subjects/titles before submission). Gutenberg filenames must match ID (Guten_index<ID>.txt, pg<ID>.txt, <ID>.txt or <ID>-0.txt); arXiv filenames must encode an archived ID (PAPERS_YYMM.NNNN.txt or YYMM.NNNNN[vN].pdf/txt), before Nov 2022. LOC/US PD filenames must exactly match their repository detection table's first column. Ambiguous duplicate filenames are excluded. Model filenames must be base-generation stems with numeric ID (not rewrites). Pilot IDs and exact window hashes are excluded. Cross-generator shared topics are retained and recorded; the sample is not genre-matched or a random sample of English. Human raw-text directory availability and all 30-per-stratum quotas must be verified locally; derived CSVs alone are insufficient.
 
