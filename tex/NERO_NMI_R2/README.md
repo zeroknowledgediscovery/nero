@@ -13,7 +13,7 @@ cd tex/NERO_NMI_R2
 latexmk -lualatex -interaction=nonstopmode -halt-on-error NERO_NMI_R2.tex
 ```
 
-The manuscript includes the tracked expanded Figure 1 PDF and locally built Figures 2 and 3. Keep the repository layout. Figures 4–6 are inline PGFPlots. pdfLaTeX with sufficient memory also works.
+The manuscript includes the tracked expanded Figure 1 PDF and locally built Figures 2 and 3. Keep the repository layout. The same PDF includes Supplementary Figures S1–S3 (inline PGFPlots), Tables S1–S2 and detector methods after the references. Figure 2 reports all archive cohorts and the standardized prefixes. Figure 3 shows US-PD random windows and paired fiction, including separate theme means. pdfLaTeX with sufficient memory also works.
 
 ## Data provenance
 
