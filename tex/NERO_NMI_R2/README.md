@@ -1,6 +1,6 @@
 # NERO — NMI revision 2 (2026-12-11)
 
-Main source: NERO_NMI_R2.tex. This is a new, standalone manuscript based on the June 5 NMI draft in Dropbox (post-PNAS Nexus), not the old PNAS main.tex. The historical manuscripts are unchanged. Informal brainstorming appended after the old end-document is not evidence. Author declarations are carried over and should be confirmed before submission.
+Main source: NERO_NMI_R2.tex. This revision develops the Shannon–McMillan–Breiman and Brudno interpretations of entropy rate before the empirical results. The paper uses a shared research-article layout for NMI and APS consideration. Historical manuscripts are unchanged. Confirm author declarations before submission.
 
 ## Build
 
@@ -16,6 +16,33 @@ latexmk -lualatex -interaction=nonstopmode -halt-on-error NERO_NMI_R2.tex
 
 The manuscript includes the three locally built standalone PDFs. Keep the repository layout. The same PDF includes Supplementary Tables S1–S2 (anchor sensitivity and archive coverage) and brief evaluation methods after the references. Figure 2 reports all archive cohorts and the standardized prefixes. Figure 3 shows US-PD random windows and paired fiction, including separate theme means. pdfLaTeX with sufficient memory also works.
 
+## Worked interleaved parity example
+
+Use the repository's entropy_calibration/expanded/runs/synthetic/validation.csv. Filter xor_interleaved to 1000000 symbols, compare per_path_5 and per_path_10 by seed, and check the word lengths and absolute_error. To reproduce the example, run the following in entropy_calibration/expanded/ with Python 3.
+
+```python
+import sys, csv
+from collections import Counter
+sys.path.insert(0, '../synthetic')
+from run_known_rate_suite import PROCESSES, generate, rng_for
+p = 'xor_interleaved'
+with open('runs/synthetic/validation.csv', newline='') as f:
+    rows = {(int(r['seed']), r['rule']): r for r in csv.DictReader(f)
+            if r['process'] == p and int(r['symbols_per_block']) == 1000000}
+for i in range(1, 101):
+    short, long = (rows[i, 'per_path_' + cap] for cap in ('5', '10'))
+    assert len(short['word']) == 5 and len(long['word']) == 9
+    assert float(long['absolute_error']) < float(short['absolute_error'])
+rng = rng_for(2026121301, p, 'block-validation', 1)
+text = generate(3000000, *PROCESSES[p][:2], rng)[2000000:]
+for cap in ('5', '10'):
+    row = rows[1, 'per_path_' + cap]
+    w = row['word']
+    counts = Counter(text[j+len(w)] for j in range(len(text)-len(w)) if text.startswith(w, j))
+    assert sum(counts.values()) == int(row['support'])
+    print(w, counts, row['estimate'])
+```
+
 ## Data provenance
 
 - Base analysis: notebooks/results012/test_predictions.csv (4179 rows; recomputed tied-score empirical paired ROC, exact AUC agreement, cohort quantiles and paired corpus/generator AUCs); coverage.csv, model_metrics.csv, paired_auc_differences.csv copied as-is.
@@ -27,4 +54,4 @@ The manuscript includes the three locally built standalone PDFs. Keep the reposi
 
 ## Outstanding
 
-Verify historic input settings, model/checkpoint provenance, author disclosures, and independent matched-genre/prompt validation. No temperature, coherence or frontier-capacity result is invented. The older supplementary methods are not imported wholesale because their old assumptions and cohorts conflict with the new evaluation; relevant PFSA derivation is integrated in calibration.tex. Add audited historical theory where warranted.
+Verify historic input settings, model/checkpoint provenance, author disclosures, and independent matched-genre/prompt validation. No temperature, coherence or frontier-capacity result is invented. The older supplementary methods are not imported wholesale because their old assumptions and cohorts conflict with the new evaluation; relevant PFSA derivation is integrated in calibration.tex.
