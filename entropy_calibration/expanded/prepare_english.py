@@ -3,6 +3,7 @@
 import argparse
 import collections
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -17,7 +18,7 @@ API=ROOT/"api_data_collection"
 AI = {
  "GPT-4o":(API/"generated_txt/api_gpt4o","gpt_4o"),
  "GPT-4":(API/"generated_txt/api_gpt4.0","gpt_4zero"),
- "Claude Sonnet 4":(API/"ai_data/claude_sonnet_4/generated_text","claude_sonnet"),
+ "Claude Sonnet 4":(API/"generated_txt/api_claude_sonnet_4.0","claude_sonnet"),
  "Gemini 2.5 Pro":(API/"generated_txt/api_gemini_2.5_pro","gemini_25_pro"),
  "GPT-5":(API/"generated_txt/api_gpt5.0","gpt_five"),
 }
@@ -103,6 +104,23 @@ def candidates(a):
     out.sort(key=lambda r:(STRATA.index(r["category"]),priority(r["category"],r["source_id"])))
     return out,old_hash
 
+def default_dirs(a):
+    # The older archive is a sibling of the current NERO checkout in Dropbox Research.
+    # Prefer one archive copy, not duplicates from multiple synced checkouts.
+    root=Path(os.environ["NERO_ARCHIVE_ROOT"]).expanduser() if os.environ.get("NERO_ARCHIVE_ROOT") else ROOT.parent/"recogai_new/nero/nero-data/table_data"
+    defaults={
+        "gutenberg_dir":("NERO_GUTENBERG_DIR",[root/"gutenberg/human_generated_text",ROOT.parent/"recogai_/nero/nero-data/table_data/gutenberg/human_generated_text"]),
+        "arxiv_dir":("NERO_ARXIV_DIR",[root/"arxiv_entropy/papers",ROOT.parent/"recogai_/nero/nero-data/table_data/arxiv_entropy/papers"]),
+        "loc_dir":("NERO_LOC_DIR",[API/"ai_data/loc-pd/generated_text",API/"ai_data/loc-pd/human_generated_text"]),
+        "uspd_dir":("NERO_USPD_DIR",[API/"ai_data/us-pd/generated_text",API/"ai_data/us-pd/human_generated_text"]),
+    }
+    for name,(env,options) in defaults.items():
+        if not getattr(a,name):
+            override=os.environ.get(env)
+            chosen=Path(override).expanduser() if override else next((p for p in options if p.is_dir()),options[0])
+            setattr(a,name,[chosen])
+        print(name+": "+", ".join(str(p.resolve())+(" [exists]" if p.is_dir() else " [missing]") for p in getattr(a,name)),flush=True)
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--work",type=Path,default=HERE/"runs"/"english_work")
@@ -114,18 +132,31 @@ def main():
     ap.add_argument("--gutenberg-metadata",type=Path,default=ROOT/"human_text_categories/guten.csv")
     ap.add_argument("--ai-dir",action="append",default=[],metavar="CATEGORY=PATH",
                     help="Override one model's archive directory; repeat as needed")
+    ap.add_argument("--inventory",action="store_true",help="Report raw candidate counts and paths, without scoring or freezing a manifest")
+    ap.add_argument("--available-eight",action="store_true",help="Explicit separate 240-document design excluding LOC and US PD; never silently substitute")
     a=ap.parse_args()
+    default_dirs(a)
+    strata=tuple(c for c in STRATA if not (a.available_eight and c in TABLES))
+    if a.available_eight and a.work==HERE/"runs"/"english_work":a.work=HERE/"runs"/"english_work_eight"
     if a.per_stratum<1:ap.error("--per-stratum must be positive")
     for x in a.ai_dir:
         if "=" not in x or x.split("=",1)[0] not in AI:ap.error(f"Invalid --ai-dir: {x}")
     work=a.work.resolve();work.mkdir(parents=True,exist_ok=True)
     manifest=work/"corpus_manifest.csv"
-    protocol=dict(per_stratum=a.per_stratum,symbols=N,seed=SEED,strata=list(STRATA),
+    if a.inventory:
+        pool,_=candidates(a)
+        pool=[r for r in pool if r["category"] in strata]
+        found=collections.Counter(r["category"] for r in pool)
+        write_csv(work/"inventory.csv",[dict(category=c,raw_candidates=found[c],target=a.per_stratum,raw_quota_met=int(found[c]>=a.per_stratum)) for c in strata])
+        for c in strata:print(f"{c}: {found[c]} raw candidates / {a.per_stratum} required")
+        print("Candidate inventory only; normalized length and duplication still require staging.")
+        return
+    protocol=dict(per_stratum=a.per_stratum,symbols=N,seed=SEED,strata=list(strata),
                   selector_sha256=sha(__file__),normalize_sha256=sha(HERE.parent/"english"/"prepare_corpus.py"))
     freeze(work/"selection_protocol.json",protocol)
     if manifest.exists():
         rows=read_csv(manifest)
-        if collections.Counter(r["category"] for r in rows)!=dict.fromkeys(STRATA,a.per_stratum):
+        if collections.Counter(r["category"] for r in rows)!=dict.fromkeys(strata,a.per_stratum):
             raise RuntimeError("Frozen manifest has incorrect stratum counts")
         for r in rows:
             buf=(work/"windows"/(r["document"]+".txt")).read_bytes()
@@ -133,10 +164,11 @@ def main():
                 raise RuntimeError(f"Frozen window mismatch: {r['document']}")
         print(f"Verified frozen manifest: {len(rows)} windows");return
     pool,seen_hash=candidates(a)
+    pool=[r for r in pool if r["category"] in strata]
     write_csv(work/"candidates.csv",pool,fields=["document","group","category","title","source_kind","source_id","source_path","topic"])
     found=collections.Counter(r["category"] for r in pool)
     print("Offline candidate counts:",dict(found),flush=True)
-    if any(found[c]<a.per_stratum for c in STRATA):
+    if any(found[c]<a.per_stratum for c in strata):
         raise SystemExit("Insufficient local raw archives. See candidates.csv; provide the four human directory flags or model archive overrides. No NERO scores computed.")
     selected=[];log=[];counts=collections.Counter()
     for r in pool:
@@ -164,7 +196,7 @@ def main():
             log.append(dict(document=r["document"],category=c,status="excluded",reason=str(e)))
     write_csv(work/"selection_log.csv",log)
     print("Eligible selected counts:",dict(counts),flush=True)
-    if any(counts[c]!=a.per_stratum for c in STRATA):
+    if any(counts[c]!=a.per_stratum for c in strata):
         raise SystemExit("Insufficient eligible 80k windows; see selection_log.csv. No manifest frozen; no scoring allowed.")
     write_csv(manifest,selected)
     print(f"Frozen {len(selected)} windows: {manifest}")
