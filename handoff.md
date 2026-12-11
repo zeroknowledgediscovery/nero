@@ -1,5 +1,5 @@
 # NERO handoff
-Updated 2026-12-10. This is the continuation note for the binary, benchmarks, and notebook analysis. Update it when a run, code change, or decision affects the next step.
+Updated 2026-12-11. This is the continuation note for the binary, benchmarks, and notebook analysis. Update it when a run, code change, or decision affects the next step.
 
 ## Non-language benchmarks and `nero_new` (2026-12-10)
 
@@ -746,3 +746,9 @@ Run `bash tex/NERO_NMI_R2/figure3/build_figure3.sh` from the repository root. It
 - **C:** fixed-q seeded random-80K matched-fiction results, one crop per cutoff. Gutenberg minus model means in bits/symbol: GPT-4.0 −0.088 (12 pairs; bootstrap interval −0.186 to +0.007), GPT-4o +0.205 (48; +0.154 to +0.254), GPT-5 +0.078 (48; +0.034 to +0.121). Intervals are conditional on the selected broad-theme pairs and crop draw. No q-versus-j panel.
 
 Source, frozen matched/US-PD score inputs and build entry point are in [figure3/](tex/NERO_NMI_R2/figure3/). Figures 1 and 2, notebooks, manuscript and binary are unchanged.
+
+### NMI R2 manuscript integration (2026-12-11)
+
+Manuscript commit 9abd7fe443a68d3ce1c5b40e08fbea5430e90bef on top of Figure 3 build 7614e7d2aeb0db593db0e9825c5d2dba0c2cfb12. Revised tex/NERO_NMI_R2/NERO_NMI_R2.tex, calibration.tex, READMEs and figures/subgroups.tex. Expanded Fig 1 supersedes pilot counts. Fig 2 uses 240 scored windows, Fig 3 uses the 0–2 display. Theory moved to Methods. Figs 4–6 retain the 012 ROC, subgroup and feature/transfer results, with numeric matrix labels and relocated legend in Fig 5. See README for build order (build both standalone PDFs first). Compiled 20 pages with pdfLaTeX and BibTeX using tracked Fig 1, rebuilt Fig 2 from tracked tables and approved standalone Fig 3 PDF. Checked layout and references. No new estimator or classifier runs.
+
+Main inference concerns output predictability conditional on source, task and protocol. From figure3/inputs/matched_q_scores.csv, Gutenberg higher in 4/12 GPT-4, 41/48 GPT-4o and 35/48 GPT-5 pairs. Romance/speculative mean gaps respectively −.121/−.043, +.267/+.143 and +.069/+.088. GPT-4 interval crosses zero. US-PD title-based transcripts and other medians 1.923 and .976. Prefix and random-window contrasts are distinct. Next document exact pair selection and reuse, replicate with independent titles/prompts and repeated crop draws, audit OCR and historic settings, confirm declarations and expand literature coverage. Consider reducing overlap between Fig 2b and 3a. No monotonic capacity claim.
