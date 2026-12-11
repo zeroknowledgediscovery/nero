@@ -1,0 +1,58 @@
+\documentclass[tikz,border=2mm]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,pgfplots}
+\usepgfplotslibrary{fillbetween}
+\pgfplotsset{compat=1.18}
+\renewcommand{\familydefault}{\sfdefault}
+\definecolor{fixed}{HTML}{68768A}
+\definecolor{short}{HTML}{D58A39}
+\definecolor{long}{HTML}{126E81}
+\definecolor{ink}{HTML}{242A33}
+\pgfplotsset{paper/.style={scale only axis,axis lines=left,axis line style={ink,line width=.45pt},tick style={ink,line width=.4pt},tick align=outside,tick label style={font=\fontsize{7}{8}\selectfont,text=ink},label style={font=\fontsize{7.5}{9}\selectfont\bfseries,text=ink},legend style={font=\fontsize{6.5}{8}\selectfont,draw=none,fill=none,inner sep=1pt},legend cell align=left,grid style={gray!18,line width=.3pt},unbounded coords=jump,clip=false}}
+\newcommand{\panel}[4]{\node[anchor=west,font=\fontsize{9}{10}\selectfont\bfseries,text=ink] at (#1,#2) {#3\hspace{5pt}#4};}
+\input{metadata.tex}
+\begin{document}
+\begin{tikzpicture}[font=\sffamily]
+\panel{0}{15.15}{a}{Known-rate recovery}
+\panel{9.05}{15.15}{b}{Signed estimation error}
+\begin{axis}[paper,at={(1.23cm,10.55cm)},anchor=south west,width=7cm,height=3.65cm,xmin=-.48,xmax=4.48,xtick={0,1,2,3,4},xticklabels={{Fair IID},{Biased IID},{Markov},{XOR},{Interleaved}},xticklabel style={font=\fontsize{6.5}{8}\selectfont},ylabel={Rate (bits/symbol)},ymajorgrids,legend columns=2,legend style={at={(.98,.96)},anchor=north east},enlarge y limits=.12]
+\addplot[only marks,mark=*,mark size=2,black] table[x=x,y=truth,col sep=comma]{known.csv};\addlegendentry{Analytical}
+\addplot+[only marks,mark=square*,mark size=1.9,fixed,mark options={fill=fixed,draw=fixed},error bars/.cd,y dir=both,y explicit] table[x expr=\thisrow{x}-.20,y=a,y error minus expr=\thisrow{a}-\thisrow{alo},y error plus expr=\thisrow{ahi}-\thisrow{a},col sep=comma]{known.csv};\addlegendentry{Fixed a}
+\addplot+[only marks,mark=triangle*,mark size=2.2,short,mark options={fill=short,draw=short},error bars/.cd,y dir=both,y explicit] table[x expr=\thisrow{x}-.065,y=b,y error minus expr=\thisrow{b}-\thisrow{blo},y error plus expr=\thisrow{bhi}-\thisrow{b},col sep=comma]{known.csv};\addlegendentry{$|w|\leq5$}
+\addplot+[only marks,mark=diamond*,mark size=2.3,long,mark options={fill=long,draw=long},error bars/.cd,y dir=both,y explicit] table[x expr=\thisrow{x}+.16,y=c,y error minus expr=\thisrow{c}-\thisrow{clo},y error plus expr=\thisrow{chi}-\thisrow{c},col sep=comma]{known.csv};\addlegendentry{$|w|\leq10$}
+\end{axis}
+\begin{axis}[paper,at={(10.12cm,10.55cm)},anchor=south west,width=7.05cm,height=3.65cm,clip=true,ymin=0,enlarge x limits=.04,enlarge y limits={upper,value=.1},xlabel={Signed relative error (\%)},ylabel={Paths per 2\% bin},ymajorgrids,legend style={at={(.97,.97)},anchor=north east}]
+\addplot[fixed,thick,const plot mark mid] table[x=bin,y=a,col sep=comma]{hist.csv};\addlegendentry{Fixed a}
+\addplot[short,thick,densely dashed,const plot mark mid] table[x=bin,y=b,col sep=comma]{hist.csv};\addlegendentry{$|w|\leq5$}
+\addplot[long,very thick,const plot mark mid] table[x=bin,y=c,col sep=comma]{hist.csv};\addlegendentry{$|w|\leq10$}
+\end{axis}
+\panel{0}{9.1}{c}{Recovery within 0.05 bits/symbol}
+\panel{9.05}{9.1}{d}{Predictability after an English anchor}
+\begin{axis}[paper,at={(1.23cm,4.7cm)},anchor=south west,width=7cm,height=3.65cm,xmode=log,log basis x=10,xmin=43000,xmax=1160000,xtick={50000,100000,200000,500000,1000000},xticklabels={50k,100k,200k,500k,1M},minor x tick num=0,ymin=0,ymax=104,ytick={0,25,50,75,100},ylabel={Successful recovery (\%)},xlabel={Symbols per block},ymajorgrids,legend style={at={(.04,.05)},anchor=south west},legend columns=3]
+\addplot+[fixed,thick,mark=square*,mark size=1.8,error bars/.cd,y dir=both,y explicit] table[x=x,y=a,y error minus expr=\thisrow{a}-\thisrow{alo},y error plus expr=\thisrow{ahi}-\thisrow{a},col sep=comma]{recovery.csv};\addlegendentry{Fixed a}
+\addplot+[short,thick,dashed,mark=triangle*,mark size=2,error bars/.cd,y dir=both,y explicit] table[x=x,y=b,y error minus expr=\thisrow{b}-\thisrow{blo},y error plus expr=\thisrow{bhi}-\thisrow{b},col sep=comma]{recovery.csv};\addlegendentry{$|w|\leq5$}
+\addplot+[long,very thick,mark=diamond*,mark size=2,error bars/.cd,y dir=both,y explicit] table[x=x,y=c,y error minus expr=\thisrow{c}-\thisrow{clo},y error plus expr=\thisrow{chi}-\thisrow{c},col sep=comma]{recovery.csv};\addlegendentry{$|w|\leq10$}
+\end{axis}
+\begin{axis}[paper,at={(10.12cm,4.7cm)},anchor=south west,width=7.05cm,height=3.65cm,xmin=.75,xmax=8.25,ymin=0,ymax=4.5,xtick={1,...,8},ytick={0,1,2,3,4},xlabel={Offset after anchor (symbols)},ylabel={Marginal entropy (bits)},ymajorgrids,legend style={at={(.97,.36)},anchor=east}]
+\addplot[name path=ql,draw=none,forget plot] table[x=x,y=qlo,col sep=comma]{offset.csv};
+\addplot[name path=qh,draw=none,forget plot] table[x=x,y=qhi,col sep=comma]{offset.csv};
+\addplot[long!20,forget plot] fill between[of=ql and qh];
+\addplot[name path=rl,draw=none,forget plot] table[x=x,y=rlo,col sep=comma]{offset.csv};
+\addplot[name path=rh,draw=none,forget plot] table[x=x,y=rhi,col sep=comma]{offset.csv};
+\addplot[fixed!20,forget plot] fill between[of=rl and rh];
+\addplot[fixed,thick,dashed,mark=square*,mark size=1.5] table[x=x,y=r,col sep=comma]{offset.csv};\addlegendentry{Random anchor}
+\addplot[long,very thick,mark=*,mark size=1.9] table[x=x,y=q,col sep=comma]{offset.csv};\addlegendentry{\texttt{q} anchor}
+\node[anchor=south east,font=\fontsize{7}{8}\selectfont,text=ink] at (rel axis cs:.98,.05) {$q\to u$: \QFollowed/\QAnchors\ (\QPercent\%)};
+\end{axis}
+\panel{0}{3.4}{e}{All-letter comparison (\QComplete\ supported \texttt{q} windows)}
+\panel{12.25}{3.4}{f}{Rank of \texttt{q}}
+\begin{axis}[paper,at={(1.23cm,0cm)},anchor=south west,width=10.5cm,height=2.75cm,xmin=-.65,xmax=25.65,xtick={0,...,25},xticklabels={a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z},xticklabel style={font=\fontsize{7}{8}\selectfont},ylabel={Rate minus q (bits/symbol)},ymajorgrids,enlarge y limits=.08]
+\addplot+[only marks,mark=none,fixed!65,error bars/.cd,y dir=both,y explicit,error bar style={line width=.45pt},error mark=none] table[x=x,y=median,y error minus expr=\thisrow{median}-\thisrow{min},y error plus expr=\thisrow{max}-\thisrow{median},col sep=comma]{letters.csv};
+\addplot+[only marks,mark=*,mark size=1.55,long,mark options={fill=long,draw=long},error bars/.cd,y dir=both,y explicit,error bar style={line width=1.6pt},error mark=none] table[x=x,y=median,y error minus expr=\thisrow{median}-\thisrow{q1},y error plus expr=\thisrow{q3}-\thisrow{median},col sep=comma]{letters.csv};
+\draw[black!55,densely dotted] (axis cs:-.65,0)--(axis cs:25.65,0);
+\end{axis}
+\begin{axis}[paper,at={(13.55cm,0cm)},anchor=south west,width=3.62cm,height=2.75cm,xbar,bar width=5pt,xmin=0,xmax=\RankMax,ymin=-.55,ymax=4.55,y dir=reverse,ytick={0,1,2,3,4},yticklabels={First,Second,Third,Fourth+,Incomplete},xlabel={Windows},xmajorgrids,nodes near coords,point meta=x,every node near coord/.append style={font=\fontsize{7}{8}\selectfont,anchor=west,text=ink}]
+\addplot[fill=long,draw=none] table[x=count,y=y,col sep=comma]{rank.csv};
+\end{axis}
+\end{tikzpicture}
+\end{document}

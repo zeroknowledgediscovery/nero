@@ -64,3 +64,15 @@ Fresh synthetic master seed 2026121301 differs from pilot 20261212. Each indepen
 - `runs/figure1_data/`: synthetic estimates, normalized errors and common-bin histogram, recovery curve with pointwise 95% stratified path-bootstrap intervals, per-process recovery; English rank/support, letter delta medians/IQR/ranges and offset entropy medians/IQR. English summaries are descriptive, not source-independent confidence intervals.
 
 Raw text and large results remain ignored by Git. Preserve the manifests, protocol and summary CSVs intentionally after reviewing them. This is an expanded experimental design, not completed results; run a smoke test before the full launch. No data from the 50-document pilot are pooled into the new run.
+
+
+## Build the expanded Figure 1 PDF
+
+From this directory after the experiment and summary stages complete:
+
+```bash
+python3 build_figure1.py --data runs/figure1_data_eight
+xdg-open runs/figure1_data_eight/figure1.pdf
+```
+
+For the original ten-stratum run substitute `runs/figure1_data`. The builder reads existing CSVs and compiles with `pdflatex` (standalone, lmodern, PGFPlots 1.18); no NERO calls. Panels a/b default to 500k symbols per block; `--symbols 1000000` changes both. Panel a displays median and 5th–95th percentiles among supported paths, panel b supported signed relative errors, panel c the five-length recovery curve including unsupported misses with pointwise stratified path-bootstrap 95% intervals. Panel d medians/IQRs; panel e medians/IQRs/full ranges of paired differences for complete profiles; panel f includes rank 4+ and incomplete q profiles. Counts and annotations are data-driven. The figure uses the selected summary directory only; it does not mix pilot and expanded results. `--prepare-only` produces all plot-ready CSVs and TeX without compiling. Build log and input hashes are in `figure1_build/`. PDF remains separate from manuscript until approved.
