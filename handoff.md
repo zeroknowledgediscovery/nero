@@ -736,3 +736,13 @@ Author requested actual PDF and CSV-backed PGFPlots source. Recomputed median of
 
 ### Figure 2 offline rebuild with partial profiles (2026-12-11)
 Figure 2 source, frozen plotting CSVs, and its offline entry point are in `tex/NERO_NMI_R2/figure2/`. From the repository root run `bash tex/NERO_NMI_R2/figure2/build_figure2.sh` (Python 3 and local LaTeX/PGFPlots). Regeneration uses committed rates only, with no model generation, NERO rerun, or network. Panels a–b retain 8,357 archived documents and the Notebook 012 parity check. Panel c uses the median of finite positive q cutoffs for each window; all 240 windows score, with 30 per stratum. GPT-5's 14 partial profiles have 24–40 usable rates; its median changes from 0.8753 (16 complete) to 0.8310 (30 scored). The per-window usable-cutoff count is in `data/standardized_coverage.csv`; the 216/240 all-41 count remains a Figure 1 coverage diagnostic. No estimator settings, archived runs, or manuscript text changed.
+
+### Figure 3 offline build and panel A display limit (2026-12-11)
+
+Run `bash tex/NERO_NMI_R2/figure3/build_figure3.sh` from the repository root. It regenerates the plotting CSVs and `tex/NERO_NMI_R2/figure3/figure3.pdf`; use `--csv-only` for tables alone. Python 3 and local pdfLaTeX with standalone and PGFPlots are sufficient: the build reads tracked inputs and does not need network, previous chat ZIPs, raw text, or the NERO binary. This reproduces results from frozen per-document scores, not raw-text estimator runs. The exact entry point was run and its CSVs matched the approved draft.
+
+- **A:** 8,357 eligible archived records in 13 cohorts, using the median of finite positive cutoff values. The plot displays 0–2 bits/symbol without filtering any observation from density estimation, counts, medians or IQRs.
+- **B:** fixed-q human genre/reference samples: Gutenberg fiction (30), nonfiction (30), arXiv (30), US-PD transcripts (19) and other texts (70). Gutenberg/arXiv use standardized prefixes; US-PD uses randomized 80K windows and catalog-title transcript labels. This is not a genre breakdown of every archive row.
+- **C:** fixed-q seeded random-80K matched-fiction results, one crop per cutoff. Gutenberg minus model means in bits/symbol: GPT-4.0 −0.088 (12 pairs; bootstrap interval −0.186 to +0.007), GPT-4o +0.205 (48; +0.154 to +0.254), GPT-5 +0.078 (48; +0.034 to +0.121). Intervals are conditional on the selected broad-theme pairs and crop draw. No q-versus-j panel.
+
+Source, frozen matched/US-PD score inputs and build entry point are in [figure3/](tex/NERO_NMI_R2/figure3/). Figures 1 and 2, notebooks, manuscript and binary are unchanged.
