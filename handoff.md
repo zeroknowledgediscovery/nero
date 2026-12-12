@@ -1,5 +1,9 @@
 # NERO handoff
 
+### Offline translation replay checkpoint (2026-12-12)
+
+The decoder regenerated the four earlier GPT-5 French translations byte for byte. An independent local NERO run on one published pair per language reproduced all 164 paired cutoff rows over both crop seeds. The original 96-source German core was also decoded offline. `results/cross_language_gutenberg/expanded/run_offline.py` implements the numerical replay, frozen-text estimation, and full translation plus estimation. `stage_inputs.py` recreates the verified text inputs from a repository checkout and local Gutenberg cache. Experiment execution is at `4f58ef9e`; the integrated manuscript and final tables follow completion of the 322-source frame.
+
 ### Expanded French and German translations — current run (2026-12-12)
 
 The full published-edition screen returned 65 French and 19 German pairs across a frozen 88-candidate catalogue. The primary paired ratios were 1.468 and 0.859, with 62/65 French estimates above English and 19/19 German estimates below English. Repeating the crop gave 1.458 and 0.853. Machine translations of the 322-source frame are in progress in both directions. The decoder records length-limit rescues and validates archived output/input/model hashes before resuming. Offline runtime staging is in `results/cross_language_gutenberg/expanded/fetch_runtime.py` (cfea12bd). Complete counts, replay instructions and the paper revision will follow this execution.

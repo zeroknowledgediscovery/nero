@@ -31,6 +31,8 @@ def summarize(pairs, frame, catalog, out):
             if info[w]['fixed']=='1':groups.append('fixed_length_panel')
             if info[w]['paired']=='1':groups.append('theme_paired_panel')
         for g in groups:buckets[c,l,s,g].append(r)
+        if c != 'published':
+            buckets['all_argos',l,s,'all'].append(r)
         repeat[c,l,w][s]=r
     summaries=[]
     for (c,l,s,g),rs in sorted(buckets.items()):
@@ -63,6 +65,42 @@ def summarize(pairs, frame, catalog, out):
     if stable:writecsv(out/'repeatability.csv',list(stable[0]),stable)
     return docs,summaries
 
+def paired_themes(pairs, mapping, out):
+    """Compare each generated English story with its original Figure 3 human match in both languages."""
+    scores = {(r['work'], r['target'], r['seed']): r for r in pairs}
+    models = {'gpt4_12': 'gpt4', 'gpt4o_48': 'gpt4o', 'gpt5_48': 'gpt5'}
+    buckets = defaultdict(list)
+    raw = []
+    for match in csvrows(mapping):
+        family = models.get(match['panel'])
+        if not family:
+            continue
+        for lang in ('fr', 'de'):
+            for seed in (PRIMARY, REPEAT):
+                person = scores.get(('pg' + match['pg'], lang, seed))
+                model = scores.get((family + '_' + match['topic'], lang, seed))
+                if not person or not model or not person['ratio'] or not model['ratio']:
+                    continue
+                row = dict(family=family, target=lang, seed=seed, theme=match['theme'],
+                           book=match['pg'], topic=match['topic'])
+                for side in ('en', 'target'):
+                    row[side + '_difference'] = float(person[side + '_rate']) - float(model[side + '_rate'])
+                raw.append(row)
+                buckets[family,lang,seed].append(row)
+    if not raw:
+        return
+    writecsv(out / 'theme_pairs.csv', list(raw[0]), raw)
+    summary = []
+    for (family, lang, seed), group in sorted(buckets.items()):
+        row = dict(family=family, target=lang, seed=seed, comparisons=len(group))
+        for side in ('en', 'target'):
+            deltas = [r[side + '_difference'] for r in group]
+            row[side + '_mean_difference'] = statistics.mean(deltas)
+            row[side + '_human_higher'] = sum(v > 0 for v in deltas)
+        summary.append(row)
+    writecsv(out / 'theme_summary.csv', list(summary[0]), summary)
+
+
 def figure_data(docs,summaries,out):
     import math
     out.mkdir(parents=True,exist_ok=True)
@@ -78,8 +116,8 @@ def figure_data(docs,summaries,out):
         for target,cohorts in [('pub',['published']),('mt',ORDER)]:
             rr=[]
             for i,c in enumerate(cohorts):
-                s=next(q for q in summaries if q['cohort']==c and q['target']==lang and q['seed']==PRIMARY and q['subset']=='all')
-                if not int(s['scored']):continue
+                s=next((q for q in summaries if q['cohort']==c and q['target']==lang and q['seed']==PRIMARY and q['subset']=='all'),None)
+                if s is None or not int(s['scored']):continue
                 x=math.log2(float(s['median_ratio']));low=math.log2(float(s['q25']));high=math.log2(float(s['q75']))
                 bounds.extend([low,high])
                 y=((1 if lang=='fr' else 0) if target=='pub' else (len(ORDER)-1-i+offset))
@@ -87,9 +125,10 @@ def figure_data(docs,summaries,out):
                 values[c,lang]=s['scored']
             writecsv(out/f'{target}_summary_{lang}.csv',['x','y','minus','plus','n'],rr)
     lo=math.floor((min(bounds)-.08)*2)/2;hi=math.ceil((max(bounds)+.08)*2)/2
-    ticks=list(range(math.ceil(lo),math.floor(hi)+1))
+    ratios = [r for r in (.25,.5,.75,1,1.5,2,3,4,8) if lo <= math.log2(r) <= hi]
     (out/'range.tex').write_text('\\def\\xminval{'+str(lo)+'}\\def\\xmaxval{'+str(hi)+'}\n'
-       +'\\pgfplotsset{ratio ticks/.style={xtick={'+','.join(map(str,ticks))+'},xticklabels={'+','.join(f'{2**t:g}' for t in ticks)+'}}}\n')
+       +'\\pgfplotsset{ratio ticks/.style={xtick={'+','.join(f'{math.log2(r):.8f}' for r in ratios)
+       +'},xticklabels={'+','.join(f'{r:g}' for r in ratios)+'}}}\n')
 
 if __name__=='__main__':
     cli=argparse.ArgumentParser(description=__doc__)

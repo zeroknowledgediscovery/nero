@@ -2,6 +2,7 @@
 """Run NERO on offline text pairs or recompute all summaries from saved cutoff rows."""
 import argparse
 import csv
+import gzip
 import hashlib
 import json
 import math
@@ -29,7 +30,9 @@ def normalize(text):
     text=''.join(c for c in unicodedata.normalize('NFKD',text) if not unicodedata.combining(c))
     return ' '.join(re.sub(r'[^a-z\s]','',text).split()).encode('ascii')
 def csvrows(path):
-    with path.open(newline='') as f:return list(csv.DictReader(f))
+    opener = gzip.open if path.suffix == '.gz' else open
+    with opener(path, 'rt', encoding='utf-8', newline='') as f:
+        return list(csv.DictReader(f))
 def writecsv(path,cols,rows):
     import io
     out=io.StringIO(newline='');w=csv.DictWriter(out,cols,lineterminator='\n');w.writeheader();w.writerows(rows)
