@@ -51,18 +51,23 @@ def fetch_book(pg,cache):
     return dst
 
 def choose(ids,language,cache,out,fetch):
-    for pg in ids.split(';'):
-        raw=fetch_book(pg,cache) if fetch else cache/f'{pg}.txt'
-        if not raw.is_file():continue
-        rawbytes=raw.read_bytes()
-        try:
-            text=rawbytes.decode('utf-8-sig').replace('\r\n','\n')
-            content=body(text)
-        except (ValueError,UnicodeDecodeError):continue
-        if len(normalize(content))<80000:continue
-        path=out/'texts'/f'{pg}.txt'
-        atom(path,content.encode('utf-8'))
-        return pg,path,digest(content.encode()),digest(rawbytes)
+    for spec in ids.split(';'):
+        bodies=[];hashes=[]
+        for pg in spec.split('+'):
+            raw=fetch_book(pg,cache) if fetch else cache/f'{pg}.txt'
+            if not raw.is_file():break
+            rawbytes=raw.read_bytes()
+            try:
+                text=rawbytes.decode('utf-8-sig').replace('\r\n','\n')
+                content=body(text)
+            except (ValueError,UnicodeDecodeError):break
+            bodies.append(content);hashes.append(digest(rawbytes))
+        if len(bodies)!=len(spec.split('+')):continue
+        data='\n\n'.join(bodies).encode('utf-8')
+        if len(normalize(data.decode()))<80000:continue
+        path=out/'texts'/f'{spec}.txt'
+        atom(path,data)
+        return spec,path,digest(data),'+'.join(hashes)
     return None
 
 def published(candidates,target,cache,out,fetch,shard,shards):
@@ -70,6 +75,7 @@ def published(candidates,target,cache,out,fetch,shard,shards):
     for r in csvrows(candidates):
         if r['target']!=target or int(r['work'],16)%shards!=shard:continue
         status='in_pilot' if r['prior_pair']=='1' else ''
+        if r.get('edition_review')=='exclude':status='edition_review_exclusion'
         src=other=None
         if not status:
             src=choose(r['en_ids'],'en',cache,out,fetch)
