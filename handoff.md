@@ -1,4 +1,9 @@
 # NERO handoff
+
+### Expanded French and German translations — current run (2026-12-12)
+
+The full published-edition screen returned 65 French and 19 German pairs across a frozen 88-candidate catalogue. The primary paired ratios were 1.468 and 0.859, with 62/65 French estimates above English and 19/19 German estimates below English. Repeating the crop gave 1.458 and 0.853. Machine translations of the 322-source frame are in progress in both directions. The decoder records length-limit rescues and validates archived output/input/model hashes before resuming. Offline runtime staging is in `results/cross_language_gutenberg/expanded/fetch_runtime.py` (cfea12bd). Complete counts, replay instructions and the paper revision will follow this execution.
+
 Updated 2026-12-12. The [current manuscript note](#shannon-and-english-entropy-rates-2026-12-12) records the Shannon framing and verified results. This file also tracks the binary, benchmarks and notebooks.
 
 ## Non-language benchmarks and `nero_new` (2026-12-10)

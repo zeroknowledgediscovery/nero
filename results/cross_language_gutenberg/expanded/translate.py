@@ -10,7 +10,7 @@ from pathlib import Path
 
 SOURCE_CHARS = 80_000
 SEGMENTS = re.compile(r'(?<=[.!?])\s+|\n+')
-ENGINE = 'argos-ct2-beam2-128-split-overlength-v2'
+ENGINE = 'argos-ct2-beam2-128-rescue-v3'
 
 
 def digest(data):
@@ -64,7 +64,9 @@ def translate_all(inputs, root, out, target, threads):
         signature = dict(settings, source_sha256=digest(raw), key=key)
         if record.exists() and output.exists():
             old = json.loads(record.read_text())
-            if all(old.get(k) == v for k,v in signature.items()) and digest(output.read_bytes()) == old.get('sha256'):
+            compatible = old.get('engine') in {ENGINE, 'argos-ct2-beam2-128-split-overlength-v2', 'argos-ct2-beam2-128-256-v1'}
+            if compatible and all(old.get(k) == v for k,v in signature.items() if k!='engine') and digest(output.read_bytes()) == old.get('sha256'):
+                # Older runs only returned completed documents when no new rescue rule was needed.
                 continue
         tokenized = [tokenizer.encode(p, out_type=str) for p in SEGMENTS.split(passage) if p.strip()]
         chunks = [seq[i:i+128] for seq in tokenized for i in range(0, len(seq), 128)]
@@ -74,12 +76,21 @@ def translate_all(inputs, root, out, target, threads):
             return model.translate_batch(batch, batch_type='tokens', max_batch_size=512,
                     beam_size=2, num_hypotheses=1, max_input_length=128, max_decoding_length=256)
 
+        rescue = {'single_token_retries':0, 'source_tokens_copied':0}
         def finish(tokens, result):
             pieces = result.hypotheses[0]
             if len(pieces) < 256:
                 return [tokenizer.decode(pieces).replace('▁', ' ')]
             if len(tokens) < 2:
-                raise ValueError(f'Decoder length bound on a single source token for {key}')
+                rescue['single_token_retries'] += 1
+                trial = model.translate_batch([tokens], beam_size=1, max_input_length=1,
+                          max_decoding_length=256, repetition_penalty=1.2, no_repeat_ngram_size=3)
+                pieces = trial[0].hypotheses[0]
+                if pieces and len(pieces)<256:
+                    return [tokenizer.decode(pieces).replace('▁',' ')]
+                # Preserve this irreducible source token and expose the intervention in the manifest.
+                rescue['source_tokens_copied'] += 1
+                return [tokenizer.decode(tokens).replace('▁',' ')]
             mid = len(tokens)//2
             halves = [tokens[:mid], tokens[mid:]]
             return [text for half, prediction in zip(halves, decode(halves), strict=True)
@@ -93,7 +104,7 @@ def translate_all(inputs, root, out, target, threads):
             raise ValueError(f'Empty translation for {key}')
         atom(output, data)
         atom(record, (json.dumps(dict(signature, sha256=digest(data), chunks=len(chunks), decoded_segments=len(segments),
-             empty_chunks=sum(not s.strip() for s in segments)), sort_keys=True)+'\n').encode())
+             empty_chunks=sum(not s.strip() for s in segments), **rescue), sort_keys=True)+'\n').encode())
         print(key, target, len(passage), len(data), flush=True)
 
 

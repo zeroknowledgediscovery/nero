@@ -1,11 +1,5 @@
 name: NERO French and German translation experiment
 on:
-  push:
-    branches: ['research/nero-translation-expansion-20261212']
-    paths:
-      - '.github/workflows/nero-translation-expansion.yml'
-      - 'results/cross_language_gutenberg/expanded/translate.py'
-      - 'results/cross_language_gutenberg/expanded/stage.py'
   workflow_dispatch:
 permissions:
   contents: read

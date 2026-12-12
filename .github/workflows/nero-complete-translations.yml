@@ -1,0 +1,101 @@
+name: NERO complete paired translation experiment
+on:
+  push:
+    branches: ['research/nero-translation-expansion-20261212']
+    paths:
+      - '.github/workflows/nero-complete-translations.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  translate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 24
+      matrix:
+        target: [fr, de]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    env:
+      TARGET: ${{ matrix.target }}
+      SHARD: ${{ matrix.shard }}
+      WORK: results/cross_language_gutenberg/expanded
+      PANEL: tex/NERO_NMI_R2/figure3/inputs/matched_q_scores.csv
+      OMP_NUM_THREADS: '3'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            bin
+            api_data_collection/generated_txt
+            results/cross_language_gutenberg/expanded
+            tex/NERO_NMI_R2/figure3/inputs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare local translation runtime
+        run: |
+          python -m pip install ctranslate2==4.9.2 sentencepiece==0.2.3 || python -m pip install 'ctranslate2>=4.4,<5' 'sentencepiece>=0.2,<0.3'
+          mkdir -p weights book-cache output
+          if [[ "$TARGET" == fr ]]; then pkg=translate-en_fr-1_9.argosmodel; else pkg=translate-en_de-1_3.argosmodel; fi
+          curl -fSL --retry 3 "https://argos-net.com/v1/$pkg" -o weights/package.zip || curl -fSL --retry 3 "https://data.argosopentech.com/argospm/v1/$pkg" -o weights/package.zip
+          sha256sum weights/package.zip | tee output/package.sha256
+          if [[ "$TARGET" == fr ]]; then expected=3a65ed83364f4e7b06e30f9dd823db1934899ed3ce839e63f46dc7b09dc797b4; else expected=6cd847f0c06c9c66013e6b0932e07fd54a6d90894659c02bf6c5247b72fb25b1; fi
+          echo "$expected  weights/package.zip" | sha256sum -c -
+          unzip -q weights/package.zip -d weights
+          python -m pip freeze > output/runtime.txt
+      - name: Stage the complete source frame
+        run: |
+          python "$WORK/frame.py" stage "$WORK/source_frame.csv" . book-cache output --shard "$SHARD" --shards 12 --fetch-books
+      - name: Reuse completed translations with verified text and model hashes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - "$TARGET" "$SHARD" <<'PYTHON'
+          import csv,json,os,pathlib,subprocess,sys,time,zipfile
+          lang,shard=sys.argv[1],int(sys.argv[2])
+          keys={r['key'] for r in csv.DictReader(open('output/inputs.csv'))}
+          output=pathlib.Path('output/translations');output.mkdir(exist_ok=True)
+          needed={49027214936:'paired-translations-'+lang,49028447271:f'extra-{lang}-{shard%6}'}
+          for attempt in range(5):
+              for run,name in list(needed.items()):
+                  response=subprocess.run(['gh','api',f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{run}/artifacts?per_page=100"],capture_output=True)
+                  if response.returncode:continue
+                  artifact=next((a for a in json.loads(response.stdout)['artifacts'] if a['name']==name and not a['expired']),None)
+                  if not artifact:continue
+                  buf=pathlib.Path(f'cache-{run}.zip')
+                  with buf.open('wb') as f:
+                      success=subprocess.run(['gh','api',f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/artifacts/{artifact['id']}/zip"],stdout=f)
+                  if success.returncode:continue
+                  with zipfile.ZipFile(buf) as z:
+                      for key in keys:
+                          for suffix in ['txt','json']:
+                              n=f'{key}_{lang}.{suffix}';src='translations/'+n
+                              if src in z.namelist():(output/n).write_bytes(z.read(src))
+                  del needed[run]
+              if not needed:break
+              if attempt<4:time.sleep(30)
+          print('Cached translations',len(list(output.glob('*.json'))),'of',len(keys))
+          PYTHON
+      - name: Translate every eligible excerpt
+        run: |
+          model=$(dirname "$(find weights -name metadata.json -print -quit)")
+          python "$WORK/translate.py" output/inputs.csv "$model" output/translations --target "$TARGET" --threads 3
+      - name: Score the translated pairs with two independent crop draws
+        run: |
+          chmod +x bin/nero_new
+          python "$WORK/prepare.py" generated output output/scored --target "$TARGET"
+          python "$WORK/score.py" run output/scored/manifest.csv bin/nero_new output/scored --seeds 20261212 20261213 --jobs 4
+      - name: Preserve translated texts, input digests and eligibility
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: completion-${{ matrix.target }}-${{ matrix.shard }}
+          path: |
+            output
+            !output/scored/checkpoints
+          if-no-files-found: error
+          retention-days: 7
