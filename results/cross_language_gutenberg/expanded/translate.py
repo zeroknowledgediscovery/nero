@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Translate all staged English excerpts with local Argos weights. No network calls."""
+import argparse
+import csv
+import hashlib
+import json
+import os
+import re
+from pathlib import Path
+
+SOURCE_CHARS = 80_000
+SEGMENTS = re.compile(r'(?<=[.!?])\s+|\n+')
+ENGINE = 'argos-ct2-beam2-128-256-v1'
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def atom(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f'.{path.name}.{os.getpid()}.tmp')
+    tmp.write_bytes(data)
+    tmp.replace(path)
+
+
+def checksum_model(root):
+    paths = [root / 'sentencepiece.model', *sorted((root / 'model').glob('*'))]
+    result = hashlib.sha256()
+    for path in paths:
+        if path.is_file():
+            with path.open('rb') as stream:
+                result.update(str(path.relative_to(root)).encode() + b'\0')
+                result.update(hashlib.file_digest(stream, 'sha256').digest())
+    return result.hexdigest()
+
+
+def translate_all(inputs, root, out, target, threads):
+    import ctranslate2 as ct
+    import sentencepiece as sp
+    meta = json.loads((root / 'metadata.json').read_text())
+    if (meta['from_code'], meta['to_code']) != ('en', target):
+        raise ValueError(f'Wrong translation direction in {root}')
+    tokenizer = sp.SentencePieceProcessor(model_file=str(root / 'sentencepiece.model'))
+    model = ct.Translator(str(root / 'model'), device='cpu', compute_type='int8',
+                          inter_threads=1, intra_threads=threads)
+    settings = dict(engine=ENGINE, target=target, model_sha256=checksum_model(root),
+                    package_version=meta['package_version'], ct2=ct.__version__,
+                    sentencepiece=sp.__version__)
+    with inputs.open(newline='') as stream:
+        rows = list(csv.DictReader(stream))
+    for row in rows:
+        key = row['key']
+        if not re.fullmatch(r'[A-Za-z0-9_-]+', key):
+            raise ValueError(f'Invalid source key {key!r}')
+        raw = (inputs.parent / row['path']).read_bytes()
+        if digest(raw) != row['sha256']:
+            raise ValueError(f'English source digest mismatch for {key}')
+        passage = raw.decode('utf-8')
+        if len(passage) != SOURCE_CHARS:
+            raise ValueError(f'{key} is not a staged {SOURCE_CHARS}-character excerpt')
+        record = out / f'{key}_{target}.json'
+        output = out / f'{key}_{target}.txt'
+        signature = dict(settings, source_sha256=digest(raw), key=key)
+        if record.exists() and output.exists():
+            old = json.loads(record.read_text())
+            if all(old.get(k) == v for k,v in signature.items()) and digest(output.read_bytes()) == old.get('sha256'):
+                continue
+        tokenized = [tokenizer.encode(p, out_type=str) for p in SEGMENTS.split(passage) if p.strip()]
+        chunks = [seq[i:i+128] for seq in tokenized for i in range(0, len(seq), 128)]
+        if not chunks or sum(map(len, chunks)) != sum(map(len, tokenized)):
+            raise ValueError(f'Lost input in segmentation of {key}')
+        pred = model.translate_batch(chunks, batch_type='tokens', max_batch_size=512,
+                     beam_size=2, num_hypotheses=1, max_input_length=128, max_decoding_length=256)
+        if len(pred) != len(chunks) or any(len(r.hypotheses[0]) >= 256 for r in pred):
+            raise ValueError(f'Truncated translation for {key}')
+        segments = [tokenizer.decode(r.hypotheses[0]).replace('▁', ' ') for r in pred]
+        # Keep blank lines for empty output chunks and record their count, as in the four-excerpt pilot.
+        data = '\n'.join(segments).encode('utf-8')
+        if not data.strip():
+            raise ValueError(f'Empty translation for {key}')
+        atom(output, data)
+        atom(record, (json.dumps(dict(signature, sha256=digest(data), chunks=len(chunks),
+             empty_chunks=sum(not s.strip() for s in segments)), sort_keys=True)+'\n').encode())
+        print(key, target, len(passage), len(data), flush=True)
+
+
+if __name__ == '__main__':
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('inputs', type=Path, help='CSV with key,path,sha256 for staged UTF-8 excerpts')
+    p.add_argument('model', type=Path, help='extracted Argos package containing metadata.json')
+    p.add_argument('out', type=Path)
+    p.add_argument('--target', required=True, choices=('fr','de'))
+    p.add_argument('--threads', type=int, default=3)
+    a = p.parse_args()
+    translate_all(a.inputs, a.model, a.out, a.target, a.threads)
