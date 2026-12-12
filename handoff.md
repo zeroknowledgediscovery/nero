@@ -1,5 +1,5 @@
 # NERO handoff
-Updated 2026-12-12. The [current manuscript note](#measuring-output-complexity-from-texts-2026-12-12) records the framing and verified results. This file also tracks the binary, benchmarks and notebooks.
+Updated 2026-12-12. The [current manuscript note](#generator-coverage-and-abstract-2026-12-12) records the framing and verified results. This file also tracks the binary, benchmarks and notebooks.
 
 ## Non-language benchmarks and `nero_new` (2026-12-10)
 
@@ -824,3 +824,12 @@ Use q on both sides for FR, v on both sides for DE. Added four works each (656 e
 The synthetic tests now occupy one Results subsection. The Discussion uses the observed deterministic successor after all 1,267 occurrences of the nine-symbol anchor to distinguish a local transition from the known source rate of 2/3 bit per symbol. The 149-word abstract covers the interleaved-parity benchmark (0.686 versus packed gzip/XZ near 0.95), the Gutenberg English reference (about 1 bit per character), all nine translation pairs per language and the paired fiction estimates (human minus GPT-4o 0.205 and human minus GPT-5 0.078 bits per character for 48 novels apiece, GPT-4 inconclusive over 12 pairs). Figure and translation tables supplied the numerical checks. The 20-page build resolves all references and preserves the three main figures, Table 1 and SI Tables S1–S2.
 
 The open empirical checks carried forward are independent crop draws for the matched comparisons, fuller prompt/decoding provenance, and a broader entropy-estimator benchmark. Quality-constrained capacity would require its own study.
+
+### Generator coverage and abstract (2026-12-12)
+
+[a7ce8186](https://github.com/zeroknowledgediscovery/nero/commit/a7ce8186707169dcb42ed70373d7ae1c89495650) updates the abstract, study overview, Results and Discussion in `tex/NERO_NMI_R2/NERO_NMI_R2.tex`. Lead with the breadth of the observed information-rate difference, then show how the ordering changes under equal-length and within-theme comparisons. The 150-word abstract uses known-rate sources to explain the estimator check in a clause. The parity and gzip/XZ measurements are developed in the calibration section, and translation results are in Table 1.
+
+- **Archive, 8,357 documents.** Each of the six model-family medians was below the human median of 0.783 bits/symbol (5,465 human, 2,892 generated). Family counts and medians: GPT-3.5 99 / 0.533, GPT-4 91 / 0.751, GPT-4o 441 / 0.657, GPT-5 219 / 0.738, Claude Sonnet 4 999 / 0.716, Gemini 2.5 Pro 1,043 / 0.673. Pool eligible document scores from a family's API and legacy cohorts before taking its median. Reproduction starts with the eligible per-document `rate` used in `tex/NERO_NMI_R2/figure2/regenerate_summaries.py` (inputs listed in `notebooks/results012/source_files.csv`). All 13 cohort counts and medians matched Figure 2. For both composite GPT families, all document scores were also checked directly against the four source CSVs at their manifest checksums.
+- **Standardized prefixes.** At 80,000 normalized characters, four of the five scored model strata fell below both Gutenberg fiction (1.038) and nonfiction (1.033): GPT-4o 0.885, GPT-5 0.831, Claude Sonnet 4 0.871, Gemini 2.5 Pro 0.848. GPT-4 was higher at 1.077. GPT-3.5 contributed to the archive only. The letter sensitivity analysis is in SI Table S1.
+- **Paired fiction.** The input `tex/NERO_NMI_R2/figure3/inputs/matched_q_scores.csv` has three model strata. Rechecked mean human minus model estimates of 0.205 for GPT-4o and 0.078 for GPT-5 against the same 48 titles, positive within each theme. GPT-4 has 12 pairs, mean −0.088, bootstrap interval spanning zero. Assessments for the other generators come from their archive and standardized comparisons. The previously noted independent crops and broader genre-matched sampling remain open.
+- Compiled and inspected the 20-page manuscript. The numerical checks used the existing NERO measurements.
