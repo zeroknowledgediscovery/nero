@@ -806,3 +806,9 @@ The French ratio agrees closely across the archive and the paired pilot; German 
 ### Translation ratio sensitivity check (2026-12-12 UTC)
 
 Readback of 81b9635, results/cross_language_gutenberg/ per-text tables. For both French q and German v the two marginal translation-pilot medians come from Oliver Twist. Leaving out one paired title at a time and recomputing the ratio of medians gives 1.425–1.689 for French and 0.876–0.905 for German (sensitivity ranges, not CIs). Median of the five within-title ratios: FR 1.420 (range 1.350–2.221, Treasure Island highest), DE 0.891 (0.843–0.923). Direction unanimous, including 19/19 length-matched archive comparisons under v. Avoid treating French four-decimal agreement as precision. Historical 8,357-document archive is multilingual, so remove “English” from pooled count in abstract at next revision. No manuscript changes or new NERO runs.
+
+### Expanded Gutenberg comparisons (2026-12-12 UTC)
+
+Commit 14e14ad2c8c2ac8f5271e9d86d83199c6f0c4733 adds results/cross_language_gutenberg/{expand.py,ratios.py,sources.csv,new_texts.csv,new_cutoffs.csv,language_ratios.csv,title_ratios.csv}, updates README.md and integrates Table 1 (language_ratios.tex) in tex/NERO_NMI_R2/NERO_NMI_R2.tex. Standalone NERO_Ratios.tex in the same directory with this handoff. Built and inspected manuscript p.7 and standalone table. Pooled abstract now says archived texts.
+
+Use q on both sides for FR, v on both sides for DE. Added four works each (656 evaluations), now 9 per language, five works shared. FR 9/9 higher, ratio of medians 1.580 vs archive 1.430, median paired 1.479. DE 9/9 lower, ratio 0.873 vs 19 length matches 0.825, median paired 0.891. Joint usable cutoffs give 1.477/0.891. Direction persists, exact FR agreement did not. Do not infer universal ratios. Future check if extending: independent editions and multiple crop seeds. No figure changes.

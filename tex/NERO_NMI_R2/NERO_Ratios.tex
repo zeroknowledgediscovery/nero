@@ -1,0 +1,38 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{booktabs,setspace}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\begin{document}
+{\small PROJECT GUTENBERG \hfill NERO \quad / \quad LANGUAGE COMPARISONS}\par
+\bigskip
+{\LARGE\bfseries Translation rates relative to English}\par
+\medskip
+All nine French translations scored above their English originals. All nine German translations scored below theirs. Five works appear in both sets.
+\input{language_ratios.tex}
+\par\large\textbf{Ratios by work}\par\smallskip
+\normalsize Each entry divides the translation's estimated rate by the English rate for the same work. A dash indicates an edition outside the sample.
+\begin{center}\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Work & French / English (\texttt{q}) & German / English (\texttt{v})\\
+\midrule
+Alice in Wonderland & 1.350 & 0.914 \\
+Treasure Island & 2.221 & 0.923 \\
+Oliver Twist & 1.430 & 0.891 \\
+Uncle Tom's Cabin & 1.414 & 0.843 \\
+The Picture of Dorian Gray & 1.624 & 0.870 \\
+White Fang & 1.420 & --- \\
+Gulliver's Travels & 1.545 & --- \\
+The Jungle Book & 1.641 & --- \\
+The War of the Worlds & 1.479 & --- \\
+Tom Sawyer & --- & 0.862 \\
+A Christmas Carol & --- & 0.815 \\
+Adventures of Huckleberry Finn & --- & 0.978 \\
+Tom Sawyer Abroad & --- & 0.930 \\
+\midrule
+\textbf{Median paired ratio} & \textbf{1.479} & \textbf{0.891}\\
+\bottomrule
+\end{tabular*}\end{center}
+\small Both editions use the same starting letter and matched relative positions for 80,000-symbol windows. The passages are not sentence-aligned. Estimates depend on the editions, encoding and starting letter.
+\end{document}
