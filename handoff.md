@@ -788,3 +788,17 @@ Commit f62d144296351f670239440851ac9f96a6521a94 rewrites tex/NERO_NMI_R2/{NERO_N
 ### Shannon historical context (2026-12-11)
 
 Commit 9a2c021f7234e848b1ad79045891df94e017b55f revises tex/NERO_NMI_R2/NERO_NMI_R2.tex. Introduction separates Shannon's 1948 restoration discussion and short-range redundancy estimate from the 1951 next-character prediction experiments (27 symbols, context up to 100). Discussion compares the approximate one-bit scale with Gutenberg fiction 1.038 and nonfiction 1.033 without claiming calibration. Verified original papers and rebuilt PDF, 19 pages, three main figures and two SI tables, refs resolved. No estimates changed. Previous open research checks unchanged.
+
+### Gutenberg cross-language results (2026-12-12)
+
+See [results/cross_language_gutenberg/](results/cross_language_gutenberg/) for the summary, catalog-language strata, per-text rates and cutoff coverage, and French letter sweep. Ratios are the comparison-language median divided by the English median (not the median of within-book ratios).
+
+| Comparison language | Anchor | Historical archive | Archive reruns | Five same-novel translations |
+|---|---|---:|---:|---:|
+| French | q | 1.4303 (50 FR, 4,565 EN) | — | 1.4296 |
+| German | v | not rerun in full | 0.8244 (12/language); 0.8409 (7/language); 0.8247 pooled (19/language) | 0.8907 |
+| German | q | 0.8276 (62 DE, 4,565 EN) | 0.6743 (12/language; no German profile complete) | 0.6930 (3–20 usable German cutoffs) |
+
+For French, all five published translations scored higher than their English originals. q gave the lowest French median on each book among complete profiles in the 26-letter sweep. For German, v was chosen by frequency support before looking at scores and used on both languages. All v profiles were complete; every German translation scored lower than its English original, and all German archive comparisons were lower than their length-matched English reference. The two V archive samples have no works in common, but some authors recur. Archive reruns were matched by archived length, not by genre or topic; translations are matched by work, not sentence-aligned.
+
+The French ratio agrees closely across the archive and the paired pilot; German direction and the V archive ratios replicate, with a smaller gap in translations. These are corpus-, encoding- and anchor-dependent NERO estimates, not universal entropy-rate ratios. Absolute values under different anchors should not be compared as the same measurement. Use “Gutenberg archive” for the full historical mixture, not “English novels”: English-only median 0.7752 versus full Gutenberg 0.7756. Manuscript and figures unchanged.
