@@ -1,5 +1,5 @@
 # NERO handoff
-Updated 2026-12-11. This is the continuation note for the binary, benchmarks, and notebook analysis. Update it when a run, code change, or decision affects the next step.
+Updated 2026-12-12. The [current manuscript note](#measuring-output-complexity-from-texts-2026-12-12) records the framing and verified results. This file also tracks the binary, benchmarks and notebooks.
 
 ## Non-language benchmarks and `nero_new` (2026-12-10)
 
@@ -816,3 +816,11 @@ Use q on both sides for FR, v on both sides for DE. Added four works each (656 e
 ### Manuscript framing (2026-12-12 UTC)
 
 278b89a4690b40ef2226a1cc9d7667494e26fff9 revises the title, abstract, Introduction and Discussion in tex/NERO_NMI_R2/NERO_NMI_R2.tex. Lead with whether model fiction matches human character-level complexity within genre. The human reference is a key empirical issue, with the 48 theme pairs for each of GPT-4o and GPT-5 as the main evidence. Retain Shannon, SMB and Brudno as the interpretation and the interleaved parity compression benchmark as a measurement check. Keep capacity and semantic diversity separate. No data, figure or estimate changes. Rebuilt 21 pages with references resolved. Next editorial pass should preserve this question-led framing.
+
+### Measuring output complexity from texts (2026-12-12)
+
+[808f158c](https://github.com/zeroknowledgediscovery/nero/commit/808f158c63614e188365590a2a4fd2702aee2373) revises `tex/NERO_NMI_R2/NERO_NMI_R2.tex` and `tex/NERO_NMI_R2/calibration.tex`. The title is *Entropy rate and the complexity of human and machine-generated prose*. The abstract leads with NERO as a way to compare long-form output from the texts alone. The Introduction asks about the growth in the number of sequences needed to cover a fixed share of source probability. The theory defines the estimand by normalized block entropy. Under stationarity the conditional-entropy identity takes a source average over histories before the long-history limit. Under ergodicity, Shannon–McMillan–Breiman and Brudno give the typical-repertoire and algorithmic description-length interpretations. Inference from the corpus concerns finite estimates under the stated encoding, anchor and sampling conditions.
+
+The synthetic tests now occupy one Results subsection. The Discussion uses the observed deterministic successor after all 1,267 occurrences of the nine-symbol anchor to distinguish a local transition from the known source rate of 2/3 bit per symbol. The 149-word abstract covers the interleaved-parity benchmark (0.686 versus packed gzip/XZ near 0.95), the Gutenberg English reference (about 1 bit per character), all nine translation pairs per language and the paired fiction estimates (human minus GPT-4o 0.205 and human minus GPT-5 0.078 bits per character for 48 novels apiece, GPT-4 inconclusive over 12 pairs). Figure and translation tables supplied the numerical checks. The 20-page build resolves all references and preserves the three main figures, Table 1 and SI Tables S1–S2.
+
+The open empirical checks carried forward are independent crop draws for the matched comparisons, fuller prompt/decoding provenance, and a broader entropy-estimator benchmark. Quality-constrained capacity would require its own study.
