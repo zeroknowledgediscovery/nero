@@ -13,7 +13,7 @@
 \doublespacing
 \linenumbers
 \begin{abstract}
-How rapidly does the repertoire of typical outputs grow as a generator produces longer sequences? For stationary ergodic sources on a finite alphabet, entropy rate governs both this exponential growth and the algorithmic description length per symbol of typical outputs. We introduce NERO, a nonparametric estimator that groups contexts by their predictive distributions. Three binary sources with different dependencies share a rate of two-thirds of a bit per symbol. At one million symbols, median NERO estimates using starting words of up to ten symbols ranged from 0.641 to 0.686, whereas gzip and XZ used nearly 0.95 bits per symbol on interleaved parity. Across 8,357 English texts, median estimates were 0.783 bits per symbol for human writing and 0.697 for model output. In fiction paired by theme, Gutenberg texts averaged 0.205 bits per symbol above GPT-4o and 0.078 above GPT-5. Both differences persisted within romance and speculative fiction. The smaller GPT-4 comparison was inconclusive. These comparisons identify generator-dependent differences in the estimated complexity rate of written output.
+How rapidly does the repertoire of typical outputs grow as a generator produces longer sequences? For stationary ergodic sources on a finite alphabet, entropy rate governs both this exponential growth and the algorithmic description length per symbol of typical outputs. We introduce NERO, a nonparametric estimator that groups contexts by their predictive distributions. Three binary sources with different dependencies share a rate of two-thirds of a bit per symbol. At one million symbols, median NERO estimates using starting words of up to ten symbols ranged from 0.641 to 0.686, whereas gzip and XZ used nearly 0.95 bits per symbol on interleaved parity. Across 8,357 archived texts, median estimates were 0.783 bits per symbol for human writing and 0.697 for model output. In fiction paired by theme, Gutenberg texts averaged 0.205 bits per symbol above GPT-4o and 0.078 above GPT-5. Both differences persisted within romance and speculative fiction. The smaller GPT-4 comparison was inconclusive. These comparisons identify generator-dependent differences in the estimated complexity rate of written output.
 \end{abstract}
 
 \section{Introduction}
@@ -56,6 +56,13 @@ Our Nonparametric, learning-free Entropy-Rate Oracle (NERO) starts from an obser
 
 \section{Results}
 \input{calibration.tex}
+
+\subsection{Language differences persist across editions of the same work}
+How much does the estimated rate change when the story stays the same but the language changes? In Project Gutenberg, the median French estimate was 1.43 times the English median. In two separate length-matched samples, the German median was 0.82 and 0.84 times the corresponding English median (Table~\ref{tab:languages}). These collections differ in subject and authorship. We therefore compared English works with published translations.
+
+All nine French translations scored above their English originals, and all nine German translations scored below theirs. The direction held for each of the five works available in all three languages. The magnitude varied. For example, the French-to-English ratio was 1.35 for \emph{Alice in Wonderland} and 2.22 for \emph{Treasure Island}. Across works, the median paired ratio was 1.48 for French and 0.89 for German. Matching the work preserves much of the narrative content while leaving differences in spelling, phrasing and editorial practice. The observed ratios characterize these editions under the specified encoding and starting context.
+
+\input{language_ratios.tex}
 
 \subsection{The human reference changes the apparent complexity gap}
 We analyzed 5,465 human and 2,892 model-generated documents from four collections and six model families (Supplementary Table~\ref{tab:coverage}). The median document estimate was 0.783 bits per symbol for human texts and 0.697 for model outputs (Fig.~\ref{fig:rates}a). This pooled difference of 0.086 depends on the composition of the archive. Gutenberg accounts for 86.5\% of the human records. The difference between arXiv and the current Gutenberg collection alone was 0.376 bits per symbol (1.152 versus 0.776).
@@ -215,6 +222,11 @@ For each path and length, we packed the binary evaluation sequence into bytes in
 
 \subsection{Estimator and input protocol}
 We evaluated NERO at 41 minimum-frequency cutoffs from 0 through 40 (Eq.~\eqref{eq:nero-cutoff-weighted}). Synthetic estimates use the median across the 41 cutoffs. For standardized English windows we lowercased the text, retained ASCII letters and whitespace, and collapsed consecutive whitespace to one space. We took the first 80,000 normalized symbols, fixed the starting context to \texttt{q} and used a budget of 200,000 candidate contexts. The archived full-document vectors predate this standardized protocol. Their preprocessing and cutoff order remain incompletely documented.
+
+\subsection{Language and translation comparisons}
+We used single-language Gutenberg catalogue tags for the archived French and English estimates. For German, we reran two disjoint samples of 12 and 7 texts alongside English texts matched by archived length (minimum 150,000). We used the same initial letter on both sides of each comparison. For German, \texttt{v} was the least frequent letter on average among those occurring at least 60 times in every window of the initial five pairs. French comparisons used \texttt{q}.
+
+We expanded each set of five translation pairs by four works. For translations and archive reruns we removed Gutenberg wrappers, lowercased, folded accents and expanded ligatures and German sharp s before retaining letters and spaces. For each cutoff we drew an 80,000-symbol window using the same pseudorandom fraction of possible starting positions in both texts. This matches relative position without aligning sentences. We used the median of positive finite estimates over cutoffs 0--40. Two English editions in the French comparison yielded 37 and 39 usable estimates. Restricting each pair to jointly usable cutoffs changed the median paired ratio from 1.479 to 1.477.
 
 \subsection{Distribution estimates and fiction pairing}
 For each document we took the median of its finite, strictly positive cutoff estimates. This statistic is distinct from the scalar entropy field used for archive eligibility. The negative medians reproduce the zero-shot scores on all 4,179 test records to within \(10^{-8}\). We computed empirical quantiles by linear interpolation between ordered values.
