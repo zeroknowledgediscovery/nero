@@ -1,5 +1,5 @@
 # NERO handoff
-Updated 2026-12-12. The [current manuscript note](#generator-coverage-and-abstract-2026-12-12) records the framing and verified results. This file also tracks the binary, benchmarks and notebooks.
+Updated 2026-12-12. The [current manuscript note](#shannon-and-english-entropy-rates-2026-12-12) records the Shannon framing and verified results. This file also tracks the binary, benchmarks and notebooks.
 
 ## Non-language benchmarks and `nero_new` (2026-12-10)
 
@@ -833,3 +833,13 @@ The open empirical checks carried forward are independent crop draws for the mat
 - **Standardized prefixes.** At 80,000 normalized characters, four of the five scored model strata fell below both Gutenberg fiction (1.038) and nonfiction (1.033): GPT-4o 0.885, GPT-5 0.831, Claude Sonnet 4 0.871, Gemini 2.5 Pro 0.848. GPT-4 was higher at 1.077. GPT-3.5 contributed to the archive only. The letter sensitivity analysis is in SI Table S1.
 - **Paired fiction.** The input `tex/NERO_NMI_R2/figure3/inputs/matched_q_scores.csv` has three model strata. Rechecked mean human minus model estimates of 0.205 for GPT-4o and 0.078 for GPT-5 against the same 48 titles, positive within each theme. GPT-4 has 12 pairs, mean −0.088, bootstrap interval spanning zero. Assessments for the other generators come from their archive and standardized comparisons. The previously noted independent crops and broader genre-matched sampling remain open.
 - Compiled and inspected the 20-page manuscript. The numerical checks used the existing NERO measurements.
+
+### Shannon and English entropy rates (2026-12-12)
+
+The [manuscript revision](https://github.com/zeroknowledgediscovery/nero/commit/43c6cbc4e8fb8528d8df85deb16dae948ece157a) updates the abstract, Introduction, theory and Discussion in `tex/NERO_NMI_R2/NERO_NMI_R2.tex`. The abstract asks whether language models reproduce the information rate of human prose. Across 8,357 archived texts all six model-family medians were lower than the pooled human median. At a common length and encoding four of the five scored models fell below both Gutenberg medians, with GPT-4 above both. The same 48 novels paired by theme gave mean human minus model differences of 0.205 bits per normalized character for GPT-4o and 0.078 for GPT-5.
+
+Shannon’s 1948 paper generated approximations to English from letter and word statistics (§3). It reported roughly 50% redundancy when accounting for structure over at most about eight letters and described a letter-restoration check (§7). Its Theorem 4 relates entropy rate to the number of high-probability sequences needed to cover a fixed probability mass. Theorem 5 expresses it as the limiting block entropy per symbol. The 1951 reader experiments, which used contexts as long as about 100 characters, placed ordinary literary English on the order of one bit per character, with roughly 75% redundancy. These are historical estimates with different texts and protocols. [Shannon 1948](https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf) · [Shannon 1951](https://www.princeton.edu/~wbialek/rome/refs/shannon_51.pdf)
+
+The Discussion converts the existing 80,000-character prefix medians in `tex/NERO_NMI_R2/figure2/data/standard_human.csv` and `standard_ai.csv` to Shannon’s redundancy scale using `100 * (1 - median / log2(27))`. Gutenberg fiction and nonfiction give 78.2% and 78.3%. GPT-4o, Claude Sonnet 4, Gemini 2.5 Pro and GPT-5 give 81.4%, 81.7%, 82.2% and 82.5%, respectively. GPT-4 gives 77.4%. These percentages re-express the same NERO estimates on the 26-letter-plus-space alphabet. Check the paired differences in `tex/NERO_NMI_R2/figure3/inputs/matched_q_scores.csv`.
+
+The 21-page PDF builds with a 150-word abstract, three main figures, Table 1 and SI Tables S1–S2. Existing open empirical checks include independent crops, fuller prompt and decoding provenance, and additional generators in the theme-paired comparison.
