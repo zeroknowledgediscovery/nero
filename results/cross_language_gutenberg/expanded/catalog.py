@@ -27,6 +27,8 @@ def parse(path):
         for _,r in ET.iterparse(src,events=('end',)):
             if r.tag!=NS+'record':continue
             pg=r.findtext(f"{NS}controlfield[@tag='001']",'')
+            if pg in {'76','64482','17565','1400','49424','120'}:
+                print('MARC',pg,[(f.get('tag'),[(sf.get('code'),sf.text) for sf in f]) for f in r.findall(NS+'datafield') if f.get('tag') in {'041','100','240','245','246','650','655'}][:15],flush=True)
             lang=fields(r,'041','a')
             if not pg.isdigit() or len(lang)!=1 or lang[0] not in ('en','fr','de'):
                 r.clear();continue
@@ -38,7 +40,7 @@ def parse(path):
                 role=fields(r,'700','4')+fields(r,'700','e')
                 subs=' '.join(fields(r,'650','a')+fields(r,'650','v')+fields(r,'655','a')+fields(r,'651','v')+fields(r,'600','v'))
                 result.append(dict(id=pg,lang=lang[0],author=norm(' '.join(author+fields(r,'100','d'))),
-                  title=title,main=main[0],uniform=fields(r,'240','a'),subj=subs,
+                  title=title,main=main[0],uniform=['. '.join(' '.join(sf.text or '' for sf in fld.findall(f"{NS}subfield[@code='{code}']")).strip() for code in ('a','l')).strip('. ') for fld in r.findall(f"{NS}datafield[@tag='240']")],subj=subs,
                   translated=any('translator' in x.lower() or x=='trl' for x in role),
                   rights=rights))
             r.clear()
@@ -58,7 +60,8 @@ def candidates(catalog,prior,out):
     for r in rec:
         if r['lang'] not in LANG or PARTIAL.search(r['title']):continue
         for uniform in r['uniform']:
-            match=re.fullmatch(r'(.+?)[.\s]+(?:'+LANG[r['lang']]+r')[.\s]*',uniform.strip(),re.I)
+            u=re.sub(r'\s*\$l\s*',' . ',uniform,flags=re.I)
+            match=re.fullmatch(r'(.+?)[.\s]+(?:'+LANG[r['lang']]+r')[.\s]*',u.strip(),re.I)
             if not match:continue
             key=(r['author'],titlekey(match[1]))
             if key in english:grouped[(r['lang'],*key)][r['id']]=r

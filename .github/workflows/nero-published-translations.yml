@@ -26,6 +26,12 @@ jobs:
           python "$WORK/catalog.py" pgmarc.zip results/cross_language_gutenberg/title_ratios.csv catalog
           cat catalog/catalog.json
           head -4 catalog/candidates.csv
+      - name: Preserve exact catalogue input for offline replay
+        uses: actions/upload-artifact@v4
+        with:
+          name: marc-snapshot
+          path: pgmarc.zip
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
           name: published-catalog
