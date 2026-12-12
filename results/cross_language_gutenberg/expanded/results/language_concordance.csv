@@ -1,0 +1,15 @@
+cohort,seed,scored_both,french_higher,german_lower,french_higher_and_german_lower
+all_argos,20261212,322,306,319,303
+all_argos,20261213,322,304,319,301
+claude_argos,20261212,30,26,28,24
+claude_argos,20261213,30,26,28,24
+gemini_argos,20261212,30,30,29,29
+gemini_argos,20261213,30,30,29,29
+gpt4_argos,20261212,38,38,38,38
+gpt4_argos,20261213,38,38,38,38
+gpt4o_argos,20261212,73,66,73,66
+gpt4o_argos,20261213,73,65,73,65
+gpt5_argos,20261212,73,72,73,72
+gpt5_argos,20261213,73,71,73,71
+gutenberg_argos,20261212,78,74,78,74
+gutenberg_argos,20261213,78,74,78,74

@@ -1,0 +1,12 @@
+target,en_ids,target_ids,title,action,note
+fr,2060,57832,Vathek,exclude,French original; the English edition is a translation.
+de,59330,44598,Looking Further Forward,exclude,The parallel 1890 publications do not establish the direction of translation.
+fr,142,71715,"The $30,000 Bequest and Other Stories",exclude,Title story matches but the contents of the two collections differ.
+fr,580,13771+14789,The Pickwick Papers,include,Complete French volumes I and II in publication order.
+fr,700,17675+17676,The Old Curiosity Shop,include,Complete French volumes I and II in publication order.
+fr,766,17868+17869,David Copperfield,include,Complete French volumes I and II in publication order.
+fr,917,17879+17880,Barnaby Rudge,include,Complete French volumes I and II in publication order.
+fr,64701,57745+57746+57747,The Romance of the Forest,include,Complete French volumes 1 to 3 in publication order.
+fr,82,33315+34332+34342+34608,Ivanhoe,include,All four numbered French volumes in a single work.
+fr,521,38705+38706,Robinson Crusoe,include,Both numbered French volumes in a single work.
+de,102,65648,Pudd'nhead Wilson,include,The catalogued German edition Querkopf Wilson corresponds to Twain's English novel.

@@ -10,11 +10,16 @@ From the repository root, run
 bash tex/NERO_NMI_R2/figure1/build_figure1.sh
 bash tex/NERO_NMI_R2/figure2/build_figure2.sh
 bash tex/NERO_NMI_R2/figure3/build_figure3.sh
+bash tex/NERO_NMI_R2/translation_figure/build_figure4.sh
 cd tex/NERO_NMI_R2
 latexmk -lualatex -interaction=nonstopmode -halt-on-error NERO_NMI_R2.tex
 ```
 
-The manuscript includes the three locally built standalone PDFs. Keep the repository layout. The same PDF includes Supplementary Tables S1–S2 (anchor sensitivity and archive coverage) and brief evaluation methods after the references. Figure 2 reports all archive cohorts and the standardized prefixes. Figure 3 shows US-PD random windows and paired fiction, including separate theme means. pdfLaTeX with sufficient memory also works.
+The manuscript includes the four locally built standalone PDFs. Keep the repository layout. The same PDF includes Supplementary Tables S1–S2 (anchor sensitivity and archive coverage) and brief evaluation methods after the references. Figure 2 reports all archive cohorts and the standardized prefixes. Figure 3 shows US-PD random windows and paired fiction, including separate theme means. pdfLaTeX with sufficient memory also works.
+
+## Published and machine translations
+
+Figure 4 compares each French or German text to its English source. The two translation subsections are shared with the standalone article. Build it from this directory with `latexmk -pdf NERO_Translations.tex`. The complete experiment, catalogue and cohort membership, per-work estimates, two crop draws, and instructions for offline decoding are under [the translation analysis](../../results/cross_language_gutenberg/expanded/README.md).
 
 ## Worked interleaved parity example
 

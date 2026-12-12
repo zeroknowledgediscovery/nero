@@ -1,0 +1,89 @@
+work,target,author,match_title,title,en_ids,target_ids,prior_pair,edition_review,review_note
+0384638688d54c88,de,twain mark 1835 1910,pudd nhead wilson,Pudd'nhead Wilson,102,65648,0,include,The catalogued German edition Querkopf Wilson corresponds to Twain's English novel.
+16c8caaa0045751b,de,carroll lewis 1832 1898,alice s adventures in wonderland,Alice in Wonderland,11,19778,1,include,Earlier published pair; both crop seeds rerun.
+1c9cf47565f423ec,de,dickens charles 1812 1870,tale of two cities,A Tale of Two Cities,98,58145,0,,
+228276b2c7a040e4,de,dickens charles 1812 1870,christmas carol,A Christmas Carol,46,22465,1,include,Earlier published pair; both crop seeds rerun.
+250f92051cfd852b,de,stowe harriet beecher 1811 1896,uncle tom s cabin,Uncle Tom's Cabin,203,31459+76640+69977,1,include,Earlier published pair; both crop seeds rerun.
+4160367571186a94,de,twain mark 1835 1910,tom sawyer abroad,Tom Sawyer Abroad,91,65346,1,include,Earlier published pair; both crop seeds rerun.
+5b267afc01b7936e,de,twain mark 1835 1910,adventures of huckleberry finn,Adventures of Huckleberry Finn,76,64482,1,include,Earlier published pair; both crop seeds rerun.
+6ab0d980abcbc399,de,dickens charles 1812 1870,wiki:Oliver_Twist,Oliver Twist,730,56586,1,include,Earlier published pair; both crop seeds rerun.
+6d4aff8a44e1abef,de,michaelis richard 1839 1909,looking further forward,Looking Further Forward,59330,44598,0,exclude,The parallel 1890 publications do not establish the direction of translation.
+75a1e3be9ca213bf,de,sterne laurence 1713 1768,life and opinions of tristram shandy gentleman,"The life and opinions of Tristram Shandy, gentleman",1079;39270,76593,0,,
+89fa0c9a091e6601,de,doyle arthur conan 1859 1930,study in scarlet,A Study in Scarlet,244,78265,0,,
+943baba644d649d3,de,shaw bernard 1856 1950,unsocial socialist,An Unsocial Socialist,1654,47077,0,,
+a4baea225eaa5a44,de,doyle arthur conan 1859 1930,tragedy of the korosko,The tragedy of the Korosko,12555;21768,79966,0,,
+a8a2915485143b36,de,stevenson robert louis 1850 1894,treasure island,Treasure Island,120,49424,1,include,Earlier published pair; both crop seeds rerun.
+b12482093ba9ec08,de,defoe daniel 1661 1731,journal of the plague year,A Journal of the Plague Year,376,65277,0,,
+bf353711d471ae1c,de,twain mark 1835 1910,adventures of tom sawyer,Tom Sawyer,74,30165,1,include,Earlier published pair; both crop seeds rerun.
+c206705f9532920a,de,cooper james fenimore 1789 1851,wiki:The_Prairie,The Prairie,6450,50627,0,,
+ccdf1ce086ca21ba,de,wilde oscar 1854 1900,picture of dorian gray,The Picture of Dorian Gray,174,44238,1,include,Earlier published pair; both crop seeds rerun.
+ed6b3f37d5dfd7d3,de,bunyan john 1628 1688,wiki:The_Pilgrim's_Progress,The Pilgrim's Progress from this world to that which is to come,131,70845,0,,
+fb26b6553bcf6e4e,de,randolph paschal beverly 1825 1874,wonderful story of ravalette,The Wonderful Story of Ravalette,42442,62578,0,,
+069082db5756e686,fr,stevenson robert louis 1850 1894,black arrow,The Black Arrow: A Tale of the Two Roses,848;32954,70065,0,,
+07b8d5586351b967,fr,scott walter 1771 1832,wiki:Rob_Roy_(novel),Rob Roy — Complete,7025,16828,0,,
+0cb71753355f2e96,fr,curwood james oliver 1878 1927,grizzly king,The grizzly king,10977,72637,0,,
+0dfd18639509c7e2,fr,doyle arthur conan 1859 1930,sign of the four,The Sign of the Four,2097,76433,0,,
+1258f842f8042ad4,fr,potter beatrix 1866 1943,tale of peter rabbit,The Tale of Peter Rabbit,14304;14838,29052,0,,
+16c8caaa0045751b,fr,carroll lewis 1832 1898,alice s adventures in wonderland,Alice in Wonderland,11,55456,1,include,Earlier published pair; both crop seeds rerun.
+1f7b1b644bd6a591,fr,bronte emily 1818 1848,wuthering heights,Wuthering Heights,768,63193,0,,
+21448e61ea4930ad,fr,stevenson robert louis 1850 1894,wiki:New_Arabian_Nights,New Arabian Nights,839,18123,0,,
+228276b2c7a040e4,fr,dickens charles 1812 1870,christmas carol,A Christmas Carol,19337;24022;30368,16021,0,,
+238a79965fee1d97,fr,radcliffe ann ward 1764 1823,romance of the forest,The Romance of the Forest,64701,57745+57746+57747,0,include,Complete French volumes 1 to 3 in publication order.
+25079e35bca0986c,fr,jerome jerome k 1859 1927,wiki:Three_Men_in_a_Boat,Three men in a boat (to say nothing of the dog),308,76253,0,,
+250f92051cfd852b,fr,stowe harriet beecher 1811 1896,uncle tom s cabin,Uncle Tom's Cabin,203,38704,1,include,Earlier published pair; both crop seeds rerun.
+26deebdcf6f5efbb,fr,collins wilkie 1824 1889,frozen deep,The frozen deep,1625,79469,0,,
+284bcd2c90c59057,fr,dickens charles 1812 1870,oliver twist,Oliver Twist,730,16023,1,include,Earlier published pair; both crop seeds rerun.
+2fc7cfbcc94fc196,fr,goldsmith oliver 1730 1774,vicar of wakefield,The Vicar of Wakefield,2667,52376,0,,
+302430095b90bc94,fr,jerome jerome k 1859 1927,three men on the bummel,Three men on the bummel,2183,35285,0,,
+30f090c596aa8b65,fr,bronte charlotte 1816 1855,wiki:Jane_Eyre,Jane Eyre: An Autobiography,1260,16235,0,,
+33d597b9b36acbd4,fr,doyle arthur conan 1859 1930,rodney stone,Rodney Stone,5148;36050,13734,0,,
+37a9700011ebe521,fr,wharton edith 1862 1937,ethan frome,Ethan Frome,4517,37990,0,,
+3d95409559c9a8b2,fr,lytton edward bulwer lytton baron 1803 1873,coming race,The Coming Race,1951,28412,0,,
+3e4a68b0acb3f5e0,fr,ellis edward sylvester 1840 1916,seth jones,"Seth Jones; or, The Captives of the Frontier",58422,78346,0,,
+3fe4ed1887075b4a,fr,dickens charles 1812 1870,david copperfield,David Copperfield,766,17868+17869,0,include,Complete French volumes I and II in publication order.
+4534a45d73df7e6f,fr,dickens charles 1812 1870,barnaby rudge,Barnaby Rudge,917,17879+17880,0,include,Complete French volumes I and II in publication order.
+4b882fed36fc8fa7,fr,conrad joseph 1857 1924,typhoon,Typhoon,1142,73022,0,,
+4d1a848a93a2b1cb,fr,newman john henry 1801 1890,loss and gain,Loss and gain,24574,76775,0,,
+54f8808697c9e286,fr,kipling rudyard 1865 1936,story of the gadsbys,The story of the Gadsbys,2821,74052,0,,
+587e5ba64c69ba26,fr,defoe daniel 1661 1731,wiki:Robinson_Crusoe,Robinson Crusoe,521,38705+38706,0,include,Both numbered French volumes in a single work.
+60dedabcb0242aab,fr,scott walter 1771 1832,wiki:Quentin_Durward,Quentin Durward,7853,18825,0,,
+634961af746b31f5,fr,cleland john 1709 1789,wiki:Fanny_Hill,Memoirs of Fanny Hill,25305,61091,0,,
+6de40de44ed44b17,fr,reid mayne 1818 1883,scalp hunters,The Scalp Hunters,23268,10682,0,,
+716735082c5f4d6a,fr,dickens charles 1812 1870,old curiosity shop,The Old Curiosity Shop,700,17675+17676,0,include,Complete French volumes I and II in publication order.
+717ff8a1cdcec62d,fr,scott walter 1771 1832,black dwarf,The Black Dwarf,1460,14703,0,,
+746b765e56ceaad5,fr,zangwill israel 1864 1926,children of the ghetto,Children of the Ghetto: A Study of a Peculiar People,12680,77482,0,,
+75c1f4041ef90832,fr,haggard h rider 1856 1925,wiki:Jess_(novel),Jess,5898,38493,0,,
+779cdf8e43716ace,fr,weyman stanley john 1855 1928,red cockade,The red cockade,39297,69982,0,,
+89fa0c9a091e6601,fr,doyle arthur conan 1859 1930,study in scarlet,A Study in Scarlet,244,79454,0,,
+8b5d0aac33d06ad5,fr,kipling rudyard 1865 1936,wiki:Under_the_Deodars,Under the Deodars,2828,71738,0,,
+8d29e1f097d99b3b,fr,twain mark 1835 1910,american claimant,The American Claimant,3179,72726,0,,
+95ebc4c3888e02c0,fr,swift jonathan 1667 1745,gulliver s travels,Gulliver's Travels,829,17640,1,include,Earlier published pair; both crop seeds rerun.
+9725cfe6172bc285,fr,london jack 1876 1916,white fang,White Fang,910,65402,1,include,Earlier published pair; both crop seeds rerun.
+a306e9b2440b65ae,fr,kipling rudyard 1865 1936,captains courageous,"""Captains Courageous"": A Story of the Grand Banks",2186;2225,61218,0,,
+a48987cc7abc3ec3,fr,dickens charles 1812 1870,great expectations,Great Expectations,1400,17565,0,,
+a4cc9d6386c2b761,fr,collins wilkie 1824 1889,haunted hotel,The Haunted Hotel: A Mystery of Modern Venice,170,15060,0,,
+a4f3a847ef8b2b26,fr,radcliffe ann ward 1764 1823,wiki:The_Mysteries_of_Udolpho,The Mysteries of Udolpho,3268,43652,0,,
+a8a2915485143b36,fr,stevenson robert louis 1850 1894,treasure island,Treasure Island,120,76225,1,include,Earlier published pair; both crop seeds rerun.
+b3d7645cc586d34f,fr,beckford william 1760 1844,wiki:Vathek,Vathek,2060,57832,0,exclude,French original; the English edition is a translation.
+b59dc38f584eacb9,fr,austen jane 1775 1817,wiki:Persuasion_(novel),Persuasion,105,36777,0,,
+beb257f22df4e522,fr,scott walter 1771 1832,wiki:Ivanhoe,Ivanhoe,82,33315+34332+34342+34608,0,include,All four numbered French volumes in a single work.
+beeee93359a2049b,fr,curwood james oliver 1878 1927,baree son of kazan,"Baree, son of Kazan",4748;53929,76782,0,,
+c2121ac24c435d66,fr,howells william dean 1837 1920,chance acquaintance,A Chance Acquaintance,18555,58532,0,,
+ccdf1ce086ca21ba,fr,wilde oscar 1854 1900,picture of dorian gray,The Picture of Dorian Gray,174,14192,1,include,Earlier published pair; both crop seeds rerun.
+ccfc8490d49a3407,fr,kipling rudyard 1865 1936,jungle book,The Jungle Book,236,54183,1,include,Earlier published pair; both crop seeds rerun.
+cd8671c42a8b5d8b,fr,cooper james fenimore 1789 1851,last of the mohicans,The Last of the Mohicans; A narrative of 1757,940;27681,16236,0,,
+ce8023cf1c344ffd,fr,reid mayne 1818 1883,boy tar,The Boy Tar,25666,26894,0,,
+ce8998686a8a1336,fr,reid mayne 1818 1883,bush boys,The Bush Boys: History and Adventures of a Cape Farmer and his Family,21237,33339,0,,
+d09b9e2b153a03c8,fr,curwood james oliver 1878 1927,valley of silent men,The Valley of Silent Men: A Story of the Three River Country,4707;29407,74932,0,,
+d19b80b976accc60,fr,conrad joseph 1857 1924,wiki:'Twixt_Land_and_Sea,Within the Tides: Tales,1053;1055,77053,0,,
+d3493c9ed21b485b,fr,stevenson robert louis 1850 1894,wrong box,The Wrong Box,1585,43784,0,,
+d59ff703be478be8,fr,curwood james oliver 1878 1927,isobel,Isobel : A Romance of the Northern Trail,6715,77086,0,,
+d66183c42d7f08ec,fr,dickens charles 1812 1870,cricket on the hearth,The Cricket on the Hearth: A Fairy Tale of Home,678;20795;37581,16020,0,,
+ddb238f22218451d,fr,defoe daniel 1661 1731,wiki:Moll_Flanders,The Fortunes and Misfortunes of the Famous Moll Flanders,370,18112,0,,
+de58e890d9e84654,fr,curwood james oliver 1878 1927,wolf hunters,The wolf hunters,12170,75025,0,,
+df19e3836f29e65d,fr,wells h g 1866 1946,war of the worlds,The War of the Worlds,36,60656,1,include,Earlier published pair; both crop seeds rerun.
+df6f3633249e7bd2,fr,dickens charles 1812 1870,no thoroughfare,No Thoroughfare,1423,18059,0,,
+df9c28b166a6a2d6,fr,wharton edith 1862 1937,age of innocence,The Age of Innocence,541,62147,0,,
+ec3ab25ab94e2181,fr,curwood james oliver 1878 1927,wiki:Kazan_(novel),Kazan,10084,72127,0,,
+ee1761dd4fd1174d,fr,twain mark 1835 1910,"wiki:The_$30,000_Bequest_and_Other_Stories","The $30,000 Bequest and Other Stories",142,71715,0,exclude,Title story matches but the contents of the two collections differ.
+ff241b00d5d8bf36,fr,dickens charles 1812 1870,pickwick papers,The Pickwick Papers,580,13771+14789,0,include,Complete French volumes I and II in publication order.

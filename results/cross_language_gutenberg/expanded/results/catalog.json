@@ -1,0 +1,8 @@
+{
+  "catalog_sha256": "bea0ce43bcae8c369af0f254313efb075dd1c70a2f1a2e2ee374f57c31eb07b1",
+  "en_fr_de_records_with_author": 68523,
+  "rule": "one English-fiction work per language; same author and explicit language-specific uniform title or a common catalogue work-page link for PR/PS English fiction; no marked partial volume",
+  "linked_author_title_language_keys_before_consolidation": 108,
+  "reviewed_work_language_candidates": 88,
+  "catalog_url": "https://www.gutenberg.org/cache/epub/feeds/pgmarc.xml.zip"
+}

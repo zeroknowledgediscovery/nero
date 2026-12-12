@@ -1,0 +1,43 @@
+\documentclass[tikz,border=2mm]{standalone}
+\usepackage{pgfplots,lmodern}
+\renewcommand{\familydefault}{\sfdefault}
+\pgfplotsset{compat=1.18}
+\definecolor{ink}{HTML}{202D40}
+\definecolor{french}{HTML}{08798A}
+\definecolor{german}{HTML}{80498B}
+\input{data/range.tex}
+\pgfplotsset{
+ common/.style={anchor=south west,scale only axis,axis lines=left,
+   xmin=\xminval,xmax=\xmaxval,ratio ticks,
+   axis line style={ink,semithick},tick style={ink},tick align=outside,
+   tick label style={font=\fontsize{8}{9}\selectfont,text=ink},ytick style={draw=none},
+   label style={font=\small\bfseries,text=ink},clip=false},
+ interval/.style={only marks,mark size=1.9pt,line width=1.2pt,
+   error bars/.cd,x dir=both,x explicit,error bar style={line width=1.5pt},
+   error mark options={mark size=0pt}}
+}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[common,name=left,at={(0,0)},width=5.25cm,height=4.2cm,
+   ymin=-.6,ymax=1.6,ytick={0,1},yticklabels={German,French}]
+\addplot[ink!55,dashed,line width=.55pt] coordinates {(0,-.57) (0,1.56)};
+\addplot[only marks,mark=*,mark size=1.35pt,french!65,opacity=.66] table[col sep=comma,x=x,y=y]{data/published_fr.csv};
+\addplot[only marks,mark=*,mark size=1.35pt,german!65,opacity=.66] table[col sep=comma,x=x,y=y]{data/published_de.csv};
+\addplot[french,mark=diamond*,interval] table[col sep=comma,x=x,y=y,x error plus=plus,x error minus=minus]{data/pub_summary_fr.csv};
+\addplot[german,mark=square*,interval] table[col sep=comma,x=x,y=y,x error plus=plus,x error minus=minus]{data/pub_summary_de.csv};
+\node[anchor=south west,font=\small\bfseries,text=ink] at (rel axis cs:-.01,1.04) {a\hspace{.45em} Published translations};
+\end{axis}
+\begin{axis}[common,name=right,at={(8.35cm,0)},width=5.25cm,height=4.2cm,
+ ymin=-.55,ymax=5.55,ytick={0,1,2,3,4,5},yticklabels={Gemini 2.5 Pro,Claude Sonnet 4,GPT-5,GPT-4o,GPT-4,Gutenberg}]
+\addplot[ink!55,dashed,line width=.55pt] coordinates {(0,-.54) (0,5.54)};
+\addplot[french,mark=diamond*,interval] table[col sep=comma,x=x,y=y,x error plus=plus,x error minus=minus]{data/mt_summary_fr.csv};
+\addplot[german,mark=square*,interval] table[col sep=comma,x=x,y=y,x error plus=plus,x error minus=minus]{data/mt_summary_de.csv};
+\node[anchor=south west,font=\small\bfseries,text=ink] at (rel axis cs:-.01,1.04) {b\hspace{.45em} Machine translations};
+\end{axis}
+\node[font=\small\bfseries,text=ink] at (6.45cm,-.76cm) {Estimated entropy-rate ratio (translation / English)};
+\draw[french,fill=french] (4.60cm,-1.22cm) ++(0,.065cm)--++(.065cm,-.065cm)--++(-.065cm,-.065cm)--++(-.065cm,.065cm)--cycle;
+\node[anchor=west,font=\footnotesize,text=ink] at (4.77cm,-1.22cm) {French};
+\fill[german] (6.73cm,-1.275cm) rectangle ++(.11cm,.11cm);
+\node[anchor=west,font=\footnotesize,text=ink] at (6.99cm,-1.22cm) {German};
+\end{tikzpicture}
+\end{document}

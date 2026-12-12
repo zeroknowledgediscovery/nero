@@ -1,0 +1,19 @@
+{
+  "core_german_redecoded": 96,
+  "offline_core_frozen_pairs": 96,
+  "offline_core_frozen_cutoff_pairs_identical": 7872,
+  "local_full_pipeline_gpt5_topic": 35,
+  "local_full_pipeline_target_languages": [
+    "fr",
+    "de"
+  ],
+  "original_french_pilot_excerpts_reproduced_byte_for_byte": 4,
+  "full_cutoff_rows": 59696,
+  "primary_and_repeat_seeds": [
+    20261212,
+    20261213
+  ],
+  "published_pairs": 84,
+  "generated_french_german_texts": 644,
+  "alternate_french_pilot_texts_scored": 4
+}
