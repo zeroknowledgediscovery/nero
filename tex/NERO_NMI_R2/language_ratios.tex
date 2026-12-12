@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+\centering\singlespacing\small
+\caption{\textbf{NERO estimates relative to English in Project Gutenberg.}
+Medians are in bits per normalized symbol. $R$ divides the target-language median by the English median. The last column gives the median of the individual translation-to-original ratios. The French archive uses existing scores. The two German samples use length-matched reruns. Absolute scores for different starting letters are on different empirical scales.}
+\label{tab:languages}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+ & & \multicolumn{1}{c}{Texts} & \multicolumn{2}{c}{Median rate} & & Median\\
+\cmidrule(lr){4-5}
+Language & Sample & EN / target & EN & Target & $R$ & paired ratio\\
+\midrule
+French (\texttt{q}) & Archive & 4,565 / 50 & 0.775 & 1.109 & 1.430 & ---\\
+ & Translations & 9 / 9 & 0.897 & 1.418 & 1.580 & 1.479\\
+\addlinespace
+German (\texttt{v}) & Archive A & 12 / 12 & 2.061 & 1.700 & 0.824 & ---\\
+ & Archive B & 7 / 7 & 2.009 & 1.689 & 0.841 & ---\\
+ & Translations & 9 / 9 & 1.935 & 1.690 & 0.873 & 0.891\\
+\bottomrule
+\end{tabular}
+\end{table}

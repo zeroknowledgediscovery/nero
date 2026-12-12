@@ -1,5 +1,40 @@
 # Gutenberg cross-language checks
 
+## Expanded translation comparisons
+
+Use **language_ratios.csv** for the current analysis and **title_ratios.csv**
+for the individual works. English is scored under the same anchor as its
+comparison, q for French and v for German. Table 1 in the NMI draft uses
+the original archive samples and the expanded translation sets.
+
+| Target | Sample | EN / target | Ratio of medians | Median within-work ratio |
+|---|---|---:|---:|---:|
+| French | Archive | 4565 / 50 | 1.430 | — |
+| French | Four added works | 4 / 4 | 1.593 | 1.584 |
+| French | All translations | 9 / 9 | 1.580 | 1.479 |
+| German | Archive A + B | 19 / 19 | 0.825 | — |
+| German | Four added works | 4 / 4 | 0.884 | 0.900 |
+| German | All translations | 9 / 9 | 0.873 | 0.891 |
+
+The French estimate is higher in 9/9 pairs and German lower in 9/9.
+Five works occur in both sets. Archive A and B match length, not work.
+The agreement in direction holds up better than the initial numerical
+agreement. Comparisons depend on edition, normalization and anchor.
+
+Run `python ratios.py` here to regenerate both tables. To re-estimate
+the eight additional pairs, get the texts from sources.csv and run
+`python expand.py /path/to/nero_new raw/` first. Use UTF-8 files named
+by Gutenberg ID, e.g. raw/174.txt. Verify the bytes against new_texts.csv.
+The German volume 65346 contains two stories. Only the first is paired.
+Added pairs were selected by edition availability, before scoring.
+Each comparison uses its own shared relative starts. Dorian Gray is
+scored separately for the two comparisons. new_cutoffs.csv contains
+all 656 window starts and scores including six zero estimates from
+English 236 and 36. Using only jointly positive finite cutoffs gives
+median within-title ratios 1.477 and 0.891, respectively.
+
+## Original pilot and anchor diagnostics
+
 Ratios below are **the median of the comparison-language scores divided
 by the median of the English scores**, not medians of within-pair ratios.
 Each document score is the median of positive finite NERO estimates over
