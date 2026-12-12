@@ -2,6 +2,10 @@ name: NERO French and German translation experiment
 on:
   push:
     branches: ['research/nero-translation-expansion-20261212']
+    paths:
+      - '.github/workflows/nero-translation-expansion.yml'
+      - 'results/cross_language_gutenberg/expanded/translate.py'
+      - 'results/cross_language_gutenberg/expanded/stage.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,6 +27,7 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: |
+            bin
             api_data_collection/generated_txt/api_gpt5.0
             results/cross_language_gutenberg/expanded
             tex/NERO_NMI_R2/figure3/inputs
@@ -59,11 +64,18 @@ jobs:
         run: |
           model=$(dirname "$(find weights -name metadata.json -print -quit)")
           python "$WORK/translate.py" output/inputs.csv "$model" output/translations --target "$TARGET" --threads 3
+      - name: Score the translated pairs with two independent crop draws
+        run: |
+          chmod +x bin/nero_new
+          python "$WORK/prepare.py" generated output output/scored --target "$TARGET"
+          python "$WORK/score.py" run output/scored/manifest.csv bin/nero_new output/scored --seeds 20261212 20261213 --jobs 4
       - name: Preserve translated texts, input digests and eligibility
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: paired-translations-${{ matrix.target }}
-          path: output
+          path: |
+            output
+            !output/scored/checkpoints
           if-no-files-found: error
           retention-days: 7

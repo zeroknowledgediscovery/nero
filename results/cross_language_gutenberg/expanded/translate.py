@@ -10,7 +10,7 @@ from pathlib import Path
 
 SOURCE_CHARS = 80_000
 SEGMENTS = re.compile(r'(?<=[.!?])\s+|\n+')
-ENGINE = 'argos-ct2-beam2-128-256-v1'
+ENGINE = 'argos-ct2-beam2-128-split-overlength-v2'
 
 
 def digest(data):
@@ -70,17 +70,29 @@ def translate_all(inputs, root, out, target, threads):
         chunks = [seq[i:i+128] for seq in tokenized for i in range(0, len(seq), 128)]
         if not chunks or sum(map(len, chunks)) != sum(map(len, tokenized)):
             raise ValueError(f'Lost input in segmentation of {key}')
-        pred = model.translate_batch(chunks, batch_type='tokens', max_batch_size=512,
-                     beam_size=2, num_hypotheses=1, max_input_length=128, max_decoding_length=256)
-        if len(pred) != len(chunks) or any(len(r.hypotheses[0]) >= 256 for r in pred):
-            raise ValueError(f'Truncated translation for {key}')
-        segments = [tokenizer.decode(r.hypotheses[0]).replace('▁', ' ') for r in pred]
+        def decode(batch):
+            return model.translate_batch(batch, batch_type='tokens', max_batch_size=512,
+                    beam_size=2, num_hypotheses=1, max_input_length=128, max_decoding_length=256)
+
+        def finish(tokens, result):
+            pieces = result.hypotheses[0]
+            if len(pieces) < 256:
+                return [tokenizer.decode(pieces).replace('▁', ' ')]
+            if len(tokens) < 2:
+                raise ValueError(f'Decoder length bound on a single source token for {key}')
+            mid = len(tokens)//2
+            halves = [tokens[:mid], tokens[mid:]]
+            return [text for half, prediction in zip(halves, decode(halves), strict=True)
+                    for text in finish(half, prediction)]
+
+        segments = [text for chunk, pred in zip(chunks, decode(chunks), strict=True)
+                    for text in finish(chunk, pred)]
         # Keep blank lines for empty output chunks and record their count, as in the four-excerpt pilot.
         data = '\n'.join(segments).encode('utf-8')
         if not data.strip():
             raise ValueError(f'Empty translation for {key}')
         atom(output, data)
-        atom(record, (json.dumps(dict(signature, sha256=digest(data), chunks=len(chunks),
+        atom(record, (json.dumps(dict(signature, sha256=digest(data), chunks=len(chunks), decoded_segments=len(segments),
              empty_chunks=sum(not s.strip() for s in segments)), sort_keys=True)+'\n').encode())
         print(key, target, len(passage), len(data), flush=True)
 
