@@ -63,6 +63,23 @@ def summarize(pairs, frame, catalog, out):
                both_lower=sum(x<1 and y<1 for x,y in v),crossed_unity=sum((x-1)*(y-1)<0 for x,y in v),
                median_absolute_change=statistics.median(abs(x-y) for x,y in v)))
     if stable:writecsv(out/'repeatability.csv',list(stable[0]),stable)
+    bilingual = defaultdict(dict)
+    for r in docs:
+        if r['cohort'] != 'published' and r['ratio']:
+            bilingual[r['cohort'],r['work'],r['seed']][r['target']] = float(r['ratio'])
+    joint = defaultdict(list)
+    for (cohort,work,seed), languages in bilingual.items():
+        if languages.keys() >= {'fr','de'}:
+            for group in (cohort, 'all_argos'):
+                joint[group,seed].append((languages['fr'],languages['de']))
+    concordance = []
+    for (cohort,seed), values in sorted(joint.items()):
+        concordance.append(dict(cohort=cohort,seed=seed,scored_both=len(values),
+            french_higher=sum(fr>1 for fr,de in values),
+            german_lower=sum(de<1 for fr,de in values),
+            french_higher_and_german_lower=sum(fr>1 and de<1 for fr,de in values)))
+    if concordance:
+        writecsv(out/'language_concordance.csv',list(concordance[0]),concordance)
     return docs,summaries
 
 def paired_themes(pairs, mapping, out):

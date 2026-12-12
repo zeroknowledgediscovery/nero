@@ -5,6 +5,7 @@ import csv
 import hashlib
 import json
 import os
+import platform
 import re
 from pathlib import Path
 
@@ -47,6 +48,13 @@ def translate_all(inputs, root, out, target, threads):
     settings = dict(engine=ENGINE, target=target, model_sha256=checksum_model(root),
                     package_version=meta['package_version'], ct2=ct.__version__,
                     sentencepiece=sp.__version__)
+    cpu = platform.processor() or platform.machine()
+    cpuinfo = Path('/proc/cpuinfo')
+    if cpuinfo.is_file():
+        cpu = next((line.partition(':')[2].strip() for line in cpuinfo.read_text().splitlines()
+                    if line.startswith('model name')), cpu)
+    runtime_context = dict(machine=platform.machine(), cpu=cpu, threads=threads,
+                           compute_type='int8', cpu_isa=os.environ.get('CT2_FORCE_CPU_ISA','auto'))
     with inputs.open(newline='') as stream:
         rows = list(csv.DictReader(stream))
     for row in rows:
@@ -65,7 +73,7 @@ def translate_all(inputs, root, out, target, threads):
         if record.exists() and output.exists():
             old = json.loads(record.read_text())
             compatible = old.get('engine') in {ENGINE, 'argos-ct2-beam2-128-split-overlength-v2', 'argos-ct2-beam2-128-256-v1'}
-            if compatible and all(old.get(k) == v for k,v in signature.items() if k!='engine') and digest(output.read_bytes()) == old.get('sha256'):
+            if compatible and old.get('runtime_context',runtime_context)==runtime_context and all(old.get(k) == v for k,v in signature.items() if k!='engine') and digest(output.read_bytes()) == old.get('sha256'):
                 # Older runs only returned completed documents when no new rescue rule was needed.
                 continue
         tokenized = [tokenizer.encode(p, out_type=str) for p in SEGMENTS.split(passage) if p.strip()]
@@ -103,7 +111,7 @@ def translate_all(inputs, root, out, target, threads):
         if not data.strip():
             raise ValueError(f'Empty translation for {key}')
         atom(output, data)
-        atom(record, (json.dumps(dict(signature, sha256=digest(data), chunks=len(chunks), decoded_segments=len(segments),
+        atom(record, (json.dumps(dict(signature, runtime_context=runtime_context, sha256=digest(data), chunks=len(chunks), decoded_segments=len(segments),
              empty_chunks=sum(not s.strip() for s in segments), **rescue), sort_keys=True)+'\n').encode())
         print(key, target, len(passage), len(data), flush=True)
 

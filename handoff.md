@@ -1,8 +1,12 @@
 # NERO handoff
 
+### Decoder sensitivity and source resolution (2026-12-12)
+
+Identical English and German model hashes produced some different German word choices across CPU runs. The official observations use the frozen bytes and text digests. A separate offline pass now independently decodes all 96 core English passages and compares both crop seeds against the frozen results. `compare_decodes.py` records digest and rate differences. The source frame now includes readable Gutenberg work titles and model topic labels. Primary sample membership is identical across all 322 rows. This extends the full offline workflow in `a96330bd`.
+
 ### Offline translation replay checkpoint (2026-12-12)
 
-The decoder regenerated the four earlier GPT-5 French translations byte for byte. An independent local NERO run on one published pair per language reproduced all 164 paired cutoff rows over both crop seeds. The original 96-source German core was also decoded offline. `results/cross_language_gutenberg/expanded/run_offline.py` implements the numerical replay, frozen-text estimation, and full translation plus estimation. `stage_inputs.py` recreates the verified text inputs from a repository checkout and local Gutenberg cache. Experiment execution is at `4f58ef9e`; the integrated manuscript and final tables follow completion of the 322-source frame.
+The decoder regenerated the four earlier GPT-5 French translations byte for byte. An independent local NERO run on one published pair per language reproduced all 164 paired cutoff rows over both crop seeds. The original 96-source German core was completed locally using 34 saved translations and 62 local decodes. `results/cross_language_gutenberg/expanded/run_offline.py` implements the numerical replay, frozen-text estimation, and full translation plus estimation. `stage_inputs.py` recreates the verified text inputs from a repository checkout and local Gutenberg cache. Experiment execution is at `4f58ef9e`; the integrated manuscript and final tables follow completion of the 322-source frame.
 
 ### Expanded French and German translations — current run (2026-12-12)
 

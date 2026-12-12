@@ -109,7 +109,7 @@ def main():
     docs, summaries = summarize(out / 'pairs.csv', report / 'source_frame.csv', report / 'catalog_candidates.csv', out)
     figure_data(docs, summaries, out / 'figure_data')
     paired_themes(docs, report / 'theme_map.csv', out)
-    for name in ('pairs.csv', 'summary.csv', 'repeatability.csv', 'theme_summary.csv', 'theme_pairs.csv'):
+    for name in ('pairs.csv', 'summary.csv', 'repeatability.csv', 'language_concordance.csv', 'theme_summary.csv', 'theme_pairs.csv'):
         frozen = report / name
         if frozen.exists():
             status = 'matches' if (out / name).read_bytes() == frozen.read_bytes() else 'differs from'

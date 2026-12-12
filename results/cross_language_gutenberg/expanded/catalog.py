@@ -157,7 +157,9 @@ def candidates(catalog,prior,out):
         w=csv.DictWriter(f,cols+['edition_review','review_note'],lineterminator='\n')
         w.writeheader();w.writerows(sorted(listings,key=lambda r:(r['target'],r['work'])))
     meta={'catalog_sha256':hashlib.sha256(catalog.read_bytes()).hexdigest(),'en_fr_de_records_with_author':len(rec),
-          'candidate_work_language_groups':len(grouped),
+          'linked_author_title_language_keys_before_consolidation':len(grouped),
+          'reviewed_work_language_candidates':len(listings),
+          'catalog_url':'https://www.gutenberg.org/cache/epub/feeds/pgmarc.xml.zip',
           'rule':'one English-fiction work per language; same author and explicit language-specific uniform title or a common catalogue work-page link for PR/PS English fiction; no marked partial volume'}
     (out/'catalog.json').write_text(json.dumps(meta,indent=2)+'\n')
     print(meta,flush=True)

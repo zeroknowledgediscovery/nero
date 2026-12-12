@@ -17,7 +17,7 @@ MODELS={
 }
 PANELS={'gpt4_12':'GPT-4','gpt4o_48':'GPT-4o','gpt5_48':'GPT-5'}
 
-def capture(paired,fixed,out):
+def capture(paired,fixed,out,catalog=None):
     items={}
     def add(group,identity,f2,f3,theme='',pg='',topic=''):
         if group=='Gutenberg fiction':
@@ -40,9 +40,16 @@ def capture(paired,fixed,out):
         if r['panel'] not in PANELS:continue
         add(PANELS[r['panel']],r['topic'],0,1,r['theme'],r['pg'],r['topic'])
         if r['panel']=='gpt5_48':add('Gutenberg fiction',r['pg'],0,1,r['theme'],r['pg'],r['topic'])
+    titles = {}
+    if catalog is not None:
+        from catalog import parse
+        titles = {r['id']: r['title'] for r in parse(catalog) if r['lang']=='en'}
+    family_names = {cohort:name for name,(cohort,_) in MODELS.items()}
     rows=sorted(items.values(),key=lambda r:r['key'])
     for row in rows:
         row['batch']='core' if row['paired'] and row['cohort'] in ('gutenberg','gpt5') else 'additional'
+        row['source_label'] = (titles.get(row['pg'], 'Project Gutenberg '+row['pg']) if row['cohort']=='gutenberg'
+                               else family_names[row['cohort']]+' topic '+row['topic'])
     writecsv(out,list(rows[0]),rows)
 
 def stage(frame,repo,books,out,batch,shard,shards,fetch):
@@ -71,11 +78,12 @@ if __name__=='__main__':
     cli=argparse.ArgumentParser(description=__doc__);cmd=cli.add_subparsers(dest='op',required=True)
     b=cmd.add_parser('capture')
     for x in ('paired','fixed','out'):b.add_argument(x,type=Path)
+    b.add_argument('--catalog',type=Path,help='Local MARC ZIP for descriptive Gutenberg work titles')
     s=cmd.add_parser('stage')
     for x in ('frame','repo','books','out'):s.add_argument(x,type=Path)
     s.add_argument('--batch',choices=('all','core','additional'),default='all')
     s.add_argument('--shard',type=int,default=0);s.add_argument('--shards',type=int,default=1)
     s.add_argument('--fetch-books',action='store_true')
     a=cli.parse_args()
-    if a.op=='capture':capture(a.paired,a.fixed,a.out)
+    if a.op=='capture':capture(a.paired,a.fixed,a.out,a.catalog)
     else:stage(a.frame,a.repo,a.books,a.out,a.batch,a.shard,a.shards,a.fetch_books)
