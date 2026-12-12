@@ -137,6 +137,22 @@ def candidates(catalog,prior,out):
                 listings.append(row)
             row.update(en_ids=edit['en_ids'],target_ids=edit['target_ids'],title=edit['title'],
                        edition_review=edit['action'],review_note=edit['note'])
+    # Retain all earlier work pairs and their exact editions, including multipart sets.
+    # Matching on either original or translation ID avoids double-counting catalogue aliases.
+    for original in pilot:
+        lang=original['language'];en=original['id_en'];targets=original['id_target'].split(';')
+        match=[r for r in listings if r['target']==lang and
+               (en in r['en_ids'].split(';') or set(targets)&set(re.split(r'[;+]',r['target_ids'])))]
+        if len(match)>1:raise ValueError('Ambiguous earlier pair: '+str(original))
+        if match:row=match[0]
+        else:
+            source=next(r for r in rec if r['id']==en and r['lang']=='en')
+            key=titlekey(original['title']);author=source['author']
+            row=dict(work=hashlib.sha256((author+'|'+key).encode()).hexdigest()[:16],target=lang,
+                     author=author,match_title=key)
+            listings.append(row)
+        row.update(en_ids=en,target_ids='+'.join(targets),title=original['title'],prior_pair='1',
+                   edition_review='include',review_note='Earlier published pair; both crop seeds rerun.')
     with (out/'candidates.csv').open('w',newline='') as f:
         w=csv.DictWriter(f,cols+['edition_review','review_note'],lineterminator='\n')
         w.writeheader();w.writerows(sorted(listings,key=lambda r:(r['target'],r['work'])))

@@ -5,6 +5,7 @@ import csv
 import hashlib
 import json
 import os
+import re
 import subprocess
 from collections import Counter
 from pathlib import Path
@@ -60,6 +61,12 @@ def choose(ids,language,cache,out,fetch):
             try:
                 text=rawbytes.decode('utf-8-sig').replace('\r\n','\n')
                 content=body(text)
+                if pg=='65346':
+                    stop=re.search(r'(?im)^\s*Tom,\s*der kleine Detektiv\.\s*$',content)
+                    start=re.search(r'(?im)^\s*_?Tom Sawyer_?\s+im\s+_?Luftballon_?\.\s*$',content)
+                    if not start or not stop or start.start()>=stop.start():
+                        raise ValueError('Could not isolate Tom Sawyer Abroad in edition 65346')
+                    content=content[start.start():stop.start()]
             except (ValueError,UnicodeDecodeError):break
             bodies.append(content);hashes.append(digest(rawbytes))
         if len(bodies)!=len(spec.split('+')):continue
@@ -70,11 +77,13 @@ def choose(ids,language,cache,out,fetch):
         return spec,path,digest(data),'+'.join(hashes)
     return None
 
-def published(candidates,target,cache,out,fetch,shard,shards):
+def published(candidates,target,cache,out,fetch,shard,shards,selection):
     audit=[];pairs=[];used=set()
     for r in csvrows(candidates):
         if r['target']!=target or int(r['work'],16)%shards!=shard:continue
-        status='in_pilot' if r['prior_pair']=='1' else ''
+        if selection=='pilot' and r['prior_pair']!='1':continue
+        if selection=='expansion' and r['prior_pair']=='1':continue
+        status=''
         if r.get('edition_review')=='exclude':status='edition_review_exclusion'
         src=other=None
         if not status:
@@ -100,7 +109,7 @@ if __name__=='__main__':
         for n in paths:p.add_argument(n,type=Path)
         p.add_argument('--target',required=True,choices=ANCHORS)
         if name=='published':
-            p.add_argument('--fetch',action='store_true');p.add_argument('--shard',type=int,default=0);p.add_argument('--shards',type=int,default=1)
+            p.add_argument('--fetch',action='store_true');p.add_argument('--shard',type=int,default=0);p.add_argument('--shards',type=int,default=1);p.add_argument('--selection',choices=['all','pilot','expansion'],default='all')
     a=cli.parse_args()
     if a.action=='generated':generated(a.root,a.target,a.out)
-    else:published(a.candidates,a.target,a.cache,a.out,a.fetch,a.shard,a.shards)
+    else:published(a.candidates,a.target,a.cache,a.out,a.fetch,a.shard,a.shards,a.selection)

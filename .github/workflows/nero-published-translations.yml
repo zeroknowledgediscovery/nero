@@ -10,6 +10,7 @@ permissions:
   contents: read
 env:
   WORK: results/cross_language_gutenberg/expanded
+  SELECTION: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[pilot-only]') && 'pilot' || 'all' }}
 jobs:
   catalog:
     runs-on: ubuntu-24.04
@@ -63,7 +64,7 @@ jobs:
       - name: Acquire editions and score
         run: |
           chmod +x bin/nero_new
-          python "$WORK/prepare.py" published catalog/candidates.csv cached output --fetch --target "$TARGET" --shard "$SHARD" --shards 3
+          python "$WORK/prepare.py" published catalog/candidates.csv cached output --fetch --target "$TARGET" --shard "$SHARD" --shards 3 --selection "$SELECTION"
           python "$WORK/score.py" run output/manifest.csv bin/nero_new output --seeds 20261212 20261213 --jobs 4
       - uses: actions/upload-artifact@v4
         if: always()
