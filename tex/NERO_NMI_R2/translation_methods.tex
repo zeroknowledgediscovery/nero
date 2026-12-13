@@ -1,5 +1,5 @@
 \ifdefined\NEROStandaloneTranslation
-\subsection*{Methods}
+\subsection*{Texts and translation}
 \else
 \subsection{Language and translation comparisons}
 \fi
@@ -9,6 +9,11 @@ We searched the Project Gutenberg MARC catalogue for English fiction and French 
 
 For machine translation we took the union of the fixed-length fiction sample and the theme-paired sample and counted each English source once. We translated the first 80,000 Unicode characters after removing Gutenberg wrappers where applicable. The English-to-French and English-to-German Argos packages were versions 1.9 and 1.3. We used SentencePiece 0.2.3 and CTranslate2 4.9.2 on CPU with 8-bit computation and beam width two. Sentence and line boundaries divided the text into segments of at most 128 input pieces. Segments reaching the decoder length limit were subdivided and decoded again. Across the 644 translations, 24 single-token segments required a constrained retry. All segments yielded translated text.
 
+\ifdefined\NEROStandaloneTranslation
+\subsection*{Rate estimation and compression}
+\fi
 We lowercased the texts, folded accents, expanded ligatures and German sharp s, and retained the 26 letters and spaces. At each of 41 recurrence thresholds (0--40), a common pseudorandom fraction selected the relative start of the English and translated windows. This matched passage length and approximate position within the work. We used 80,000 normalized symbols per window for published editions and 60,000 for translated excerpts. For each side we took the median of the finite positive estimates, then formed a target-to-English ratio for each work. We repeated the full procedure with a second crop seed and also computed ratios using only cutoffs usable on both sides. Each reported distribution gives equal weight to works within its indicated source group.
+
+For each French--English pair we compressed the 41 pairs of windows from the first draw. We encoded each normalized character as one ASCII byte and compressed each window independently with gzip (DEFLATE, level~6) and XZ (LZMA2, preset~1). Dividing the full compressed size in bits by the window length gave bits per character. For each compressor we divided the median across the French windows by the median across the corresponding English windows. We also calculated all three ratios using only windows with a finite positive NERO estimate on both sides.
 
 To assess sensitivity to repeated machine translation, we independently translated 48 Gutenberg and 48 GPT-5 passages into German on a second CPU installation. The two translations were identical for 35 of the 96 passages. All 96 German passages had a lower estimated rate than their English sources under both translations, with median ratios of 0.875 and 0.876. For four GPT-5 passages translated twice into French, the median ratios were 1.523 and 1.527 using the same 60,000-symbol window protocol.

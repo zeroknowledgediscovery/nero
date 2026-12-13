@@ -19,7 +19,7 @@ The manuscript includes the four locally built standalone PDFs. Keep the reposit
 
 ## Published and machine translations
 
-Figure 4 compares each French or German text to its English source. The two translation subsections are shared with the standalone article. Build it from this directory with `latexmk -pdf NERO_Translations.tex`. The complete experiment, catalogue and cohort membership, per-work estimates, two crop draws, and instructions for offline decoding are under [the translation analysis](../../results/cross_language_gutenberg/expanded/README.md).
+Figure 4 compares French and German NERO estimates with the English source for each work. The integrated and standalone manuscripts share the translation results, interpretation, methods and table. Build the standalone paper here with `latexmk -pdf NERO_Translations.tex`. The [translation analysis](../../results/cross_language_gutenberg/expanded/README.md) documents the cohorts, crop draws and offline decoding. The [per-work French compression results](../../results/cross_language_gutenberg/expanded/results/french_window_compression.csv) give the NERO, gzip and XZ ratios for the same passages.
 
 ## Worked interleaved parity example
 

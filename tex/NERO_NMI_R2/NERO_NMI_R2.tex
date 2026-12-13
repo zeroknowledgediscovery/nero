@@ -12,7 +12,7 @@
 \doublespacing
 \linenumbers
 \begin{abstract}
-In 1948 Shannon asked how much information English carries per character. Do language models reproduce that rate in fluent prose? In an archive of 8,357 texts, all six model families had lower median rates than the human corpus, as estimated with NERO. At 80,000 characters on Shannon's alphabet, Gutenberg fiction and nonfiction had medians of 1.04 and 1.03 bits per character. Four of five model families scored below both, and GPT-4 slightly above. Pairing fiction by theme retained the gap for GPT-4o and GPT-5. Comparing each translation with its English source gave median ratios of 1.47 for 65 published French editions and 0.86 for 19 German editions. A common translation system reproduced both shifts in 303 of 322 English passages from Gutenberg and five models. For stationary ergodic sources, the entropy rate measures how rapidly the number of sequences needed to carry most of the probability grows with passage length.
+In 1948 Shannon asked how much information English carries per character. Do language models reproduce that rate in fluent prose? Across 8,357 texts, NERO estimated lower median entropy rates for all six model families than for human writing. At 80,000 characters on Shannon's alphabet, Gutenberg fiction and nonfiction had medians of 1.04 and 1.03 bits per character. Four of five model families scored below both, and GPT-4 slightly above. Pairing fiction by theme retained the gap for GPT-4o and GPT-5. Median within-work NERO ratios relative to English were 1.47 for 65 published French translations and 0.86 for 19 German translations. Machine translation reproduced both shifts in 303 of 322 passages from Gutenberg and five models. In most pairs, gzip and XZ used fewer bits per character for French. For stationary ergodic sources, entropy rate governs how the smallest set of sequences carrying most of the probability grows with length.
 \end{abstract}
 
 \section{Introduction}
@@ -93,7 +93,7 @@ The parity benchmark makes the distinction between a local prediction and a sour
 
 Shannon defined redundancy relative to the maximum entropy rate permitted by the alphabet \citep[Sec.~7]{Shannon1948}. For 26 letters and a space, the estimated redundancy is \(1-\widehat h/\log_2 27\). The standardized Gutenberg medians of 1.038 bits per character for fiction and 1.033 for nonfiction correspond to 78.2\% and 78.3\% redundancy. By the same calculation, redundancy ranges from 81.4\% to 82.5\% across GPT-4o, Claude Sonnet~4, Gemini~2.5 Pro and GPT-5, and is 77.4\% for GPT-4. Shannon estimated roughly 75\% redundancy for literary English from his 1951 reader experiments \citep{Shannon1951}. NERO reaches a similar scale from recurrences in different passages.
 
-A translation can preserve the events in a story while changing the number and arrangement of characters used to tell it. Published editions provide one test of this distinction. Rendering the same English passages in both languages with one machine translation procedure provides a second, in which the source passage is held fixed. The observed shifts in bits per character can reflect spelling, word length, syntax and a translator's choices. This makes the language and representation of the output part of any interpretation of the human--model gap.
+\input{translation_interpretation.tex}
 
 The composition of the human reference also matters. In the archive, the difference between scientific papers and Gutenberg texts was more than four times the pooled human--model difference. Within English fiction the smaller GPT-4 comparison was inconclusive, and prompt, period, editing and decoding can all contribute to differences within a theme. Our empirical contrasts average over authors and prompts. Equation~\eqref{eq:ratio} concerns the asymptotic repertoires of two specified sources. A further experiment could ask what range of information rates each model sustains at comparable writing quality by varying decoding settings under common prompts.
 
@@ -230,7 +230,8 @@ C.R.S.\ carried out experimental runs and contributed to writing. I.C.\ conceive
 The authors declare no competing interests.
 \FloatBarrier
 \begingroup
-\singlespacing
+\singlespacing\small
+\setlength{\bibsep}{4pt plus 1pt minus 1pt}
 \bibliographystyle{unsrtnat}
 \bibliography{references}
 \endgroup

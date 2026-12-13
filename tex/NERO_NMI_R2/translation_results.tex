@@ -1,15 +1,17 @@
 \ifdefined\NEROStandaloneTranslation\else
-\subsection{Translation changes the rate within the same work}
+\subsection{French and German translations shift NERO estimates in opposite directions}
 \fi
-Does a difference between languages persist when the story is held fixed? We first compared published translations with English editions of the same works. For each work, we divided the translation's estimated entropy rate by the English estimate. A ratio of one denotes equal estimated rates per normalized character.
+We paired published French and German translations with English editions of the same works. For each pair, we used NERO to estimate entropy rate from recurring character sequences and divided the translation's estimate by the English estimate. A ratio above one indicates a higher estimate per normalized character in translation.
 
 Across 65 French editions, 62 scored above their English counterparts. The median paired ratio was 1.47 (interquartile range 1.36--1.61). All 19 German editions scored below their English counterparts, with a median ratio of 0.86 (0.82--0.89; Fig.~\ref{fig:translations}a). The largest of the three French reversals was \emph{The Mysteries of Udolpho} (ratio 0.89). On a second draw of passages every work remained on the same side of one, with median ratios of 1.46 for French and 0.85 for German. The ratios within works agree in direction with the contrasts between independently sampled Gutenberg collections (Table~\ref{tab:languages}).
 
 \input{translation_machine_results.tex}
 
+All 322 machine translations into French were longer than their English sources after normalization (median increase, 10.6\%). On the same fixed-length windows used for NERO, gzip and XZ typically used fewer bits per character in French. The median French-to-English ratios were 0.976 for gzip and 0.979 for XZ in the published editions. In the machine translations, the corresponding ratios were 0.959 and 0.965. Restricting all three measures to windows with usable NERO estimates in both languages preserved these directions.
+
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\linewidth]{translation_figure/translation_figure.pdf}
-\caption{\textbf{Changes in estimated entropy rate when English fiction is translated.} Each ratio compares a translation with its own English source. The dashed line marks equal rates. (a) Points represent 65 published French editions and 19 published German editions. (b) A common machine translation procedure was applied to 78 Gutenberg passages and English outputs from GPT-4 (38), GPT-4o (73), GPT-5 (73), Claude Sonnet~4 (30) and Gemini~2.5 Pro (30). Diamonds and squares indicate the median within-work ratio and horizontal bars span the interquartile range. The horizontal scale is logarithmic. Paired 80,000-symbol windows were used in a and 60,000-symbol windows in b. Both sides of each French comparison used the starting letter \texttt{q}, and both sides of each German comparison used \texttt{v}.}\label{fig:translations}
+\caption{\textbf{NERO estimates for translations of English fiction.} Each ratio compares a translation with its own English source. The dashed line marks equal rates. (a) Points represent 65 published French editions and 19 published German editions. (b) A common machine translation procedure was applied to 78 Gutenberg passages and English outputs from GPT-4 (38), GPT-4o (73), GPT-5 (73), Claude Sonnet~4 (30) and Gemini~2.5 Pro (30). Diamonds and squares indicate the median within-work ratio and horizontal bars span the interquartile range. The horizontal scale is logarithmic. Paired 80,000-symbol windows were used in a and 60,000-symbol windows in b. Both sides of each French comparison used the starting letter \texttt{q}, and both sides of each German comparison used \texttt{v}.}\label{fig:translations}
 \end{figure}
 \ifdefined\NEROStandaloneTranslation\else
 \input{translation_language_table.tex}

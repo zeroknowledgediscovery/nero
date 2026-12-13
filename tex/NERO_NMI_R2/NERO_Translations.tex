@@ -2,6 +2,7 @@
 \usepackage[margin=0.79in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,microtype,booktabs,graphicx,placeins,setspace,flafter}
+\usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
 \setlength{\parskip}{.3em}
 \setlength{\parindent}{0pt}
@@ -16,5 +17,12 @@
 \input{translation_results.tex}
 \clearpage
 \input{translation_language_table.tex}
+\subsection*{Information per character}
+\input{translation_interpretation.tex}
 \input{translation_methods.tex}
+\begingroup
+\small
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\endgroup
 \end{document}
