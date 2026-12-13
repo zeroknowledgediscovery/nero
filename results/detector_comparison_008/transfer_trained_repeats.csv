@@ -1,0 +1,55 @@
+analysis,human_group,transfer,train_ai_group,test_ai_group,detector,repeat,auc,n_train,n_test,n_test_human,n_test_ai
+transfer,old_human,old_to_new_ai,old_ai,new_ai,NERO_RF,0,0.7836474900514285,466,2882,228,2654
+transfer,old_human,old_to_new_ai,old_ai,new_ai,NERO_RF,1,0.7805166646835627,466,2882,228,2654
+transfer,old_human,old_to_new_ai,old_ai,new_ai,NERO_RF,2,0.7569383849601394,466,2882,228,2654
+transfer,old_human,old_to_new_gpt,old_ai,new_gpt,NERO_RF,0,0.8439434984520123,466,840,228,612
+transfer,old_human,old_to_new_gpt,old_ai,new_gpt,NERO_RF,1,0.8368091388602225,466,840,228,612
+transfer,old_human,old_to_new_gpt,old_ai,new_gpt,NERO_RF,2,0.8242998222680885,466,840,228,612
+transfer,old_human,pre5_gpt_to_gpt5,pre5_gpt,gpt5,NERO_RF,0,0.9194604662340782,859,447,228,219
+transfer,old_human,pre5_gpt_to_gpt5,pre5_gpt,gpt5,NERO_RF,1,0.8987422895137387,859,447,228,219
+transfer,old_human,pre5_gpt_to_gpt5,pre5_gpt,gpt5,NERO_RF,2,0.8936453576864536,859,447,228,219
+transfer,old_human,new_pre5_gpt_to_gpt5,new_pre5_gpt,gpt5,NERO_RF,0,0.9367740126572138,621,447,228,219
+transfer,old_human,new_pre5_gpt_to_gpt5,new_pre5_gpt,gpt5,NERO_RF,1,0.9117900344468477,621,447,228,219
+transfer,old_human,new_pre5_gpt_to_gpt5,new_pre5_gpt,gpt5,NERO_RF,2,0.9028779139629897,621,447,228,219
+transfer,old_human,all_pre5_ai_to_gpt5,"['ai_gpt35_old', 'ai_gpt40_old', 'ai_gpt4o_old', 'ai_gpt4o_new', 'ai_gpt40_new', 'ai_claude4_new', 'ai_gemini25_new']",gpt5,NERO_RF,0,0.8762016342225427,2901,447,228,219
+transfer,old_human,all_pre5_ai_to_gpt5,"['ai_gpt35_old', 'ai_gpt40_old', 'ai_gpt4o_old', 'ai_gpt4o_new', 'ai_gpt40_new', 'ai_claude4_new', 'ai_gemini25_new']",gpt5,NERO_RF,1,0.8472021949851798,2901,447,228,219
+transfer,old_human,all_pre5_ai_to_gpt5,"['ai_gpt35_old', 'ai_gpt40_old', 'ai_gpt4o_old', 'ai_gpt4o_new', 'ai_gpt40_new', 'ai_claude4_new', 'ai_gemini25_new']",gpt5,NERO_RF,2,0.8525094128014099,2901,447,228,219
+transfer,old_human,new_non_gpt_to_gpt5,new_non_gpt,gpt5,NERO_RF,0,0.8673596090683329,2270,447,228,219
+transfer,old_human,new_non_gpt_to_gpt5,new_non_gpt,gpt5,NERO_RF,1,0.8224785708563647,2270,447,228,219
+transfer,old_human,new_non_gpt_to_gpt5,new_non_gpt,gpt5,NERO_RF,2,0.8430064888248018,2270,447,228,219
+transfer,new_human,old_to_new_ai,old_ai,new_ai,NERO_RF,0,0.8509818439915178,322,2740,86,2654
+transfer,new_human,old_to_new_ai,old_ai,new_ai,NERO_RF,1,0.807141084786884,326,2736,82,2654
+transfer,new_human,old_to_new_ai,old_ai,new_ai,NERO_RF,2,0.8637333513966623,319,2743,89,2654
+transfer,new_human,old_to_new_gpt,old_ai,new_gpt,NERO_RF,0,0.8609971120231039,322,698,86,612
+transfer,new_human,old_to_new_gpt,old_ai,new_gpt,NERO_RF,1,0.8076677825601787,326,694,82,612
+transfer,new_human,old_to_new_gpt,old_ai,new_gpt,NERO_RF,2,0.8780201219064405,319,701,89,612
+transfer,new_human,pre5_gpt_to_gpt5,pre5_gpt,gpt5,NERO_RF,0,0.844722310714665,715,305,86,219
+transfer,new_human,pre5_gpt_to_gpt5,pre5_gpt,gpt5,NERO_RF,1,0.7867245795745629,719,301,82,219
+transfer,new_human,pre5_gpt_to_gpt5,pre5_gpt,gpt5,NERO_RF,2,0.8906674875583602,712,308,89,219
+transfer,new_human,new_pre5_gpt_to_gpt5,new_pre5_gpt,gpt5,NERO_RF,0,0.842226823829245,477,305,86,219
+transfer,new_human,new_pre5_gpt_to_gpt5,new_pre5_gpt,gpt5,NERO_RF,1,0.7868081078071054,481,301,82,219
+transfer,new_human,new_pre5_gpt_to_gpt5,new_pre5_gpt,gpt5,NERO_RF,2,0.8805089528500334,474,308,89,219
+transfer,new_human,all_pre5_ai_to_gpt5,"['ai_gpt35_old', 'ai_gpt40_old', 'ai_gpt4o_old', 'ai_gpt4o_new', 'ai_gpt40_new', 'ai_claude4_new', 'ai_gemini25_new']",gpt5,NERO_RF,0,0.7760964213656154,2757,305,86,219
+transfer,new_human,all_pre5_ai_to_gpt5,"['ai_gpt35_old', 'ai_gpt40_old', 'ai_gpt4o_old', 'ai_gpt4o_new', 'ai_gpt40_new', 'ai_claude4_new', 'ai_gemini25_new']",gpt5,NERO_RF,1,0.7243846753536028,2761,301,82,219
+transfer,new_human,all_pre5_ai_to_gpt5,"['ai_gpt35_old', 'ai_gpt40_old', 'ai_gpt4o_old', 'ai_gpt4o_new', 'ai_gpt40_new', 'ai_claude4_new', 'ai_gemini25_new']",gpt5,NERO_RF,2,0.8131445282438048,2754,308,89,219
+transfer,new_human,new_non_gpt_to_gpt5,new_non_gpt,gpt5,NERO_RF,0,0.7571147923967293,2126,305,86,219
+transfer,new_human,new_non_gpt_to_gpt5,new_non_gpt,gpt5,NERO_RF,1,0.7226305824702083,2130,301,82,219
+transfer,new_human,new_non_gpt_to_gpt5,new_non_gpt,gpt5,NERO_RF,2,0.8110409932789492,2123,308,89,219
+transfer,all_human,old_to_new_ai,old_ai,new_ai,NERO_RF,0,0.7616006844613827,550,2968,314,2654
+transfer,all_human,old_to_new_ai,old_ai,new_ai,NERO_RF,1,0.7622888154216398,554,2964,310,2654
+transfer,all_human,old_to_new_ai,old_ai,new_ai,NERO_RF,2,0.7579434886689694,547,2971,317,2654
+transfer,all_human,old_to_new_gpt,old_ai,new_gpt,NERO_RF,0,0.8071739311435827,550,926,314,612
+transfer,all_human,old_to_new_gpt,old_ai,new_gpt,NERO_RF,1,0.7989247311827956,554,922,310,612
+transfer,all_human,old_to_new_gpt,old_ai,new_gpt,NERO_RF,2,0.8115683181790067,547,929,317,612
+transfer,all_human,pre5_gpt_to_gpt5,pre5_gpt,gpt5,NERO_RF,0,0.8762106273449088,943,533,314,219
+transfer,all_human,pre5_gpt_to_gpt5,pre5_gpt,gpt5,NERO_RF,1,0.8499631757254382,947,529,310,219
+transfer,all_human,pre5_gpt_to_gpt5,pre5_gpt,gpt5,NERO_RF,2,0.8738818547167366,940,536,317,219
+transfer,all_human,new_pre5_gpt_to_gpt5,new_pre5_gpt,gpt5,NERO_RF,0,0.8947590378966349,705,533,314,219
+transfer,all_human,new_pre5_gpt_to_gpt5,new_pre5_gpt,gpt5,NERO_RF,1,0.8656945058182354,709,529,310,219
+transfer,all_human,new_pre5_gpt_to_gpt5,new_pre5_gpt,gpt5,NERO_RF,2,0.8846131685464471,702,536,317,219
+transfer,all_human,all_pre5_ai_to_gpt5,"['ai_gpt35_old', 'ai_gpt40_old', 'ai_gpt4o_old', 'ai_gpt4o_new', 'ai_gpt40_new', 'ai_claude4_new', 'ai_gemini25_new']",gpt5,NERO_RF,0,0.8249352877875694,2985,533,314,219
+transfer,all_human,all_pre5_ai_to_gpt5,"['ai_gpt35_old', 'ai_gpt40_old', 'ai_gpt4o_old', 'ai_gpt4o_new', 'ai_gpt40_new', 'ai_claude4_new', 'ai_gemini25_new']",gpt5,NERO_RF,1,0.7755707762557077,2989,529,310,219
+transfer,all_human,all_pre5_ai_to_gpt5,"['ai_gpt35_old', 'ai_gpt40_old', 'ai_gpt4o_old', 'ai_gpt4o_new', 'ai_gpt40_new', 'ai_claude4_new', 'ai_gemini25_new']",gpt5,NERO_RF,2,0.8303156014577302,2982,536,317,219
+transfer,all_human,new_non_gpt_to_gpt5,new_non_gpt,gpt5,NERO_RF,0,0.7975889247593286,2354,533,314,219
+transfer,all_human,new_non_gpt_to_gpt5,new_non_gpt,gpt5,NERO_RF,1,0.7590366769774636,2358,529,310,219
+transfer,all_human,new_non_gpt_to_gpt5,new_non_gpt,gpt5,NERO_RF,2,0.8112513144058886,2351,536,317,219

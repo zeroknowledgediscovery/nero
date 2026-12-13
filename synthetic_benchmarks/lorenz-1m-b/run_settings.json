@@ -1,0 +1,22 @@
+{
+  "depth": 1000000,
+  "max_cutoff": 40,
+  "sync": 1,
+  "control": "symbol",
+  "runs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "lengths": [
+    8192,
+    32768,
+    65536
+  ],
+  "reruns": 1,
+  "crop": false,
+  "shared_counts": true
+}

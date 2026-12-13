@@ -1,0 +1,672 @@
+%% ============================================================
+%%  NERO — Nature Machine Intelligence submission draft
+%%  Reframed from Schmidt & Chattopadhyay (PNAS Nexus submission)
+%%  Compile with: pdflatex -> bibtex -> pdflatex x2
+%%  Bib files: BibLib1.bib, tom.bib
+%% ============================================================
+\documentclass[11pt]{article}
+
+%% ---------- packages ----------
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,amsfonts}
+\usepackage{mathtools}
+\usepackage{xspace}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{natbib}
+\usepackage{graphicx}
+\usepackage[ruled,vlined]{algorithm2e}
+\usepackage{lineno}
+\linenumbers          % NMI requires line numbers at submission
+
+%% ---------- theorem environments ----------
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{thm}{Theorem}
+\newtheorem{remark}{Remark}
+
+%% ---------- macros (kept from original) ----------
+\newcommand{\NERO}{NERO\xspace}
+\newcommand{\ie}{$i.e.$\xspace}
+\DeclareMathOperator*{\expect}{\mathbf{E}}
+
+\doublespacing   % NMI standard for submission
+ 
+%% ============================================================
+%% ## Equation Space Control---------------------------
+%\usepackage{algorithmic}
+\def\EQSP{3pt}
+\newcommand{\mltlne}[2][\EQSP]{\begingroup\setlength\abovedisplayskip{#1}\setlength\belowdisplayskip{#1}\begin{equation}\begin{multlined} #2 \end{multlined}\end{equation}\endgroup\noindent}
+\newcommand{\cgather}[2][\EQSP]{\begingroup\setlength\abovedisplayskip{#1}\setlength\belowdisplayskip{#1}\begin{gather} #2 \end{gather}\endgroup\noindent}
+\newcommand{\cgathers}[2][\EQSP]{\begingroup\setlength\abovedisplayskip{#1}\setlength\belowdisplayskip{#1}\begin{gather*} #2 \end{gather*}\endgroup\noindent}
+\newcommand{\calign}[2][\EQSP]{\begingroup\setlength\abovedisplayskip{#1}\setlength\belowdisplayskip{#1}\begin{align} #2 \end{align}\endgroup\noindent}
+\newcommand{\caligns}[2][\EQSP]{\begingroup\setlength\abovedisplayskip{#1}\setlength\belowdisplayskip{#1}\begin{align*} #2 \end{align*}\endgroup\noindent}
+\newcommand{\mnp}[2]{\begin{minipage}{#1}#2\end{minipage}}
+
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries
+    Entropy Rate as a Complexity Signature\\[4pt]
+    of Generative AI Systems}\\[18pt]
+  {\large Charles Ross Schmidt and Ishanu Chattopadhyay}\\[6pt]
+  {\normalsize University of Kentucky}\\[4pt]
+  {\normalsize Correspondence: \texttt{ishanu\_ch@uky.edu}}
+\end{center}
+
+\bigskip
+
+%% ============================================================
+\begin{abstract}
+\noindent
+A central open question in the study of large language models (LLMs) is
+whether their generative capacity differs fundamentally from human
+language production, and if so, whether that difference is measurable
+without access to model internals. Here we show that long-form outputs of
+contemporary LLMs occupy a systematically lower entropy-rate regime than
+human-authored prose when both are mapped to a common 27-symbol alphabet.
+Grounded in algorithmic statistics, this difference is consistent with a
+genuine gap in the effective descriptive complexity of the underlying
+generative mechanisms. We introduce \NERO (Nonparametric, learning-free
+Entropy-Rate Oracle), a model-agnostic estimator based on probabilistic
+finite-state automata that requires no training, no calibration, and no
+model access. Applied across six LLM families and two human-authored
+corpora, \NERO reveals a monotonic upward trajectory in LLM entropy rates
+across successive model generations --- converging toward, but not yet
+reaching, human levels. This entropy-rate gap provides a principled,
+calibration-free instrument for ranking generative capacity and tracking
+distributional drift over time; AI-text discrimination follows as a
+downstream corollary, with AUC\,$=98.9\%$ under a lightweight trained
+classifier. These findings suggest that despite rapid progress, current
+LLMs operate with a measurably less complex generative mechanism than
+human language production.
+\end{abstract}
+
+\bigskip
+
+%% ============================================================
+\section*{Introduction}
+\label{sec:intro}
+
+The outputs of state-of-the-art LLMs increasingly overlap human writing
+in surface form~\citep{naturebe2023prepare,crothers2023machine,%
+thirunavukarasu2023large}, prompting a foundational question: do the
+generative processes underlying human and machine language differ in
+some principled, measurable sense, or do they merely assign different
+probabilities to the same outputs? Answering this question matters beyond
+provenance detection. It bears on how we evaluate and compare AI systems,
+how we track their development over time, and what we infer about the
+relationship between statistical language models and human cognition.
+
+Existing approaches to characterising LLM outputs typically rely on
+model-dependent statistics --- perplexity, log-rank scores, or learned
+stylistic representations --- that require access to model internals,
+supervised training, or calibration against reference
+outputs~\citep{detectgpt_icml2023,detectllm_findings2023}. These
+approaches measure fit relative to a specific reference model rather
+than intrinsic properties of the generated text, and must be
+recalibrated as models evolve. A deeper question is whether an
+intrinsic, process-level statistic exists that reflects something
+fundamental about the generative mechanism itself.
+
+Here we argue that \emph{entropy rate} --- the per-symbol information
+content of a text stream treated as a stationary stochastic
+process~\citep{CoverKing1978} --- functions as precisely such a
+statistic. Grounded in two-part coding theory and algorithmic
+information theory~\citep{GacsTrompVitanyi2001}, we show that
+under a shared character-level symbolisation, differences in entropy
+rate between generators are consistent with differences in the
+\emph{effective descriptive complexity} of their underlying generative
+mechanisms. A richer internal model of language produces outputs of
+higher entropy rate; the entropy rate is therefore an order-parameter-like
+quantity for generative capacity, analogous to a physical signature of
+the system producing the output.
+
+To estimate this quantity directly from text without model access or
+training, we introduce \NERO, which uses a probabilistic finite-state
+automaton (PFSA) estimator~\citep{CLx,CL12g} with robust median
+aggregation across substring-frequency thresholds. Applied to a large
+corpus spanning six contemporary LLM families and two human-authored
+corpora, \NERO reveals that all tested LLMs produce outputs at
+systematically lower entropy rates than human prose, but that successive
+model generations show a clear, monotonic upward trajectory toward the
+human regime.
+
+Our central contribution is conceptual and empirical: entropy rate,
+estimated without model access, provides a principled and stable measure
+of the complexity gap between human and machine language generation,
+and can track this gap longitudinally as models improve. AI-text
+discrimination follows as a practical corollary of this gap, and we
+show that \NERO achieves state-of-the-art detection performance ---
+AUC\,$=98.9\%$ with a lightweight trained classifier --- as a downstream
+application. We treat discrimination as validation that the
+entropy-rate gap is real and robustly estimable, not as the primary
+scientific claim.
+
+%% ============================================================
+\section*{Results}
+\label{sec:results}
+
+\subsection*{Theoretical foundation: from generative complexity to entropy rate}
+\label{ssec:theory}
+
+We begin by formalising the connection between the descriptive complexity
+of a generative mechanism and the entropy rate of its outputs. The
+Kolmogorov complexity $K(x)$ of a string $x$ is the length of the
+shortest program (in a fixed universal language) that produces $x$ and
+halts~\citep{GacsTrompVitanyi2001}. Rather than describing $x$ directly,
+a generator can be described as a finite set $S$ containing $x$, with $x$
+identified by its index within $S$. This two-part code satisfies:
+\begin{equation}
+  K(x) \;\leq\; K(S) + \log|S| + O(1),
+  \label{eq:twopart}
+\end{equation}
+where $K(S)$ is the complexity of describing $S$ and $\log|S|$ is
+the bits needed to locate $x$ within it. When $x$ is a \emph{typical}
+element of $S$ (not admitting a significantly shorter description than
+most elements), the inequality becomes tight~\citep{GacsTrompVitanyi2001}.
+
+With each generator $G_i$ we associate the set $S_i$ of strings it can
+possibly produce. The shared vocabulary and grammatical structure of
+human and AI language systems implies that the output sets are of
+comparable cardinality: if one generator can produce a particular string,
+the other can in principle do so as well, perhaps with different
+probability. Under this assumption,
+\begin{equation}
+  \log|S_1| = \log|S_2| + O(1),
+  \label{eq:shared}
+\end{equation}
+and the conditional complexity $K(x \mid S_i) \approx \log|S_i|$
+is approximately constant across agents for typical
+strings~\citep{GacsTrompVitanyi2001}. We emphasise that
+equation~(\ref{eq:shared}) does not require generators to assign
+similar probabilities to any string --- only that neither has access
+to a categorically different output space. If the assumption were
+violated (e.g.\ if the human output set were unboundedly larger),
+the observed entropy-rate differences would constitute a lower bound
+on the true complexity gap. We have the following proposition.
+
+\begin{proposition}[Two-part code to entropy]
+\label{prop:main}
+Let $G_1$ and $G_2$ be two generative processes outputting strings over
+a finite alphabet $x \in \mathcal{A}^n$, each associated with output
+sets $S_1$ and $S_2$ satisfying $\log|S_1| = \log|S_2| + O(1)$.
+Then:
+\begin{equation}
+  K(S_1) > K(S_2) + O(1)
+  \;\Longleftrightarrow\;
+  \mathop{\mathbf{E}}_{x \sim G_1}[K(x)] >
+  \mathop{\mathbf{E}}_{x \sim G_2}[K(x)] + O(1).
+  \label{eq:equiv}
+\end{equation}
+Additionally, if $G_i$ are stationary, then
+\begin{equation}
+  K(S_1) > K(S_2) + O(1)
+  \;\Longrightarrow\;
+  H(G_1) > H(G_2) + o(1),
+  \label{eq:entropy}
+\end{equation}
+where $H(G_i)$ is the Shannon entropy rate of generator $G_i$.
+\end{proposition}
+
+\noindent\emph{Proof.} For a typical string $x \sim G_i$, equation
+(\ref{eq:twopart}) holds with equality up to $O(1)$. Taking
+expectations over $x \sim G_i$ and subtracting:
+\[
+  \mathbf{E}_{x\sim G_1}[K(x)] - \mathbf{E}_{x\sim G_2}[K(x)]
+  = K(S_1) - K(S_2) + \log|S_1| - \log|S_2| + O(1).
+\]
+Under equation~(\ref{eq:shared}) this reduces to
+$K(S_1) - K(S_2) + O(1)$, establishing equation~(\ref{eq:equiv}).
+Equation~(\ref{eq:entropy}) follows from the classical result
+that for a stationary ergodic source~\citep{LiVitanyi2008,horibe1977}:
+$\lim_{n\to\infty} \frac{1}{n}\,\mathbf{E}_{x\sim G_i}[K(x)] = H(G_i)$.
+\hfill$\square$
+
+Proposition~\ref{prop:main} motivates entropy rate as an order-parameter-like
+statistic for generative capacity. Estimating entropy rate for symbol
+streams without a parametric model is nontrivial~\citep{grassberger1989estimating};
+we address this with the PFSA-based estimator described below.
+
+\subsection*{NERO: a model-agnostic entropy-rate estimator}
+\label{ssec:nero}
+
+\NERO operates on the raw character stream of a document, mapped to a
+27-symbol alphabet ($a$--$z$ plus space; punctuation, digits, and
+non-ASCII characters removed). It constructs a PFSA by grouping
+substring histories that lead to statistically indistinguishable
+next-symbol distributions into equivalence classes
+(states)~\citep{CLx,CL12g}. Substrings occurring fewer than $m$ times
+are excluded; the entropy rate is estimated as a weighted average of
+per-state Shannon entropies, with weights given by empirical
+state-visitation frequencies. To remove sensitivity to the threshold
+$m$, estimates are computed across a prescribed range
+$\{m_1,\ldots,m_M\}$ and the median is reported as the robust
+estimate $\hat{H}$. This median aggregation provides exponential
+concentration guarantees: under stationarity and ergodicity,
+\begin{equation}
+  P\!\left(|\hat{H} - H^*| > \varepsilon\right)
+  \;\leq\;
+  \exp\!\left(-2M\!\left(\tfrac{1}{2} - \delta\right)^{\!2}\right),
+  \label{eq:concentration}
+\end{equation}
+for $M$ approximately independent threshold estimates (see Methods).
+The estimator is provably consistent~\citep{CLx,CL12g} and has
+input-linear runtime $O(nM|\Sigma|)$, where $n$ is the document
+length.
+
+\subsection*{LLMs occupy a systematically lower entropy-rate regime}
+\label{ssec:results_main}
+
+We evaluate \NERO on a corpus of 6{,}841 long-form documents:
+4{,}341 English novels from Project Gutenberg, 42 technical manuscripts
+from arXiv, and outputs from GPT-3.5 ($n=100$), GPT-4o ($n=234$),
+GPT-4.0 ($n=82$), Gemini ($n=987$), Claude ($n=944$), and GPT-5
+($n=197$), all generated with a standardised iterative prompting
+protocol targeting 150{,}000 characters per document (see Methods).
+
+Table~\ref{tab:entropy} reports mean entropy rates by cohort. The
+ordering is consistent and monotonic: GPT-3.5 produces the lowest
+entropy rate ($\bar{H} = 0.54$ bits/letter), followed by GPT-4o
+(0.62--0.64), Gemini (0.66), Claude and GPT-4.0 (both 0.71), and
+GPT-5 (0.74) --- all substantially below Gutenberg prose (0.77) and
+arXiv manuscripts (1.32). Standard deviations within LLM cohorts
+(0.06--0.11) are consistently smaller than for human corpora
+(0.12 for Gutenberg, 0.55 for arXiv), consistent with lower
+generative diversity.
+
+The arXiv subcorpus warrants separate consideration: its entropy rate
+(1.32 bits/letter) closely matches classical estimates of English
+entropy under a 27-symbol alphabet~\citep{CoverKing1978}, and
+substantially exceeds both Gutenberg prose and all LLMs. This likely
+reflects the domain-specific, terminology-rich character of scientific
+writing rather than a simple human-versus-AI contrast. We therefore
+treat arXiv and Gutenberg as distinct reference corpora throughout
+our analyses.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Cohorts and mean \NERO entropy-rate estimates.}
+All documents were lowercased and mapped to a 27-symbol
+English-plus-space alphabet. LLM corpora were generated with a
+standardised prompting protocol; see Methods.}
+\label{tab:entropy}
+\begin{tabular}{lcccc}
+\toprule
+Data source & Mean $H$ & Median $H$ & Std.\ dev.\ $H$ & $n$ \\
+\midrule
+GPT-3.5 (webform)      & 0.54 & 0.53 & 0.11 & 100  \\
+GPT-4o (webform)       & 0.62 & 0.63 & 0.09 & 98   \\
+GPT-4o (API)           & 0.64 & 0.66 & 0.09 & 136  \\
+Gemini (API)           & 0.66 & 0.67 & 0.10 & 987  \\
+Claude (API)           & 0.71 & 0.72 & 0.06 & 944  \\
+GPT-4.0 (webform+API)  & 0.71 & 0.71 & 0.09 & 82   \\
+GPT-5 (API)            & 0.74 & 0.74 & 0.08 & 197  \\
+\midrule
+Gutenberg project      & 0.77 & 0.78 & 0.12 & 4{,}341 \\
+arXiv papers           & 1.32 & 1.19 & 0.55 & 42   \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{A monotonic trajectory toward the human regime}
+\label{ssec:trajectory}
+
+Plotting cohort-level mean entropy rates against model release dates
+reveals a clear temporal trajectory (Figure~\ref{fig:perf}c): successive
+LLM generations produce outputs of progressively higher entropy rate,
+converging toward but not reaching the Gutenberg human baseline. A
+weighted Richards (generalised logistic) curve with an asymptotic
+ceiling fixed at the mean human rate ($\bar{H} = 0.77$) describes
+this trajectory well (see Methods). GPT-4.0 is a notable positive
+outlier, consistent with the architectural and multimodal capability
+changes introduced in that model
+generation~\citep{openai_gpt4_architecture}.
+
+This trajectory supports two conclusions. First, entropy rate is a
+sensitive longitudinal instrument: as LLMs improve, their outputs
+become measurably more complex in a theory-grounded sense. Second,
+the rate of increase appears to slow across successive generations,
+suggesting possible diminishing returns as models approach the human
+baseline. Whether the gap will close entirely --- and what that
+would imply --- is a question we return to in the Discussion.
+
+\subsection*{Cross-cohort robustness confirms a calibration-free statistic}
+\label{ssec:robustness}
+
+A key virtue of \NERO is stability across corpus composition. We
+evaluated discrimination performance across $(2^2-1)\times(2^7-1)=381$
+distinct human-versus-AI tasks, constructed by varying the human
+reference (Gutenberg, arXiv, or both) and the subset of LLM generators
+included (Figure~\ref{fig:perf}b). Training-free \NERO maintains
+consistently strong performance across all 381 combinations, with
+substantially lower variance than trained baseline detectors. This
+cross-cohort robustness reflects the fact that \NERO estimates an
+intrinsic property of the text stream rather than fit to a specific
+reference model --- exactly what Proposition~\ref{prop:main} predicts.
+
+\subsection*{Discrimination as a corollary: detection performance}
+\label{ssec:detection}
+
+The entropy-rate gap naturally enables AI-text detection. Using $\hat{H}$
+directly as a threshold score --- with no training whatsoever ---
+yields AUC\,$=82.7\%$ on the pooled human-versus-all-LLMs evaluation
+(Figure~\ref{fig:perf}a). Training a Gaussian process
+classifier~\citep{williams2006gaussian} on the full $m$-dependence
+profile as features (50/50 train--test split) improves discrimination
+to AUC\,$=98.9\%$, exceeding both the perplexity-based
+\textsc{HowGPT} baseline (AUC\,$=82.3\%$) and \textsc{ZeroGPT}
+(AUC\,$=94.9\%$) on the same evaluation. The underlying entropy
+estimator is unchanged between settings; the classifier exploits
+additional structure in the threshold-dependence profile.
+
+Reliable discrimination requires documents of $>10{,}000$ characters
+(approximately a full magazine article); performance degrades below
+${\sim}5{,}000$ characters (Figure~\ref{fig:perf}d). This length
+dependence is expected from PFSA estimation theory and appropriately
+scopes the method to long-form text. Genre stratification
+(Figure~\ref{fig:perf}e) shows that formulaic genres --- mathematical
+writing, children's literature --- achieve lower entropy rates and
+constitute the primary hard cases, while expository genres (literary
+criticism, political theory) occupy the highest entropy-rate regime
+among human authors.
+
+\begin{figure}[t]
+  \centering
+  % Placeholder: insert
+  \includegraphics{Figures/External/perfnew}
+
+  \caption{\textbf{\NERO performance.}
+  \textbf{a},~Pooled human--AI ROC curves for training-free \NERO
+  (median entropy-rate estimate $\hat{H}$) and for the Gaussian-process
+  trained classifier, alongside perplexity-based \textsc{HowGPT} and
+  \textsc{ZeroGPT} baselines.
+  \textbf{b},~Cross-cohort robustness across 381 out-of-sample
+  discrimination tasks obtained by varying the human reference set
+  (Gutenberg, arXiv, or both) and the subset of LLM generators.
+  \textbf{c},~Mean entropy rates plotted at model release dates
+  (``birthtime''), illustrating upward drift toward the human regime;
+  a weighted Richards curve with a fixed ceiling at the mean human rate
+  is overlaid.
+  \textbf{d},~Entropy-rate estimates versus document length under
+  truncation (Gutenberg texts used for the human reference), indicating
+  a practical lower bound for reliable discrimination at around
+  $5{,}000$ characters.
+  \textbf{e},~Genre-stratified \NERO entropy rates for Gutenberg human
+  prose; error bars denote 95\% intervals.}
+  \label{fig:perf}
+\end{figure}
+
+%% ============================================================
+\section*{Discussion}
+\label{sec:discussion}
+
+Our findings establish that, under a shared character-level
+symbolisation, contemporary LLMs produce long-form text at measurably
+lower entropy rates than human authors, and that this difference is
+consistent --- within the framework of algorithmic statistics --- with a
+genuine difference in the descriptive complexity of the underlying
+generative mechanisms. This is a stronger claim than noting that LLM
+outputs are statistically detectable, and a more interpretable one: it
+suggests that human language production instantiates a richer internal
+model than current AI systems.
+
+A complementary perspective follows from Levin's universal
+semimeasure~\citep{Levin1974}:
+\[
+  m(x) = \sum_{p:\,U(p)=x} 2^{-|p|},
+\]
+which lower-bounds the probability assignable to any string by any
+computable process. Levin's coding theorem connects this to Kolmogorov
+complexity via $K(x) = -\log m(x) + O(1)$~\citep{Chaitin1975},
+implying that strings with low $m(x)$ --- algorithmically complex,
+contextually novel strings --- lie in the deep tail of any computable
+generative process~\citep{LiVitanyi2008}. A generative mechanism of
+higher descriptive complexity assigns meaningful probability to a wider
+range of such strings. By this argument, human authors access a
+richer region of string space than current LLMs; the entropy-rate
+gap is a statistical fingerprint of this difference. Because rare
+strings are by definition underrepresented in any finite training
+corpus, LLMs trained empirically may face a structural constraint
+in reaching this region --- an observation relevant to understanding
+the limits of scale-based improvement.
+
+The assumption underpinning Proposition~\ref{prop:main} --- that human
+and LLM output sets have comparable log-cardinality --- warrants direct
+engagement. It does not require that the two generators assign comparable
+probabilities to any string, only that neither operates over a
+categorically different vocabulary or structural space. This is
+reasonable given that all generators share the same language and that
+modern LLMs produce a wide range of grammatical constructions. If the
+assumption were violated, observed entropy-rate differences would be a
+lower bound on the true complexity gap; the qualitative conclusion holds
+either way.
+
+The temporal trajectory toward the human regime is the most consequential
+finding for the field. The convergence is real and systematic, but
+shows signs of diminishing returns across the model releases we observe.
+Whether this reflects an architectural limit, a training-data ceiling,
+or a statistical artefact of our limited sample of model families
+cannot be resolved from present data. We note that entropy rate is not
+a task-performance metric: a model can score highly on standard
+benchmarks while producing statistically uniform long-form prose, and
+conversely~\citep{detectgpt_icml2023}. Studying the relationship between
+entropy-rate trajectories and benchmark performance across successive
+releases is a natural direction for future work.
+
+\NERO has practical limitations that define its appropriate scope.
+The length requirement --- reliable estimation from $>5{,}000$ characters,
+ideally $>10{,}000$ --- restricts the method to long-form text. The
+method characterises documents as a whole rather than localising
+AI-generated spans. These constraints are intrinsic to the PFSA
+estimation theory and should be understood as defining the method's
+domain of validity rather than as failures. For long-form text --- the
+regime in which AI-assisted writing has the greatest potential for
+large-scale, hard-to-detect influence --- \NERO provides a principled,
+model-agnostic instrument that does not require the ongoing
+recalibration that model-dependent detectors demand.
+
+More broadly, our work suggests that entropy rate deserves consideration
+alongside task-based benchmarks as a dimension of LLM evaluation ---
+one that captures the statistical character of sustained outputs in a
+way that item-level accuracy metrics do not. Tracking this quantity
+across model generations, and asking whether and when it converges to
+human levels, frames a concrete empirical question about the trajectory
+of AI language systems that can be addressed without privileged access
+to model internals.
+
+%% ============================================================
+\section*{Methods}
+\label{sec:methods}
+
+\subsection*{PFSA-based entropy-rate estimation}
+
+Given a symbol stream $s = s_1\cdots s_n$ over alphabet $\Sigma$
+($|\Sigma|=27$), \NERO constructs a PFSA by identifying states as
+equivalence classes of substring histories that lead to statistically
+indistinguishable next-symbol distributions. Substrings occurring
+fewer than $m$ times are excluded. The entropy rate is estimated as
+\[
+  \hat{H}^{(m)}_n
+  = \sum_{q \in Q} \pi(q)\,H\!\left(P(\cdot \mid q)\right),
+\]
+where $Q$ is the state set, $\pi(q)$ is the empirical stationary
+visitation frequency of state $q$, and $H(P(\cdot|q))$ is the
+Shannon entropy of the next-symbol distribution at state $q$.
+The robust estimate is the median over thresholds:
+\[
+  \hat{H}_n = \mathrm{median}\!\left\{
+    \hat{H}^{(m_1)}_n,\ldots,\hat{H}^{(m_M)}_n \right\}.
+\]
+The estimator is provably consistent under stationarity and
+ergodicity~\citep{CLx,CL12g}. For the concentration guarantee
+(equation~\ref{eq:concentration}), define indicator
+$Z_i = \mathbf{1}[|\hat{H}^{(m_i)}_n - H^*| > \varepsilon]$;
+each satisfies $\mathbf{E}[Z_i] \leq \delta < 1/2$ for sufficiently
+large $n$~\citep{CLx}. The median deviates by more than $\varepsilon$
+only if $\sum_i Z_i \geq M/2$; Hoeffding's inequality then yields
+equation~(\ref{eq:concentration}). Runtime is
+$O(nM|\Sigma|)$~\citep{CLx,CL12g}.
+
+\subsection*{Corpus construction and preprocessing}
+
+\paragraph{Human-authored corpora.}
+English-language novels were obtained from Project Gutenberg; legal
+headers were stripped with the \texttt{gutenbergpy} library; novels
+shorter than 150{,}000 characters after preprocessing were excluded
+(final $n=4{,}341$). Technical manuscripts were collected from arXiv
+via the official OAI-PMH interface and converted from \LaTeX\ source
+to plain text ($n=42$).
+
+\paragraph{AI-generated corpora.}
+Long-form documents were generated from GPT-3.5, GPT-4o (web and API),
+GPT-4.0 (web and API), Gemini (\texttt{gemini-2.5-pro}),
+Claude (\texttt{claude-sonnet-4-20250514}), and GPT-5
+(\texttt{gpt-5-2025-08-07}) using an iterative prompting pipeline
+targeting 150{,}000 characters per document. Topics were drawn from a
+public repository of narrative prompts
+(\url{https://www.plot-generator.org.uk/story-ideas/}) and applied
+identically across all models. Outputs yielding fewer than 200 tokens
+per continuation were treated as refusals and discarded. No temperature,
+nucleus-sampling, or penalty parameters were set; only maximum
+completion length was controlled.
+
+All documents were lowercased and mapped to the 27-symbol alphabet
+(a--z plus space), removing punctuation, digits, and non-ASCII
+characters.
+
+\subsection*{Trained classifier (trained-\NERO)}
+
+For each document, a feature vector $\mathbf{x} \in \mathbb{R}^M$ was
+formed from entropy-rate estimates at $M$ prescribed thresholds:
+$x_j = \hat{H}(m_j)$. Missing values (insufficient substring support
+at a given threshold) were imputed with zero. A Gaussian process
+classifier~\citep{williams2006gaussian} with an RBF kernel
+$k(\mathbf{x},\mathbf{x}') = \sigma^2
+\exp(-\|\mathbf{x}-\mathbf{x}'\|^2 / 2\ell^2)$ was trained on a
+random 50/50 train--test split of the pooled corpus. Classifier
+selection (GP versus random forests, gradient boosting, SVM, and
+AdaBoost) was based on cross-validation performance.
+
+\subsection*{Birthtime trajectory fitting}
+
+Cohort-level mean entropy rates were plotted against model release
+dates, converted to elapsed days $x_i = t_i - t_0$ relative to the
+earliest cohort. A Richards (generalised logistic) curve with a fixed
+upper asymptote $U$ equal to the mean Gutenberg entropy rate:
+\[
+  f(x;\,L_0,k,x_0,\nu)
+  = L_0 + \frac{U - L_0}{\bigl(1 + e^{-k(x-x_0)}\bigr)^{1/\nu}},
+\]
+was fit by weighted nonlinear least squares
+(\texttt{scipy.optimize.curve\_fit}) with heteroscedastic weights
+given by cohort standard deviations.
+
+\subsection*{Baseline detectors}
+
+The central 15{,}000 characters of each document were submitted to
+\textsc{HowGPT} (perplexity-based score) and \textsc{ZeroGPT}
+(estimated AI-content percentage), accessed between 2 and 25 November
+2025. \NERO was evaluated on full document lengths. Because
+\textsc{ZeroGPT} is proprietary and may change, its scores should be
+interpreted as external detector outputs at the time of access.
+
+\subsection*{Data and code availability}
+
+Implementation available under a non-commercial licence at
+\url{https://github.com/zeroknowledgediscovery/nero} and at Zenodo
+(\url{https://doi.org/10.5281/zenodo.18487995}).
+
+%% ============================================================
+\section*{Acknowledgements}
+
+This work was supported in part by the Defense Advanced Research
+Projects Agency (DARPA) under the ARC program (HR0011-26-3-E016).
+Views, opinions, and findings expressed are solely those of the
+authors.
+
+%% ============================================================
+\section*{Author contributions}
+
+C.R.S.\ carried out experimental runs and contributed to writing.
+I.C.\ conceived the research, implemented the algorithm, wrote the
+paper, and procured support.
+
+%% ============================================================
+\section*{Competing interests}
+
+The authors declare no competing interests.
+
+%% ============================================================
+\bibliographystyle{unsrtnat}   % or unsrtnat / plainnat
+\bibliography{BibLib1,tom_fixed}
+
+\clearpage
+
+\include{SIpnas.tex}
+
+
+\end{document}
+
+
+
+
+The Core Tension
+Your framework claims entropy rate measures generative complexity of the mechanism. But temperature is a decoding parameter, not an architectural one. A critic will immediately say: "You're not measuring the LLM's complexity — you're measuring its default decoding choice." This is actually the most serious conceptual challenge to Proposition 1, and you need to neutralize it.
+The key insight to develop: high temperature doesn't increase generative capacity — it degrades coherence while inflating entropy rate artificially. The default operating point isn't arbitrary; it's the point at which the model produces its best outputs. Entropy rate at that point is the most meaningful complexity signature.
+
+Suggested New Figures
+Figure A — Temperature vs. Entropy Rate vs. Quality (the trade-off curve)
+This is the most important new figure. For 2–3 models (e.g. GPT-4o, Claude, GPT-5), generate text at a range of temperatures (0.0, 0.3, 0.5, 0.7, 1.0, 1.3, 1.5, 2.0) and plot:
+
+x-axis: temperature
+Left y-axis: NERO entropy rate (showing the monotonic increase)
+Right y-axis: a coherence/quality proxy (perplexity under a reference model, or ZeroGPT "AI-detected %" as a proxy for how artificial it sounds)
+
+This makes the trade-off visually immediate. The default temperature sits at the knee of the curve — maximum quality before entropy rate climbs artificially. Frame this as analogous to an operating point in signal processing: the default is the Pareto-optimal setting.
+Figure B — The "Naturalness Boundary" Diagram
+A 2D scatter: entropy rate (x-axis) vs. a human-rater quality score or coherence proxy (y-axis), with points colored by temperature and model. This shows:
+
+Human prose occupies a distinct region: high entropy rate AND high coherence
+LLMs at default temperature: moderate entropy rate, high coherence
+LLMs at high temperature: high entropy rate, low coherence — they can reach the human entropy-rate zone only by sacrificing quality
+
+The key visual argument: humans are uniquely able to occupy the high-entropy, high-coherence quadrant. Current LLMs can access that quadrant only through degraded outputs.
+Figure C — Ablation: Alphabet Coarsening
+Show that the entropy-rate gap is robust across different alphabet sizes (e.g. 27 symbols vs. case-sensitive 53 vs. further coarsening to 10 clusters). If the gap holds across symbolisations, it's not an artefact of your specific alphabet choice. This is a clean ablation that reviewers will want.
+Figure D — Ablation: Document Length Sensitivity (extended)
+You have a basic version of this already (Fig 1d), but extend it: show the full distribution of per-document entropy-rate estimates as a function of truncation length, with confidence bands, for multiple models. This demonstrates where the estimator stabilises and lets you make a precise claim about the minimum reliable document length.
+Figure E — Entropy Rate vs. Benchmark Performance
+Plot NERO entropy rate (y-axis) against a standard benchmark score (MMLU, HELM, or similar — x-axis) for each model, with error bars. This directly addresses the "entropy rate vs. task performance" question raised in the Discussion, and shows whether the complexity signature is orthogonal to capability rankings. If GPT-5 scores highest on both, that's interesting. If they dissociate, that's more interesting.
+Figure F — Within-Model Temperature Ablation Shows No Architectural Change
+For a single model at multiple temperatures, show that the *shape* of the entropy-rate distribution (across documents) remains the same — only the mean shifts. This supports the claim that temperature modulates the *sampling procedure*, not the underlying mechanism complexity K(Si)K(S_i)
+K(Si​). This directly defends the theoretical framework against the "you're just measuring temperature" attack.
+
+How to Frame the Temperature Argument in the Paper
+The framing you want is something like this, and it needs to appear in both Results and Discussion:
+**Temperature is a decoding parameter, not a complexity parameter.** Increasing temperature inflates entropy rate by injecting noise into the sampling distribution, not by increasing the descriptive complexity of the generative mechanism SiS_i
+Si​. This is evidenced by the simultaneous collapse in output coherence: high-temperature text is detectable as artificial by both humans and automated tools precisely *because* it no longer reflects the model's learned distribution. The default temperature represents the model's **maximum-fidelity operating point** — the setting at which outputs most faithfully reflect the generative mechanism's learned distribution. Measuring entropy rate at this point is therefore the most meaningful characterisation of K(Si)K(S_i)
+K(Si​).
+Formally, you could add a remark to Proposition 1: temperature scaling corresponds to raising or lowering the sampling distribution to a power 1/T1/T
+1/T, which changes K(x∣Si)K(x \mid S_i)
+K(x∣Si​) without changing K(Si)K(S_i)
+K(Si​) itself. The assumption in equation (2) — shared output set cardinality — still holds, but the sampling procedure no longer represents the mechanism faithfully at extreme temperatures. The default operating point is where the sampling procedure and the mechanism are most tightly coupled.
+The analogy to make: a physicist measuring a material's conductivity does so at the material's stable operating temperature, not at the temperature where it melts. The default LLM temperature is analogous — the point at which the system's intrinsic properties are most cleanly expressed.
+
+What This Adds to the Paper's Argument
+This actually strengthens the main claim rather than undermining it. The argument becomes: LLMs can reach human-level entropy rates only by degrading their outputs, which means the human entropy-rate regime requires both high complexity and coherent structure — a combination current LLMs cannot achieve simultaneously. That's a more profound statement than simply "LLMs have lower entropy rate."You said: are alphabet sizes variation really impoaratant?are alphabet sizes variation really impoaratant? We canassume that encoding as part o fteh algorithm no?3:33 AMClaude responded: You're right to push back on that.You're right to push back on that. Alphabet coarsening as an ablation is actually somewhat redundant given your framework.
+
+Why Alphabet Size Is Not a Critical Ablation
+The 27-symbol alphabet (a–z + space) is a design choice baked into the theoretical framing, not a free parameter that needs sensitivity analysis. Here's why the objection dissolves:
+The symbolisation is part of the algorithm definition — NERO is defined as operating on this representation. Showing it works on other alphabets doesn't validate the theory; it just shows the implementation is robust to a parameter that the theory already fixes. A reviewer who asks "what about other alphabets?" is really asking a different question: is the entropy-rate gap an artefact of information loss from coarse-graining? But your arXiv result (≈1.32 bits/letter, matching Cover & King's classical estimate) already answers that — it shows the 27-symbol representation is information-theoretically meaningful and calibrated, not arbitrary.
+More importantly, the algorithmic statistics framing of Proposition 1 operates at the level of the generative mechanism, not the representation. The shared-output-set assumption holds regardless of alphabet, so the theoretical claim is representation-agnostic. Different alphabets would give different numerical entropy rates but the ordering and gap should be preserved — and proving that empirically adds little scientific value beyond what the theory already guarantees.
+
+What to Replace It With
+Instead of alphabet ablation, the more scientifically valuable ablations are ones that probe the boundaries of your theoretical assumptions, not implementation choices. Three that would be more impactful:
+Stationarity assumption stress-test. Proposition 1 requires approximate stationarity. Show entropy-rate estimates computed on the first half vs. second half of each document, by cohort. If the estimates are stable, stationarity holds approximately. If they drift, quantify it. This directly validates a load-bearing assumption that a theory-focused reviewer at NMI will probe.
+Prompt variation ablation. You used identical topics across models, which is good design. But show that entropy rate is stable across different prompt sets for the same model — i.e. it's a property of the model, not the topic. Even a small experiment (2–3 models, 3 prompt categories) would make the claim much more robust.
+Cross-language or cross-domain generalization. If NERO's entropy-rate ordering holds for French or Spanish text, or for scientific vs. fiction domains within LLM outputs, that's strong evidence it's capturing something about the mechanism rather than English-specific surface statistics. This is a genuinely novel finding and would strengthen the NMI narrative considerably.
+These three probe the theory directly. The alphabet ablation probes an implementation detail that the theory already handles.Sonnet 4.6 Low

@@ -1,0 +1,6 @@
+fold,members,inner_auc
+frozen012,shape129__extra|orderfree__hist,0.8602573488197783
+outer0,shape129__extra|geometry__extra|orderfree__extra,0.8628621201113834
+outer1,geometry__extra|geometry__lgb|orderfree__hist,0.8638730606066024
+outer2,shape129__extra|orderfree__extra|shape_plus_geometry__extra,0.8623040487313921
+outer3,orderfree__extra|shape129__extra|geometry__lgb,0.861771546119211
