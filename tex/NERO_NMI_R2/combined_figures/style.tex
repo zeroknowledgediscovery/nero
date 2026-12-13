@@ -1,0 +1,30 @@
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,sansmath,pgfplots}
+\usepgfplotslibrary{fillbetween}
+\renewcommand{\familydefault}{\sfdefault}
+\sansmath
+\pgfplotsset{compat=1.18}
+\definecolor{ink}{HTML}{151515}
+\definecolor{teal}{HTML}{087B80}
+\definecolor{tealsoft}{HTML}{A4C4C5}
+\definecolor{orange}{HTML}{505050}
+\definecolor{purple}{HTML}{505050}
+\definecolor{slate}{HTML}{8B8B8B}
+\definecolor{gridline}{HTML}{909090}
+\definecolor{panelbg}{HTML}{FFFFFF}
+\definecolor{negfill}{HTML}{FFFFFF}
+\definecolor{posfill}{HTML}{F5F5F5}
+\pgfplotsset{
+ paper/.style={anchor=south west,scale only axis,axis lines=box,axis background/.style={fill=panelbg},
+ axis line style={ink,line width=1.05pt},tick align=inside,major tick length=3pt,tick style={ink,line width=.85pt},
+ tick label style={font=\fontsize{8.4}{8.8}\selectfont\bfseries\boldmath,text=ink},
+ label style={font=\fontsize{10.2}{10.8}\selectfont\bfseries\boldmath,text=ink},
+ grid=major,grid style={gridline,line width=.8pt,draw opacity=.32},minor tick num=0,
+ legend style={font=\fontsize{8.4}{9}\selectfont\bfseries\boldmath,draw=none,fill=none,inner sep=1.4pt,row sep=1pt},
+ legend cell align=left,title style={font=\fontsize{11.0}{11.5}\selectfont\bfseries\boldmath,text=ink},
+ clip=true,every axis plot/.append style={line join=round,line cap=round}},
+ nlong/.style={teal,line width=1.65pt,mark=*,mark size=2.5pt},
+ nshort/.style={slate,line width=1.35pt,mark=square*,mark size=2.1pt},
+ gzip/.style={ink,line width=1.35pt,dashed,mark=triangle*,mark size=2.6pt,mark options={solid}},
+ xzip/.style={ink!65,line width=1.35pt,densely dotted,mark=diamond,mark size=2.6pt,mark options={solid,fill=white}}}
+\newcommand{\heading}[4]{\node[anchor=west,inner sep=0pt,text=ink,font=\fontsize{11.5}{12.0}\selectfont\bfseries] at (#1,#2) {\textbf{#3}\hspace{4pt}#4};}

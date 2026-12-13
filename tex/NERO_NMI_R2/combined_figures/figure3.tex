@@ -1,0 +1,46 @@
+\documentclass[tikz,border=1.5mm]{standalone}
+\input{style.tex}
+\pgfplotsset{
+ ratio/.style={paper,xmin=-.62,xmax=1.28,xtick={-.5849625,0,.5849625,1.0},xticklabels={0.67,1,1.5,2},xmajorgrids},
+ interval/.style={only marks,mark size=2.3pt,line width=1.35pt,error bars/.cd,x dir=both,x explicit,error bar style={solid,line width=1.35pt},error mark=none},
+ fr/.style={teal,mark=*,interval},
+ de/.style={ink,mark=square*,interval},
+ pub/.style={teal,mark=*,interval},
+ mt/.style={ink,mark=square*,interval},
+}
+\begin{document}
+\begin{tikzpicture}
+\heading{0}{11.55}{a}{Published translations}
+\heading{8.65}{11.55}{b}{Machine translations}
+\begin{axis}[ratio,at={(2.0cm,6.55cm)},width=6.2cm,height=4.5cm,ymin=-.55,ymax=1.55,ytick={0,1},yticklabels={{German (19)},{French (65)}},xlabel={Translated / English (log scale)}]
+\draw[ink,dashed,line width=.9pt] (axis cs:0,-.55)--(axis cs:0,1.55);
+\addplot[only marks,mark=*,mark size=1.5pt,teal,opacity=.5] table[col sep=comma,x=x,y=y]{data/published_fr.csv};
+\addplot[only marks,mark=*,mark size=1.5pt,ink!70,opacity=.5] table[col sep=comma,x=x,y=y]{data/published_de.csv};
+\addplot[fr] table[col sep=comma,x=x,y=y,x error plus=plus,x error minus=minus]{data/pub_summary_fr.csv};
+\addplot[de] table[col sep=comma,x=x,y=y,x error plus=plus,x error minus=minus]{data/pub_summary_de.csv};
+\node[anchor=south,font=\small\bfseries,text=teal] at (axis cs:.5543,1.23) {1.47};
+\node[anchor=south,font=\small\bfseries,text=ink] at (axis cs:-.22,.25) {0.86};
+\end{axis}
+\begin{axis}[ratio,at={(11.05cm,6.55cm)},width=6.2cm,height=4.5cm,ymin=-.55,ymax=5.55,ytick={0,...,5},yticklabels={{Gemini 2.5 (30)},{Claude 4 (30)},{GPT-5 (73)},{GPT-4o (73)},{GPT-4 (38)},{Gutenberg (78)}},xlabel={Translated / English (log scale)}]
+\draw[ink,dashed,line width=.9pt] (axis cs:0,-.55)--(axis cs:0,5.55);
+\addplot[fr] table[col sep=comma,x=x,y=y,x error plus=plus,x error minus=minus]{data/mt_summary_fr.csv};
+\addplot[de] table[col sep=comma,x=x,y=y,x error plus=plus,x error minus=minus]{data/mt_summary_de.csv};
+\end{axis}
+\heading{0}{5.05}{c}{Human--model gap after translation}
+\heading{8.65}{5.05}{d}{NERO versus compression}
+\begin{axis}[paper,at={(2.0cm,.05cm)},width=6.2cm,height=4.5cm,xmin=-.15,xmax=.29,xtick={-.1,0,.1,.2},ytick={0,1,2},yticklabels={{GPT-5 (48)},{GPT-4o (48)},{GPT-4 (12)}},ymin=-.55,ymax=2.55,xlabel={Human $-$ model (bits/char.)},legend style={at={(.98,.98)},anchor=north east,fill=white,fill opacity=.9,text opacity=1,draw=none}]
+\draw[ink,dashed,line width=.9pt] (axis cs:0,-.55)--(axis cs:0,2.55);
+\addplot[fr] table[col sep=comma,x=mean,y=y,x error plus=xhi,x error minus=xlo]{data/translation_gap_fr.csv};
+\addlegendentry{French}
+\addplot[de] table[col sep=comma,x=mean,y=y,x error plus=xhi,x error minus=xlo]{data/translation_gap_de.csv};
+\addlegendentry{German}
+\end{axis}
+\begin{axis}[ratio,at={(11.05cm,.05cm)},width=6.2cm,height=4.5cm,xmin=-.18,xmax=.9,xtick={-.152003,0,.3219281,.5849625,.8479969},xticklabels={0.9,1,1.25,1.5,1.8},ytick={0,1,2},yticklabels={XZ,gzip,NERO},ymin=-.55,ymax=2.55,xlabel={French / English (log scale)},legend style={at={(.98,.04)},anchor=south east,fill=white,fill opacity=.9,text opacity=1,draw=none}]
+\draw[ink,dashed,line width=.9pt] (axis cs:0,-.55)--(axis cs:0,2.55);
+\addplot[pub] table[col sep=comma,x=x,y=y,x error plus=xhi,x error minus=xlo]{data/compression_ratio_published.csv};
+\addlegendentry{Published (65)}
+\addplot[mt] table[col sep=comma,x=x,y=y,x error plus=xhi,x error minus=xlo]{data/compression_ratio_machine.csv};
+\addlegendentry{Machine (322)}
+\end{axis}
+\end{tikzpicture}
+\end{document}

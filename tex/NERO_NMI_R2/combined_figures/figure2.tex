@@ -1,0 +1,41 @@
+\documentclass[tikz,border=1.5mm]{standalone}
+\input{style.tex}
+\newcommand{\hi}[2]{\addplot+[only marks,mark=none,#1!75,error bars/.cd,x dir=both,x explicit,error bar style={line width=.65pt},error mark=none] table[x=median,y=y,x error minus expr=\thisrow{median}-\thisrow{p05},x error plus expr=\thisrow{p95}-\thisrow{median},col sep=comma]{#2};\addplot+[only marks,mark=none,#1,error bars/.cd,x dir=both,x explicit,error bar style={line width=2.8pt},error mark=none] table[x=median,y=y,x error minus expr=\thisrow{median}-\thisrow{p25},x error plus expr=\thisrow{p75}-\thisrow{median},col sep=comma]{#2};\addplot[only marks,mark=*,mark size=1.6pt,mark options={draw=#1,fill=white,line width=.7pt}] table[x=median,y=y,col sep=comma]{#2};}
+\newcommand{\vi}[2]{\addplot+[only marks,mark=none,#1!75,error bars/.cd,y dir=both,y explicit,error bar style={line width=.65pt},error mark=none] table[x=x,y=median,y error minus expr=\thisrow{median}-\thisrow{p05},y error plus expr=\thisrow{p95}-\thisrow{median},col sep=comma]{#2};\addplot+[only marks,mark=none,#1,error bars/.cd,y dir=both,y explicit,error bar style={line width=4pt},error mark=none] table[x=x,y=median,y error minus expr=\thisrow{median}-\thisrow{p25},y error plus expr=\thisrow{p75}-\thisrow{median},col sep=comma]{#2};\addplot[only marks,mark=*,mark size=2pt,mark options={draw=#1,fill=white,line width=.7pt}] table[x=x,y=median,col sep=comma]{#2};}
+\begin{document}
+\begin{tikzpicture}
+\heading{0}{19.95}{a}{Pooled archive distributions}
+\heading{8.45}{19.95}{b}{Source-specific estimates}
+\begin{axis}[paper,at={(1.05cm,13.25cm)},width=6.45cm,height=5.95cm,xmin=0,xmax=1.5,ymin=0,ymax=32,xtick={0,.3,.6,.9,1.2,1.5},ytick={0,10,20,30},xlabel={Bits per symbol},ylabel={Documents per 0.05-bit bin (\%)},ymajorgrids,legend style={at={(.02,.98)},anchor=north west}]
+\addplot[teal,fill=tealsoft,fill opacity=.18,line width=1.05pt,const plot] table[x=x,y=human,col sep=comma]{data/hist_steps.csv} \closedcycle;\addlegendentry{Human ($n=5{,}465$)}
+\addplot[orange,fill=ink!30,fill opacity=.17,line width=1.05pt,const plot] table[x=x,y=ai,col sep=comma]{data/hist_steps.csv} \closedcycle;\addlegendentry{AI ($n=2{,}892$)}
+\node[anchor=south east,align=right,font=\scriptsize\bfseries,text=ink] at (rel axis cs:.98,.68) {158 human, 0 AI\\at $\hat H\geq1.5$};
+\end{axis}
+\begin{axis}[paper,at={(11.95cm,13.25cm)},width=5.15cm,height=5.95cm,xmode=log,log basis x=10,xmin=.33,xmax=3.35,xtick={.4,.6,.8,1,1.5,2,3},xticklabels={.4,.6,.8,1,1.5,2,3},minor x tick num=0,ymin=-.55,ymax=12.55,y dir=reverse,ytick={0,...,12},yticklabels={{Gutenberg (4728)},{Gutenberg earlier (1)},{arXiv (566)},{LOC PD (77)},{US PD (93)},{GPT-3.5 (99)},{GPT-4 earlier (41)},{GPT-4 API (50)},{GPT-4o earlier (98)},{GPT-4o API (343)},{Claude 4 (999)},{Gemini 2.5 (1043)},{GPT-5 (219)}},yticklabel style={font=\fontsize{7}{8}\selectfont\bfseries\boldmath},xlabel={Bits per symbol (log scale)},xmajorgrids]
+\hi{teal}{data/archive_human.csv}\hi{orange}{data/archive_ai.csv}
+\draw[slate!75,densely dashed] (axis cs:.33,4.5)--(axis cs:3.35,4.5);
+\end{axis}
+\heading{0}{12.05}{c}{Standardized 80,000-symbol windows}
+\begin{axis}[paper,at={(1.05cm,7.85cm)},width=16.0cm,height=3.55cm,xmin=-.5,xmax=7.5,ymin=.4,ymax=2.4,ytick={.5,1,1.5,2},xtick={0,...,7},xticklabels={{Gutenberg\\fiction\\30/30},{Gutenberg\\nonfiction\\30/30},{arXiv\\30/30},{GPT-4\\30/30},{GPT-4o\\30/30},{Claude 4\\30/30},{Gemini 2.5\\30/30},{GPT-5\\30/30}},xticklabel style={align=center,font=\fontsize{8}{9}\selectfont\bfseries\boldmath},ylabel={Bits per symbol},ymajorgrids]
+\vi{teal}{data/standard_human.csv}\vi{orange}{data/standard_ai.csv}
+\draw[slate!75,densely dashed] (axis cs:2.5,.4)--(axis cs:2.5,2.4);
+\node[anchor=north east,font=\scriptsize\bfseries,text=ink] at (rel axis cs:.98,.97) {Scored / attempted: 240/240};
+\end{axis}
+\heading{0}{5.94}{d}{US public-domain texts}
+\heading{6.2}{5.94}{e}{Fiction paired by theme}
+\begin{axis}[paper,at={(1.05cm,.45cm)},width=4.65cm,height=5.05cm,ymin=0,ymax=4,xmin=-.5,xmax=1.5,ytick={0,...,4},xtick={0,1},xticklabels={{Transcripts\\(19)},{Other texts\\(70)}},xticklabel style={align=center},ylabel={Bits per symbol},ymajorgrids]
+\addplot[only marks,mark=*,mark size=1.5pt,ink!65,opacity=.60] table[x=x,y=rate,col sep=comma]{data/us0.csv};
+\addplot[only marks,mark=*,mark size=1.5pt,ink!65,opacity=.52] table[x=x,y=rate,col sep=comma]{data/us1.csv};
+\addplot+[only marks,mark=none,ink,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={line width=2pt}] table[x=x,y=median,y error minus expr=\thisrow{median}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{median},col sep=comma]{data/us_summary.csv};
+\addplot[only marks,mark=*,mark size=2.5pt,mark options={fill=white,draw=ink,line width=.9pt}] table[x=x,y=median,col sep=comma]{data/us_summary.csv};
+\end{axis}
+\begin{axis}[paper,at={(9.1cm,.45cm)},width=7.95cm,height=5.05cm,xmin=-.5,xmax=.8,ymin=-.55,ymax=9.8,y dir=reverse,xtick={-.5,-.25,0,.25,.5,.75},ytick={0,1,2,3.6,4.6,5.6,7.2,8.2,9.2},yticklabels={{\bfseries GPT-4 (12)},Romance (7),Speculative (5),{\bfseries GPT-4o (48)},Romance (24),Speculative (24),{\bfseries GPT-5 (48)},Romance (24),Speculative (24)},yticklabel style={font=\fontsize{7.5}{9}\selectfont\bfseries\boldmath},xlabel={Gutenberg $-$ model (bits per symbol)},xmajorgrids]
+\draw[ink!75,densely dashed] (axis cs:0,-.55)--(axis cs:0,9.8);
+\pgfplotsinvokeforeach{2.8,6.4}{\draw[slate!40] (axis cs:-.5,#1)--(axis cs:.8,#1);}
+\pgfplotsinvokeforeach{00,01,10,11,20,21}{\addplot[only marks,mark=*,mark size=1.3pt,ink!55,opacity=.68] table[x=gap,y=y,col sep=comma]{data/dots#1.csv};}
+\addplot[only marks,mark=diamond*,mark size=2.5pt,mark options={fill=white,draw=ink,line width=.8pt}] table[x=mean,y=y,col sep=comma]{data/theme_summary.csv};
+\addplot+[only marks,mark=none,ink,error bars/.cd,x dir=both,x explicit,error mark=none,error bar style={solid,line width=1.15pt}] table[x=mean,y=y,x error minus expr=\thisrow{mean}-\thisrow{lower},x error plus expr=\thisrow{upper}-\thisrow{mean},col sep=comma]{data/pair_summary.csv};
+\addplot[only marks,mark=diamond*,mark size=3pt,ink] table[x=mean,y=y,col sep=comma]{data/pair_summary.csv};
+\end{axis}
+\end{tikzpicture}
+\end{document}
