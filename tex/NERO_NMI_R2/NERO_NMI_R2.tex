@@ -1,11 +1,20 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,graphicx,placeins}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,graphicx}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
 \usepackage{setspace,lineno,microtype}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
+% Permit floats to share pages with text rather than forcing section breaks.
+\raggedbottom
+\renewcommand{\topfraction}{.9}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.1}
+\renewcommand{\floatpagefraction}{.65}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
 \title{Entropy rate and the complexity\\of human and machine-generated prose}
 \author{Charles Ross Schmidt and Ishanu Chattopadhyay\\University of Kentucky\\Correspondence: \texttt{ishanu\_ch@uky.edu}}
 \date{}
@@ -73,7 +82,7 @@ Adding fair and biased independent sources gave five controls with 100 paths eac
 
 At 50,000 symbols the shorter rule recovered more blocks (77.0\% versus 67.2\%). The longer rule had lower mean absolute error on scored blocks at every length but insufficient support on 38 of the shortest blocks and nine of the longest (Fig.~\ref{fig:calibration}c). At one million symbols, restricting the comparison to the 491 blocks scored by all methods gave mean absolute errors of 0.021 and 0.031 bits per symbol for the ten- and five-symbol rules, respectively, and 0.132 and 0.139 for gzip and XZ.
 
-\begin{figure}[!ht]
+\begin{figure}[!htbp]
   \centering
 \includegraphics[width=\linewidth]{figure1/figure1.pdf}
 \caption{\textbf{Equal entropy rates can yield different compressed lengths.}
@@ -88,7 +97,7 @@ Pooling the texts within each model family gave six medians below both the poole
 
 We next held encoding, starting context and length fixed for 240 texts, taking 80,000 normalized characters from the start of each (Fig.~\ref{fig:rates}c). Gutenberg fiction and nonfiction had similar medians (1.038 and 1.033). GPT-4o (0.885), Claude Sonnet~4 (0.871), Gemini~2.5 Pro (0.848) and GPT-5 (0.831) all scored below both human groups. GPT-4 scored 1.077. The standardized samples differ from the full archive in composition as well as protocol. Supplementary Table~\ref{tab:letters} reports how these contrasts vary across starting letters.
 
-\begin{figure}[!ht]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=\linewidth]{figure2/figure2.pdf}
 \caption{\textbf{Pooled and source-specific NERO estimates.} (a) Each bin gives the percentage of all human or all model-generated texts. A further 158 human texts fall at or above the upper limit of 1.5 bits per symbol. All model outputs fall below it. (b) Estimates for the 13 source samples on a logarithmic scale. For GPT-4 and GPT-4o, the earlier samples and the API samples are shown separately. LOC PD denotes the Library of Congress public-domain collection. (c) Estimates from 80,000-symbol prefixes. Counts give the number of texts with an estimate and the number sampled. Points in b and c mark medians. Thick bars span the interquartile range and thin bars the 5th to 95th percentiles.}\label{fig:rates}
 \end{figure}
@@ -100,7 +109,7 @@ To ask whether a human--model difference persists within a narrower task, we pai
 
 Both themes contributed to each contrast. In romance and speculative fiction, respectively, the differences were \(+0.267\) and \(+0.143\) for GPT-4o and \(+0.069\) and \(+0.088\) for GPT-5. For GPT-4, only 4 of 12 pairs had a higher Gutenberg score. Both theme means were negative (\(-0.121\) and \(-0.043\)), but the overall interval included zero (mean \(-0.088\), interval \(-0.186\) to \(+0.007\)). The smaller sample leaves the direction of this contrast uncertain.
 
-\begin{figure}[!ht]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=\linewidth]{figure3/figure3.pdf}
 \caption{\textbf{Within-collection variation and paired differences in fiction.} Both panels use one random 80,000-symbol crop per cutoff. (a) Points represent individual US-PD texts grouped by catalog title. Open circles mark medians and bars span the interquartile range. (b) Each dot shows one Gutenberg score minus its paired model score. Positive differences indicate a higher estimated information rate in the Gutenberg novel. Open diamonds mark theme means. Filled diamonds show the mean over all pairs for each generator, with 95\% bootstrap intervals conditional on pair selection and crop draws. GPT-4o and GPT-5 share the same 48 books, of which 12 also appear in the GPT-4 comparison.}\label{fig:matched}
 \end{figure}
@@ -114,13 +123,13 @@ Across 65 French editions, 62 scored above their English counterparts. The media
 
 All 322 machine translations into French were longer than their English sources after normalization (median increase, 10.6\%). On the same fixed-length windows used for NERO, gzip and XZ typically used fewer bits per character in French. The median French-to-English ratios were 0.976 for gzip and 0.979 for XZ in the published editions. In the machine translations, the corresponding ratios were 0.959 and 0.965. Restricting all three measures to windows with usable NERO estimates in both languages preserved these directions.
 
-\begin{figure}[!ht]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=\linewidth]{translation_figure/translation_figure.pdf}
 \caption{\textbf{NERO estimates for translations of English fiction.} Each ratio compares a translation with its own English source. The dashed line marks equal rates. (a) Points represent 65 published French editions and 19 published German editions. (b) A common machine translation procedure was applied to 78 Gutenberg passages and English outputs from GPT-4 (38), GPT-4o (73), GPT-5 (73), Claude Sonnet~4 (30) and Gemini~2.5 Pro (30). Diamonds and squares indicate the median within-work ratio and horizontal bars span the interquartile range. The horizontal scale is logarithmic. Paired 80,000-symbol windows were used in a and 60,000-symbol windows in b. Both sides of each French comparison used the starting letter \texttt{q}, and both sides of each German comparison used \texttt{v}.}\label{fig:translations}
 \end{figure}
 
 
-\begin{table}[!ht]
+\begin{table}[!htbp]
 \centering\singlespacing\small
 \caption{\textbf{NERO estimates in French and German relative to English.}
 Rates are in bits per normalized character. $R$ divides the target-language median by the English median. The final column gives the median of the within-work ratios. The French archive row summarizes full documents. The two German archive samples compare books matched by length. The paired estimates use the first draw of windows. The same 322 English passages supplied both machine translation comparisons.}
@@ -301,7 +310,7 @@ This work was supported in part by the Defense Advanced Research Projects Agency
 C.R.S.\ carried out experimental runs and contributed to writing. I.C.\ conceived the research, implemented the algorithm, wrote the paper, and procured support.
 \section*{Competing interests}
 The authors declare no competing interests.
-\FloatBarrier
+
 \begingroup
 \singlespacing\small
 \setlength{\bibsep}{4pt plus 1pt minus 1pt}
@@ -322,16 +331,15 @@ At one million symbols the mean absolute errors over all 500 bit-packed blocks w
 \subsection*{English synchronization diagnostics}
 The 50-document anchor study is a descriptive assessment of starting-context support and local predictability, distinct from the 240-document sensitivity analysis below. For the offset diagnostic we retained the same eligible anchors at every offset through eight characters, calculated the empirical entropy of the marginal symbol distribution at each offset, and summarized the document-level values by their median. The control uses the median of 50 equal-count draws from eligible non-\texttt{q} positions in each document. The underlying source manifest, per-letter profiles, ranks and offset values are available in the public analysis repository.
 
-\begin{figure}[htbp]\centering
+\begin{figure}[!htbp]\centering
 \input{sync_figure/figureS1.tex}
 \caption{\textbf{Empirical motivation for a fixed English synchronization context.} (a) Rank of \texttt{q} among complete single-letter NERO profiles on 50 English passages of 80,000 normalized characters. Rank one denotes the lowest estimate; the five incomplete \texttt{q} profiles are shown separately. (b) Median empirical marginal symbol entropy at each of eight character offsets after \texttt{q}, compared with equal-count random non-\texttt{q} anchors; bars span the interquartile range across documents. The control is the median of 50 random draws per document. The rank and offset diagnostics concern support and local predictability, not error relative to a known source rate.}\label{fig:qsync}
 \end{figure}
-\FloatBarrier
 
 \subsection*{Sensitivity to the starting letter}
 We repeated the standardized prefix analysis for all 26 letters on the same 240 texts. For each letter, we took the median of positive finite estimates within each document and then the median across the 30 documents in each stratum. We subtracted each stratum median from the Gutenberg fiction median. The 26 contrasts share documents and are descriptive sensitivity checks. The paired fiction experiment uses different windows and was not repeated across letters.
 
-\begin{table}[htbp]\centering
+\begin{table}[!htbp]\centering
 \caption{\textbf{Gutenberg fiction minus comparison stratum.} Positive counts indicate how many starting letters gave a higher median for Gutenberg fiction. Differences are in bits per symbol. The last column is the median of the 26 differences.}\label{tab:letters}
 \small
 \begin{tabular}{lrrr}\toprule
@@ -340,9 +348,8 @@ Comparison & Positive & \texttt{q} difference & Across letters\\\midrule
 \end{table}
 
 Gutenberg fiction scored higher than GPT-4o and Claude Sonnet~4 for all 26 letters and higher than GPT-5 for 22. For Gemini the direction split evenly. The arXiv comparison reversed direction between \texttt{q} and the median across letters. For \texttt{q}, 216 of 240 windows had positive estimates at all 41 cutoffs. GPT-5 contributed 14 of the 24 partial profiles, each with 24--40 usable estimates. Restricting GPT-5 to complete profiles raised its median from 0.831 to 0.875 bits per symbol.
-\clearpage
 \subsection*{Archive coverage and authorship evaluation}
-\begin{table}[htbp]\centering\caption{Eligible documents and availability of Binoculars scores before division into training and test sets. Counts are pooled within each human collection and model family.}\label{tab:coverage}
+\begin{table}[!htbp]\centering\caption{Eligible documents and availability of Binoculars scores before division into training and test sets. Counts are pooled within each human collection and model family.}\label{tab:coverage}
 \begin{tabular}{lrr}\toprule Source & Eligible & With Binoculars score\\\midrule
 Gutenberg & 4729 & 4728\\
 arXiv & 566 & 431\\
