@@ -26,7 +26,7 @@
 \addplot[ai,fill=ai,fill opacity=.13,line width=.9pt,const plot] table[x=x,y=ai,col sep=comma]{data/hist_steps.csv} \closedcycle;\addlegendentry{AI ($n=2{,}892$)}
 \node[anchor=north east,font=\fontsize{6.5}{8}\selectfont,text=ink,align=right] at (rel axis cs:.98,.98) {Central range shown\\158 human, 0 AI\\at $\hat H\geq1.5$};
 \end{axis}
-\begin{axis}[paper,at={(12.22cm,6.17cm)},anchor=south west,width=5.10cm,height=5.58cm,xmode=log,log basis x=10,xmin=.33,xmax=3.35,xtick={.4,.6,.8,1,1.5,2,3},xticklabels={0.4,0.6,0.8,1,1.5,2,3},minor x tick num=0,ymin=-.55,ymax=12.55,y dir=reverse,ytick={0,...,12},yticklabels={{Gutenberg (4728)},{Gutenberg legacy (1)},{arXiv (566)},{LOC PD (77)},{US PD (93)},{GPT-3.5 legacy (99)},{GPT-4 legacy (41)},{GPT-4 API (50)},{GPT-4o legacy (98)},{GPT-4o API (343)},{Claude 4 (999)},{Gemini 2.5 (1043)},{GPT-5 (219)}},yticklabel style={font=\fontsize{6.5}{8}\selectfont},xlabel={Entropy rate (bits/symbol; log scale)},xmajorgrids]
+\begin{axis}[paper,at={(12.22cm,6.17cm)},anchor=south west,width=5.10cm,height=5.58cm,xmode=log,log basis x=10,xmin=.33,xmax=3.35,xtick={.4,.6,.8,1,1.5,2,3},xticklabels={0.4,0.6,0.8,1,1.5,2,3},minor x tick num=0,ymin=-.55,ymax=12.55,y dir=reverse,ytick={0,...,12},yticklabels={{Gutenberg (4728)},{Gutenberg earlier (1)},{arXiv (566)},{LOC PD (77)},{US PD (93)},{GPT-3.5 (99)},{GPT-4 earlier (41)},{GPT-4 API (50)},{GPT-4o earlier (98)},{GPT-4o API (343)},{Claude 4 (999)},{Gemini 2.5 (1043)},{GPT-5 (219)}},yticklabel style={font=\fontsize{6.5}{8}\selectfont},xlabel={Entropy rate (bits/symbol; log scale)},xmajorgrids]
 \hinterval{human}{data/archive_human.csv}
 \hinterval{ai}{data/archive_ai.csv}
 \draw[gray!45,densely dashed] (axis cs:.33,4.5)--(axis cs:3.35,4.5);
