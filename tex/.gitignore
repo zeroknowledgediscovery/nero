@@ -55,3 +55,6 @@
 Thumbs.db
 .idea/
 .vscode/
+
+# New consolidated manuscript PDF is rebuilt locally, not committed.
+/main2.pdf

@@ -1,15 +1,15 @@
-# NERO — NMI revision 2 (2026-12-11)
+# NERO: reproducibility assets for tex/main2.tex (2026-12-13)
 
-Main source: NERO_NMI_R2.tex. This revision develops the Shannon–McMillan–Breiman and Brudno interpretations of entropy rate before the empirical results. The paper uses a shared research-article layout for NMI and APS consideration. Historical manuscripts are unchanged. Confirm author declarations before submission.
+The active manuscript source is `tex/main2.tex` (repository root). The original R2 draft also resides here as a historical snapshot, and is not the active source. This revision develops the Shannon–McMillan–Breiman and Brudno interpretations of entropy rate before the empirical results. The paper uses a shared research-article layout for NMI and APS consideration. Historical manuscripts are unchanged. Confirm author declarations before submission.
 
 ## Build
 
 From the repository root:
 
 ```bash
-bash tex/NERO_NMI_R2/combined_figures/build_figures.sh
-cd tex/NERO_NMI_R2
-latexmk -pdf -interaction=nonstopmode -halt-on-error NERO_NMI_R2.tex
+bash paper_data/nero_manuscript/combined_figures/build_figures.sh
+cd tex
+latexmk -pdf -interaction=nonstopmode -halt-on-error main2.tex
 ```
 
 The consolidated manuscript is a single TeX source (plus bibliography and three locally compiled vector figure PDFs). The combined figure suite retains all original panels and adds two translation panels. It uses the frozen generated calibration, archive, synchronization and translation CSVs, regenerates the US-PD and theme-matched English plotting CSVs from the frozen score tables, and computes the translation confidence intervals and common-cutoff summaries from frozen per-pair outputs. No NERO or translation reruns are required. Figure 1 has five panels (synthetic validation and q selection); Figure 2 has five panels (archive, standardized and matched comparisons); Figure 3 has four panels (published and machine translations, translated matched differences and common-cutoff compression). All use the approved compact boxed-axis PGFPlots style. Tables S1 and S2 are retained inline. Earlier figure folders and standalone translation manuscript are retained for provenance but are not inputs to the main manuscript.
@@ -55,3 +55,9 @@ for cap in ('5', '10'):
 ## Outstanding
 
 Verify historic input settings, model/checkpoint provenance, author disclosures, and independent matched-genre/prompt validation. No temperature, coherence or frontier-capacity result is invented. The older supplementary methods are not imported wholesale because their old assumptions and cohorts conflict with the new evaluation; relevant PFSA derivation is integrated in calibration.tex.
+
+## Current versus historical files
+
+`tex/main2.tex` imports only the three PDFs produced by `combined_figures/build_figures.sh`; its bibliography is `tex/main2.bib`. The active plotting code is `combined_figures/{figure1,figure2,figure3}.tex` and `build_translation_panels.py`. The figure generator reads the committed calibration tables from `figure1/`, the synchronization diagnostics in `sync_figure/`, the pooled and standardized summaries from `figure2/data/`, and the US-PD/theme-matched source scores in `figure3/inputs/` (processed by `figure3/build_data.py`). Published/machine translation plotting coordinates are in `translation_figure/data/`; translation-pair summaries and French compression data reside in `results/cross_language_gutenberg/expanded/results/`.
+
+The remaining files here (`data/`, `figures/`, earlier `calibration.tex`, translation snippets and standalone figures) are preserved experimental and manuscript development records. They are **not inputs to the current consolidated manuscript build**. Do not delete them merely because they are not used in the final figures. The five branch-specific GitHub Actions workflows are archived outside the active workflow directory under `docs/archive/nero_translation_workflows_20261212/`.

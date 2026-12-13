@@ -3,14 +3,14 @@
 From the NERO repository root:
 
 ```bash
-bash tex/NERO_NMI_R2/figure2/build_figure2.sh
+bash paper_data/nero_manuscript/figure2/build_figure2.sh
 ```
 
 The script rebuilds the CSVs and writes `figure2.pdf` in this directory.
 It needs Python 3 and a local LaTeX installation with standalone, PGFPlots and
 optional Latin Modern fonts. No internet, API keys, raw text, model generation, or NERO runs
 are required. To regenerate the tables without LaTeX, run
-`python3 tex/NERO_NMI_R2/figure2/regenerate_summaries.py` from the repo root.
+`python3 paper_data/nero_manuscript/figure2/regenerate_summaries.py` from the repo root.
 With the committed plot tables already present, you can also run
 `pdflatex -interaction=nonstopmode -halt-on-error figure2.tex` in this directory.
 

@@ -1,6 +1,6 @@
 # Figure 3 — within-collection variation and paired fiction
 
-From the repository root run `bash tex/NERO_NMI_R2/figure3/build_figure3.sh`.
+From the repository root run `bash paper_data/nero_manuscript/figure3/build_figure3.sh`.
 Use `--csv-only` for the plotting tables. Python 3, pdfLaTeX, Latin Modern,
 standalone and PGFPlots 1.18 suffice. The script reads only the two tracked
 tables in inputs/ and regenerates data/ and figure3.pdf. It reproduces the
