@@ -25,10 +25,9 @@
 \end{axis}
 \heading{0}{4.95}{d}{Rank of \texttt{q}}
 \heading{7.65}{4.95}{e}{Predictability beyond \texttt{q}}
-\begin{axis}[paper,at={(1.1cm,.35cm)},width=5.45cm,height=3.95cm,ymin=0,ymax=40,xmin=.45,xmax=4.55,xtick={1,2,3,4},xticklabels={1st,2nd,3rd,Incomplete},ytick={0,10,20,30,40},ylabel={Documents},ymajorgrids,ybar,bar width=19pt,nodes near coords,nodes near coords style={font=\footnotesize\bfseries,text=ink}]
+\begin{axis}[paper,at={(1.1cm,.35cm)},width=5.45cm,height=3.95cm,ymin=0,ymax=40,xmin=.45,xmax=3.55,xtick={1,2,3},xticklabels={1st,2nd,3rd},ytick={0,10,20,30,40},ylabel={Documents},ymajorgrids,ybar,bar width=19pt,nodes near coords,nodes near coords style={font=\footnotesize\bfseries,text=ink}]
 \addplot[draw=none,fill=ink!78,bar shift=0pt,restrict x to domain=1:3] table[x=rank,y=count,col sep=comma]{data/ranks.csv};
-\addplot[draw=none,fill=slate!55,bar shift=0pt,restrict x to domain=4:4] table[x=rank,y=count,col sep=comma]{data/ranks.csv};
-\node[anchor=north east,align=right,font=\footnotesize\bfseries,text=ink] at (rel axis cs:.98,.94) {44 of 45 complete\\profiles rank 1 or 2};
+\node[anchor=north east,align=right,font=\footnotesize\bfseries,text=ink] at (rel axis cs:.98,.94) {44 of 45 rank\\first or second};
 \end{axis}
 \begin{axis}[paper,at={(8.75cm,.35cm)},width=8.35cm,height=3.95cm,xmin=.7,xmax=8.3,ymin=0,ymax=4.35,xtick={1,...,8},ytick={0,1,2,3,4},ylabel={Marginal entropy (bits)},xlabel={Character offset},ymajorgrids,legend style={at={(.97,.08)},anchor=south east}]
 \addplot[name path=qlo,draw=none,forget plot] table[x=offset,y=q25,col sep=comma]{data/offsets.csv};\addplot[name path=qhi,draw=none,forget plot] table[x=offset,y=q75,col sep=comma]{data/offsets.csv};\addplot[teal!15,forget plot] fill between[of=qlo and qhi];

@@ -15,11 +15,10 @@
 \hi{teal}{data/archive_human.csv}\hi{orange}{data/archive_ai.csv}
 \draw[slate!75,densely dashed] (axis cs:.33,4.5)--(axis cs:3.35,4.5);
 \end{axis}
-\heading{0}{12.05}{c}{Standardized 80,000-symbol windows}
-\begin{axis}[paper,at={(1.05cm,7.85cm)},width=16.0cm,height=3.55cm,xmin=-.5,xmax=7.5,ymin=.4,ymax=2.4,ytick={.5,1,1.5,2},xtick={0,...,7},xticklabels={{Gutenberg\\fiction\\30/30},{Gutenberg\\nonfiction\\30/30},{arXiv\\30/30},{GPT-4\\30/30},{GPT-4o\\30/30},{Claude 4\\30/30},{Gemini 2.5\\30/30},{GPT-5\\30/30}},xticklabel style={align=center,font=\fontsize{8}{9}\selectfont\bfseries\boldmath},ylabel={Bits per symbol},ymajorgrids]
+\heading{0}{12.05}{c}{Standardized English passages}
+\begin{axis}[paper,at={(1.05cm,7.85cm)},width=16.0cm,height=3.55cm,xmin=-.5,xmax=7.5,ymin=.4,ymax=2.4,ytick={.5,1,1.5,2},xtick={0,...,7},xticklabels={{Gutenberg\\fiction},{Gutenberg\\nonfiction},{arXiv},{GPT-4},{GPT-4o},{Claude 4},{Gemini 2.5},{GPT-5}},xticklabel style={align=center,font=\fontsize{8}{9}\selectfont\bfseries\boldmath},ylabel={Bits per symbol},ymajorgrids]
 \vi{teal}{data/standard_human.csv}\vi{orange}{data/standard_ai.csv}
 \draw[slate!75,densely dashed] (axis cs:2.5,.4)--(axis cs:2.5,2.4);
-\node[anchor=north east,font=\scriptsize\bfseries,text=ink] at (rel axis cs:.98,.97) {Scored / attempted: 240/240};
 \end{axis}
 \heading{0}{5.94}{d}{US public-domain texts}
 \heading{6.2}{5.94}{e}{Fiction paired by theme}
