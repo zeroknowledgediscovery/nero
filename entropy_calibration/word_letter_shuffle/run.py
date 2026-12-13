@@ -54,19 +54,21 @@ def main():
     p.add_argument("--symbols",type=int,default=0,help="0 = full book; otherwise take normalized prefix, ending at a whole word")
     p.add_argument("--prepare-only",action="store_true")
     a=p.parse_args()
-    if min(a.replicates,a.jobs,a.timeout)<1 or a.symbols<0:
+    if min(a.replicates,a.jobs,a.timeout)<1 or (a.symbols!=0 and a.symbols<80000):
         p.error("Invalid settings")
     a.out.mkdir(parents=True,exist_ok=True)
     files=a.out/"inputs"; files.mkdir(exist_ok=True)
     profiles=a.out/"profiles"; profiles.mkdir(exist_ok=True)
-    manifest=[]; jobs=[]; checks=[]
+    manifest=[]; jobs=[]; checks=[]; staged=[]
     for pg,title in BOOKS:
         path=a.archive/f"Guten_index{pg}.txt"
         raw=path.read_bytes()
         seq=normalize(raw.decode("utf-8-sig"),"gutenberg_text")
+        if len(seq)<80000 or (a.symbols and len(seq)<a.symbols):
+            raise ValueError(f"Insufficient source length: {path}")
         if a.symbols and len(seq)>a.symbols:
             seq=seq[:a.symbols].rsplit(" ",1)[0]
-        if len(seq)<80000 or "q" not in seq or set(seq)-set(" abcdefghijklmnopqrstuvwxyz"):
+        if "q" not in seq or set(seq)-set(" abcdefghijklmnopqrstuvwxyz"):
             raise ValueError(f"Ineligible normalized text: {path}")
         manifest.append(dict(pg=pg,title=title,source=str(path.resolve()),
                          source_sha256=digest(raw),normalized_sha256=digest(seq.encode()),
@@ -84,7 +86,7 @@ def main():
                 raise ValueError("Permutation unchanged")
             key=f"pg{pg}_{condition}_{rep}"
             b=text.encode("ascii")
-            atomic(files/(key+".txt"),b+b"\n")
+            staged.append((key,b+b"\n"))
             checks.append(dict(pg=pg,condition=condition,replicate=rep,
                        input_sha256=digest(b),symbols=len(b),q_count=text.count("q"),
                        unigram_entropy=unigram))
@@ -100,6 +102,8 @@ def main():
               normalization_sha256=sha(HERE.parent/"english"/"prepare_corpus.py"),
               books=manifest,seed=a.seed,replicates=a.replicates,symbols=a.symbols,
               letter_shuffle="globally permute letters; spaces fixed",flags=FLAGS))
+    for key, payload in staged:
+        atomic(files/(key+".txt"),payload)
     write_csv(a.out/"manifest.csv",manifest)
     write_csv(a.out/"perturbation_checks.csv",checks)
     if a.prepare_only:
