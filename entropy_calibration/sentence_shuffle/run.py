@@ -66,6 +66,12 @@ def tv(a, b):
         return None
     return .5 * sum(abs(a[c]/na-b[c]/nb) for c in a.keys() | b.keys())
 
+def boundary_fraction(units, anchor, depth):
+    # Upper bound on the fraction of anchors whose next depth symbols
+    # could encounter a changed sentence boundary (including final edge).
+    n = sum(u.count(anchor) for u in units)
+    return sum(u[-depth:].count(anchor) for u in units)/n if n else None
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("texts", nargs="+", type=Path, help="Raw Gutenberg text files (punctuation retained)")
@@ -112,7 +118,9 @@ def main():
                              source_sha256=digest(raw), normalized_sha256=digest(original.encode()),
                              symbols=len(original), sentences=len(units),
                              anchor_count=original.count(a.anchor),
-                             mean_sentence_symbols=st.mean(map(len,units))))
+                             mean_sentence_symbols=st.mean(map(len,units)),
+                             **{f"anchor_within_{d}_of_sentence_end":boundary_fraction(units,a.anchor,d)
+                                for d in (1,2,4,8,16,32,64)}))
         jobs.append((doc,"original",-1,original))
         for rep in range(a.replicates):
             seed = a.seed+100000*i+rep
