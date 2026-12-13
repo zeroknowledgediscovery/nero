@@ -54,7 +54,30 @@ For a published novel we lack the distribution over texts in Eq.~\eqref{eq:smb},
 A novel comes with no independently known entropy rate against which to check an estimate. We therefore test NERO on synthetic sources with a common rate and different patterns of dependence. For the human--model comparison, the archive spans six model families. Standardized passages provide a common encoding and length for five of these, and fiction paired by theme narrows the writing task for three. Published translations and a parallel machine translation experiment then let us compare different wordings of the same work across languages.
 
 \section{Results}
-\input{calibration.tex}
+
+
+\subsection{Recovering a common rate under different dependencies}
+We compared three binary sources with the same known entropy rate of \(2/3\) bits per symbol. A symmetric Markov chain places dependence between adjacent symbols. Two parity constructions place it across three symbols at different spacings. This design tests whether an estimator recovers the common rate as the location of the constraint changes.
+
+In the chain, the preceding bit is informative about the next. In the first parity process, two independent fair bits \(A,B\) determine a third, \(A\oplus B\). Each three-symbol block therefore admits four equally likely realizations. Interleaving two independent copies separates the members of each triplet without changing the number of free bits. Both parity sources have pairwise independent symbols. For all three sources, a repertoire carrying any fixed fraction of probability grows as \(2^{2n/3+o(n)}\) (Methods).
+
+With starting words of up to ten symbols, NERO gave median estimates of 0.658, 0.641 and 0.686 bits per symbol for the chain, adjacent parity and interleaved parity, respectively, at one million symbols (Fig.~\ref{fig:calibration}a). In the same order, the median compressed lengths were 0.757, 0.897 and 0.948 bits per symbol for gzip and 0.775, 0.887 and 0.949 for XZ. The largest discrepancy occurred where individual symbols gave no pairwise evidence of the constraint and the members of a triplet were separated.
+
+At one million symbols, the five-symbol rule selected a word of length five on each of the 100 interleaved paths. The ten-symbol rule selected a word of length nine on all 100 and reduced the absolute error in every case. The median estimate fell from 0.822 to 0.686. The first path illustrates why word length matters.
+
+Write \texttt{a} for zero and \texttt{b} for one. The selected word \texttt{baabbaaab} has \texttt{abaa} in its even positions. The next symbol belongs to that same component sequence. Neither \texttt{aba} nor \texttt{baa} has even parity, ruling out two of the three possible triplet alignments. The final \texttt{aa} must begin a triplet, forcing the next symbol to be \texttt{a}. All 1,267 occurrences with a successor in the evaluation block obeyed this prediction. By contrast, the shorter word \texttt{bbaab} preceded \texttt{a} 13,151 times and \texttt{b} 28,518 times. Although the longer word fixes one transition, uncertainty returns along its continuations. NERO estimated 0.690 bits per symbol from that starting word and 0.822 from the shorter one.
+
+Adding fair and biased independent sources gave five controls with 100 paths each. At one million symbols the ten-symbol rule recovered the known rate within 0.05 bits per symbol on 464 of 500 blocks (92.8\%). The five-symbol rule recovered 400 (80.0\%), missing all interleaved blocks. Each compressor recovered 100 (20.0\%), all from the fair independent source (Fig.~\ref{fig:calibration}b). NERO used two disjoint blocks to select its starting word before scoring a third. Each compressor saw only the evaluation block.
+
+At 50,000 symbols the shorter rule recovered more blocks (77.0\% versus 67.2\%). The longer rule had lower mean absolute error on scored blocks at every length but insufficient support on 38 of the shortest blocks and nine of the longest (Fig.~\ref{fig:calibration}c). At one million symbols, restricting the comparison to the 491 blocks scored by all methods gave mean absolute errors of 0.021 and 0.031 bits per symbol for the ten- and five-symbol rules, respectively, and 0.132 and 0.139 for gzip and XZ.
+
+\begin{figure}[!ht]
+  \centering
+\includegraphics[width=\linewidth]{figure1/figure1.pdf}
+\caption{\textbf{Equal entropy rates can yield different compressed lengths.}
+(a) Black lines mark analytical rates. Symbols show medians over scored blocks. NERO labels give the maximum starting word length. gzip and XZ operate on bit-packed sequences. (b) Percentage of 500 evaluation blocks per length within 0.05 bits per symbol of the target, counting unsupported estimates as failures. The compressor curves coincide except at 100,000 symbols. (c) Mean absolute error over each method's scored blocks. Block lengths are nested within paths.}\label{fig:calibration}
+\end{figure}
+
 
 \subsection{The human reference changes the apparent complexity gap}
 We analyzed 5,465 human and 2,892 model-generated documents from four collections and six model families (Supplementary Table~\ref{tab:coverage}). The median document estimate was 0.783 bits per symbol for human texts and 0.697 for model outputs (Fig.~\ref{fig:rates}a). This pooled difference of 0.086 depends on the composition of the archive. Gutenberg accounts for 86.5\% of the human records. The arXiv median (1.152) exceeded that of the larger Gutenberg sample (0.776, 4,728 texts) by 0.376 bits per symbol.
@@ -63,7 +86,7 @@ Pooling the texts within each model family gave six medians below both the poole
 
 We next held encoding, starting context and length fixed for 240 texts, taking 80,000 normalized characters from the start of each (Fig.~\ref{fig:rates}c). Gutenberg fiction and nonfiction had similar medians (1.038 and 1.033). GPT-4o (0.885), Claude Sonnet~4 (0.871), Gemini~2.5 Pro (0.848) and GPT-5 (0.831) all scored below both human groups. GPT-4 scored 1.077. The standardized samples differ from the full archive in composition as well as protocol. Supplementary Table~\ref{tab:letters} reports how these contrasts vary across starting letters.
 
-\begin{figure}[tbp]\centering
+\begin{figure}[!ht]\centering
 \includegraphics[width=\linewidth]{figure2/figure2.pdf}
 \caption{\textbf{Pooled and source-specific NERO estimates.} (a) Each bin gives the percentage of all human or all model-generated texts. A further 158 human texts fall at or above the upper limit of 1.5 bits per symbol. All model outputs fall below it. (b) Estimates for the 13 source samples on a logarithmic scale. For GPT-4 and GPT-4o, the earlier samples and the API samples are shown separately. LOC PD denotes the Library of Congress public-domain collection. (c) Estimates from 80,000-symbol prefixes. Counts give the number of texts with an estimate and the number sampled. Points in b and c mark medians. Thick bars span the interquartile range and thin bars the 5th to 95th percentiles.}\label{fig:rates}
 \end{figure}
@@ -75,13 +98,49 @@ To ask whether a human--model difference persists within a narrower task, we pai
 
 Both themes contributed to each contrast. In romance and speculative fiction, respectively, the differences were \(+0.267\) and \(+0.143\) for GPT-4o and \(+0.069\) and \(+0.088\) for GPT-5. For GPT-4, only 4 of 12 pairs had a higher Gutenberg score. Both theme means were negative (\(-0.121\) and \(-0.043\)), but the overall interval included zero (mean \(-0.088\), interval \(-0.186\) to \(+0.007\)). The smaller sample leaves the direction of this contrast uncertain.
 
-\begin{figure}[tbp]\centering
+\begin{figure}[!ht]\centering
 \includegraphics[width=\linewidth]{figure3/figure3.pdf}
 \caption{\textbf{Within-collection variation and paired differences in fiction.} Both panels use one random 80,000-symbol crop per cutoff. (a) Points represent individual US-PD texts grouped by catalog title. Open circles mark medians and bars span the interquartile range. (b) Each dot shows one Gutenberg score minus its paired model score. Positive differences indicate a higher estimated information rate in the Gutenberg novel. Open diamonds mark theme means. Filled diamonds show the mean over all pairs for each generator, with 95\% bootstrap intervals conditional on pair selection and crop draws. GPT-4o and GPT-5 share the same 48 books, of which 12 also appear in the GPT-4 comparison.}\label{fig:matched}
 \end{figure}
-\FloatBarrier
 
-\input{translation_results.tex}
+\subsection{French and German translations shift NERO estimates in opposite directions}
+We paired published French and German translations with English editions of the same works. For each pair, we used NERO to estimate entropy rate from recurring character sequences and divided the translation's estimate by the English estimate. A ratio above one indicates a higher estimate per normalized character in translation.
+
+Across 65 French editions, 62 scored above their English counterparts. The median paired ratio was 1.47 (interquartile range 1.36--1.61). All 19 German editions scored below their English counterparts, with a median ratio of 0.86 (0.82--0.89; Fig.~\ref{fig:translations}a). The largest of the three French reversals was \emph{The Mysteries of Udolpho} (ratio 0.89). On a second draw of passages every work remained on the same side of one, with median ratios of 1.46 for French and 0.85 for German. The ratios within works agree in direction with the contrasts between independently sampled Gutenberg collections (Table~\ref{tab:languages}).
+
+\input{translation_machine_results.tex}
+
+All 322 machine translations into French were longer than their English sources after normalization (median increase, 10.6\%). On the same fixed-length windows used for NERO, gzip and XZ typically used fewer bits per character in French. The median French-to-English ratios were 0.976 for gzip and 0.979 for XZ in the published editions. In the machine translations, the corresponding ratios were 0.959 and 0.965. Restricting all three measures to windows with usable NERO estimates in both languages preserved these directions.
+
+\begin{figure}[!ht]\centering
+\includegraphics[width=\linewidth]{translation_figure/translation_figure.pdf}
+\caption{\textbf{NERO estimates for translations of English fiction.} Each ratio compares a translation with its own English source. The dashed line marks equal rates. (a) Points represent 65 published French editions and 19 published German editions. (b) A common machine translation procedure was applied to 78 Gutenberg passages and English outputs from GPT-4 (38), GPT-4o (73), GPT-5 (73), Claude Sonnet~4 (30) and Gemini~2.5 Pro (30). Diamonds and squares indicate the median within-work ratio and horizontal bars span the interquartile range. The horizontal scale is logarithmic. Paired 80,000-symbol windows were used in a and 60,000-symbol windows in b. Both sides of each French comparison used the starting letter \texttt{q}, and both sides of each German comparison used \texttt{v}.}\label{fig:translations}
+\end{figure}
+
+
+\begin{table}[!ht]
+\centering\singlespacing\small
+\caption{\textbf{NERO estimates in French and German relative to English.}
+Rates are in bits per normalized character. $R$ divides the target-language median by the English median. The final column gives the median of the within-work ratios. The French archive row summarizes full documents. The two German archive samples compare books matched by length. The paired estimates use the first draw of windows. The same 322 English passages supplied both machine translation comparisons.}
+\label{tab:languages}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+ & & \multicolumn{1}{c}{Texts} & \multicolumn{2}{c}{Median rate} & & Median\\
+\cmidrule(lr){4-5}
+Language & Sample & EN / target & EN & Target & $R$ & paired ratio\\
+\midrule
+French (\texttt{q}) & Archive & 4,565 / 50 & 0.775 & 1.109 & 1.430 & ---\\
+ & Published pairs & 65 / 65 & 0.961 & 1.417 & 1.474 & 1.468\\
+ & Machine translations & 322 / 322 & 0.834 & 1.333 & 1.599 & 1.580\\
+\addlinespace
+German (\texttt{v}) & Archive A & 12 / 12 & 2.061 & 1.700 & 0.824 & ---\\
+ & Archive B & 7 / 7 & 2.009 & 1.689 & 0.841 & ---\\
+ & Published pairs & 19 / 19 & 1.995 & 1.692 & 0.848 & 0.859\\
+ & Machine translations & 322 / 322 & 1.986 & 1.698 & 0.855 & 0.854\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{From population differences to individual documents}
 Among the 3,992 held-out texts scored by all three methods (2,666 human and 1,326 model-generated), using lower median NERO estimates to identify model outputs gave an area under the receiver operating characteristic curve (AUC) of 0.786. A classifier trained on the full NERO profile reached an AUC of 0.857. Binoculars \citep{Hans2024} achieved 0.966, exceeding the trained NERO classifier by 0.109 (95\% paired group-bootstrap interval, 0.097--0.120). In a separate experiment, a classifier trained without GPT-4 had an AUC of 0.547 when distinguishing GPT-4 outputs from human texts.

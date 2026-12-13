@@ -1,6 +1,4 @@
-\ifdefined\NEROStandaloneTranslation\else
 \subsection{French and German translations shift NERO estimates in opposite directions}
-\fi
 We paired published French and German translations with English editions of the same works. For each pair, we used NERO to estimate entropy rate from recurring character sequences and divided the translation's estimate by the English estimate. A ratio above one indicates a higher estimate per normalized character in translation.
 
 Across 65 French editions, 62 scored above their English counterparts. The median paired ratio was 1.47 (interquartile range 1.36--1.61). All 19 German editions scored below their English counterparts, with a median ratio of 0.86 (0.82--0.89; Fig.~\ref{fig:translations}a). The largest of the three French reversals was \emph{The Mysteries of Udolpho} (ratio 0.89). On a second draw of passages every work remained on the same side of one, with median ratios of 1.46 for French and 0.85 for German. The ratios within works agree in direction with the contrasts between independently sampled Gutenberg collections (Table~\ref{tab:languages}).
@@ -9,11 +7,32 @@ Across 65 French editions, 62 scored above their English counterparts. The media
 
 All 322 machine translations into French were longer than their English sources after normalization (median increase, 10.6\%). On the same fixed-length windows used for NERO, gzip and XZ typically used fewer bits per character in French. The median French-to-English ratios were 0.976 for gzip and 0.979 for XZ in the published editions. In the machine translations, the corresponding ratios were 0.959 and 0.965. Restricting all three measures to windows with usable NERO estimates in both languages preserved these directions.
 
-\begin{figure}[!htbp]\centering
+\begin{figure}[!ht]\centering
 \includegraphics[width=\linewidth]{translation_figure/translation_figure.pdf}
 \caption{\textbf{NERO estimates for translations of English fiction.} Each ratio compares a translation with its own English source. The dashed line marks equal rates. (a) Points represent 65 published French editions and 19 published German editions. (b) A common machine translation procedure was applied to 78 Gutenberg passages and English outputs from GPT-4 (38), GPT-4o (73), GPT-5 (73), Claude Sonnet~4 (30) and Gemini~2.5 Pro (30). Diamonds and squares indicate the median within-work ratio and horizontal bars span the interquartile range. The horizontal scale is logarithmic. Paired 80,000-symbol windows were used in a and 60,000-symbol windows in b. Both sides of each French comparison used the starting letter \texttt{q}, and both sides of each German comparison used \texttt{v}.}\label{fig:translations}
 \end{figure}
-\ifdefined\NEROStandaloneTranslation\else
-\input{translation_language_table.tex}
-\FloatBarrier
-\fi
+
+
+\begin{table}[!ht]
+\centering\singlespacing\small
+\caption{\textbf{NERO estimates in French and German relative to English.}
+Rates are in bits per normalized character. $R$ divides the target-language median by the English median. The final column gives the median of the within-work ratios. The French archive row summarizes full documents. The two German archive samples compare books matched by length. The paired estimates use the first draw of windows. The same 322 English passages supplied both machine translation comparisons.}
+\label{tab:languages}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+ & & \multicolumn{1}{c}{Texts} & \multicolumn{2}{c}{Median rate} & & Median\\
+\cmidrule(lr){4-5}
+Language & Sample & EN / target & EN & Target & $R$ & paired ratio\\
+\midrule
+French (\texttt{q}) & Archive & 4,565 / 50 & 0.775 & 1.109 & 1.430 & ---\\
+ & Published pairs & 65 / 65 & 0.961 & 1.417 & 1.474 & 1.468\\
+ & Machine translations & 322 / 322 & 0.834 & 1.333 & 1.599 & 1.580\\
+\addlinespace
+German (\texttt{v}) & Archive A & 12 / 12 & 2.061 & 1.700 & 0.824 & ---\\
+ & Archive B & 7 / 7 & 2.009 & 1.689 & 0.841 & ---\\
+ & Published pairs & 19 / 19 & 1.995 & 1.692 & 0.848 & 0.859\\
+ & Machine translations & 322 / 322 & 1.986 & 1.698 & 0.855 & 0.854\\
+\bottomrule
+\end{tabular}
+\end{table}

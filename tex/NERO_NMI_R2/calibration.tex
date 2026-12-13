@@ -13,9 +13,9 @@ Adding fair and biased independent sources gave five controls with 100 paths eac
 
 At 50,000 symbols the shorter rule recovered more blocks (77.0\% versus 67.2\%). The longer rule had lower mean absolute error on scored blocks at every length but insufficient support on 38 of the shortest blocks and nine of the longest (Fig.~\ref{fig:calibration}c). At one million symbols, restricting the comparison to the 491 blocks scored by all methods gave mean absolute errors of 0.021 and 0.031 bits per symbol for the ten- and five-symbol rules, respectively, and 0.132 and 0.139 for gzip and XZ.
 
-\begin{figure}[tbp]\centering
+\begin{figure}[!ht]
+  \centering
 \includegraphics[width=\linewidth]{figure1/figure1.pdf}
 \caption{\textbf{Equal entropy rates can yield different compressed lengths.}
 (a) Black lines mark analytical rates. Symbols show medians over scored blocks. NERO labels give the maximum starting word length. gzip and XZ operate on bit-packed sequences. (b) Percentage of 500 evaluation blocks per length within 0.05 bits per symbol of the target, counting unsupported estimates as failures. The compressor curves coincide except at 100,000 symbols. (c) Mean absolute error over each method's scored blocks. Block lengths are nested within paths.}\label{fig:calibration}
 \end{figure}
-\FloatBarrier
