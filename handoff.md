@@ -982,3 +982,8 @@ Author explicitly rejected mentioning synchronization or the specific anchor in 
 ## Abstract length detail removed (2026-12-13)
 
 Author requested that the 80,000-character window length also be omitted from the abstract. [a5d9ee29](https://github.com/zeroknowledgediscovery/nero/commit/a5d9ee2916ba3bbacf4f5c30edbfdcff60745b63) substitutes 'In length-matched comparisons' while retaining all estimates and the exact protocol in the main text and Methods. Author may consider a future passage-length sensitivity rerun at multiple window lengths; this is deferred, not an approved experiment or submission prerequisite. Prefer a fixed common eligible cohort and otherwise unchanged normalization, anchor and scoring settings to isolate length effects; distinguish existing synthetic length calibration from natural-language length sensitivity. No reruns or other manuscript changes; source readback verified, PDF not rebuilt.
+
+
+## Abstract acronym definition (2026-12-13)
+
+[d5927547](https://github.com/zeroknowledgediscovery/nero/commit/d5927547be692267b63ffaa22e03a2d33f56fe52) defines NERO at first mention in the abstract using the existing Introduction terminology: Nonparametric, learning-free Entropy-Rate Oracle (NERO). Retains all findings and the previous omission of synchronization and window length from the abstract. Source readback verified; no other manuscript changes or PDF rebuild.
