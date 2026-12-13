@@ -7,13 +7,13 @@ Across 65 French editions, 62 scored above their English counterparts. The media
 
 All 322 machine translations into French were longer than their English sources after normalization (median increase, 10.6\%). On the same fixed-length windows used for NERO, gzip and XZ typically used fewer bits per character in French. The median French-to-English ratios were 0.976 for gzip and 0.979 for XZ in the published editions. In the machine translations, the corresponding ratios were 0.959 and 0.965. Restricting all three measures to windows with usable NERO estimates in both languages preserved these directions.
 
-\begin{figure}[!ht]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=\linewidth]{translation_figure/translation_figure.pdf}
 \caption{\textbf{NERO estimates for translations of English fiction.} Each ratio compares a translation with its own English source. The dashed line marks equal rates. (a) Points represent 65 published French editions and 19 published German editions. (b) A common machine translation procedure was applied to 78 Gutenberg passages and English outputs from GPT-4 (38), GPT-4o (73), GPT-5 (73), Claude Sonnet~4 (30) and Gemini~2.5 Pro (30). Diamonds and squares indicate the median within-work ratio and horizontal bars span the interquartile range. The horizontal scale is logarithmic. Paired 80,000-symbol windows were used in a and 60,000-symbol windows in b. Both sides of each French comparison used the starting letter \texttt{q}, and both sides of each German comparison used \texttt{v}.}\label{fig:translations}
 \end{figure}
 
 
-\begin{table}[!ht]
+\begin{table}[!htbp]
 \centering\singlespacing\small
 \caption{\textbf{NERO estimates in French and German relative to English.}
 Rates are in bits per normalized character. $R$ divides the target-language median by the English median. The final column gives the median of the within-work ratios. The French archive row summarizes full documents. The two German archive samples compare books matched by length. The paired estimates use the first draw of windows. The same 322 English passages supplied both machine translation comparisons.}
