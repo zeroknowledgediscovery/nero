@@ -14,7 +14,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "expanded"))
-from common import ROOT, binary_check, digest, freeze, sha, read_csv, write_csv, atomic
+from common import digest, freeze, sha, read_csv, write_csv, atomic
 
 HISTORICAL_BLOB = "e263ad98841dfd38d263c5659f9b4770bb4c8ff7"
 ALPHABET = "abcdefghijklmnopqrstuvwxyz "
@@ -41,7 +41,9 @@ def main():
         len(set(a.books))!=len(a.books) or len(set(a.cutoffs))!=len(a.cutoffs)
         or any(not 0<=m<=40 for m in a.cutoffs)):
         p.error("Invalid settings")
-    binary = binary_check(a.binary)
+    binary = a.binary.expanduser().resolve()
+    if not binary.is_file() or not os.access(binary,os.X_OK):
+        raise RuntimeError(f"Not executable: {binary}")
     raw = binary.read_bytes()
     blob = hashlib.sha1(("blob %d\0"%len(raw)).encode()+raw).hexdigest()
     if blob!=HISTORICAL_BLOB and not a.allow_other_binary:
