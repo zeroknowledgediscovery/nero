@@ -1,22 +1,26 @@
 \documentclass[10pt]{article}
 \usepackage[margin=0.79in]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,microtype,booktabs,graphicx,placeins,setspace,flafter}
+\usepackage{lmodern,microtype,booktabs,graphicx,setspace}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
 \setlength{\parskip}{.3em}
 \setlength{\parindent}{0pt}
 \setcounter{secnumdepth}{0}
-\renewcommand{\topfraction}{.88}
-\renewcommand{\textfraction}{.08}
+\raggedbottom
+\renewcommand{\topfraction}{.9}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.1}
+\renewcommand{\floatpagefraction}{.65}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
 \newcommand{\NEROStandaloneTranslation}{}
 \begin{document}
 {\Large\bfseries Information rate in French and German translations of English fiction}\par
 \medskip
 {\normalsize Charles Ross Schmidt and Ishanu Chattopadhyay\hfill University of Kentucky}\par\medskip
 \input{translation_results.tex}
-\clearpage
-\input{translation_language_table.tex}
 \subsection*{Information per character}
 \input{translation_interpretation.tex}
 \input{translation_methods.tex}
