@@ -1,0 +1,70 @@
+name: NERO additional fiction translations
+on:
+  push:
+    branches: ['research/nero-translation-expansion-20261212']
+    paths:
+      - '.github/workflows/nero-extra-translations.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  translate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        target: [fr, de]
+        shard: [0, 1, 2, 3, 4, 5]
+    env:
+      TARGET: ${{ matrix.target }}
+      SHARD: ${{ matrix.shard }}
+      WORK: results/cross_language_gutenberg/expanded
+      PANEL: tex/NERO_NMI_R2/figure3/inputs/matched_q_scores.csv
+      OMP_NUM_THREADS: '3'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            bin
+            api_data_collection/generated_txt
+            results/cross_language_gutenberg/expanded
+            tex/NERO_NMI_R2/figure3/inputs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare local translation runtime
+        run: |
+          python -m pip install ctranslate2==4.9.2 sentencepiece==0.2.3 || python -m pip install 'ctranslate2>=4.4,<5' 'sentencepiece>=0.2,<0.3'
+          mkdir -p weights book-cache output
+          if [[ "$TARGET" == fr ]]; then pkg=translate-en_fr-1_9.argosmodel; else pkg=translate-en_de-1_3.argosmodel; fi
+          curl -fSL --retry 3 "https://argos-net.com/v1/$pkg" -o weights/package.zip || curl -fSL --retry 3 "https://data.argosopentech.com/argospm/v1/$pkg" -o weights/package.zip
+          sha256sum weights/package.zip | tee output/package.sha256
+          if [[ "$TARGET" == fr ]]; then expected=3a65ed83364f4e7b06e30f9dd823db1934899ed3ce839e63f46dc7b09dc797b4; else expected=6cd847f0c06c9c66013e6b0932e07fd54a6d90894659c02bf6c5247b72fb25b1; fi
+          echo "$expected  weights/package.zip" | sha256sum -c -
+          unzip -q weights/package.zip -d weights
+          python -m pip freeze > output/runtime.txt
+      - name: Stage all eligible additional sources
+        run: |
+          python "$WORK/frame.py" stage "$WORK/source_frame.csv" . book-cache output --batch additional --shard "$SHARD" --shards 6 --fetch-books
+      - name: Translate every eligible excerpt
+        run: |
+          model=$(dirname "$(find weights -name metadata.json -print -quit)")
+          python "$WORK/translate.py" output/inputs.csv "$model" output/translations --target "$TARGET" --threads 3
+      - name: Score the translated pairs with two independent crop draws
+        run: |
+          chmod +x bin/nero_new
+          python "$WORK/prepare.py" generated output output/scored --target "$TARGET"
+          python "$WORK/score.py" run output/scored/manifest.csv bin/nero_new output/scored --seeds 20261212 20261213 --jobs 4
+      - name: Preserve translated texts, input digests and eligibility
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: extra-${{ matrix.target }}-${{ matrix.shard }}
+          path: |
+            output
+            !output/scored/checkpoints
+          if-no-files-found: error
+          retention-days: 7

@@ -1,0 +1,26 @@
+name: Prepare NERO offline translation runtime
+on:
+  push:
+    branches: ['research/nero-translation-expansion-20261212']
+    paths: ['.github/workflows/nero-offline-kit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: results/cross_language_gutenberg/expanded
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python results/cross_language_gutenberg/expanded/fetch_runtime.py offline-runtime
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-runtime-linux-py312
+          path: offline-runtime
+          retention-days: 7
+          compression-level: 0
