@@ -1,6 +1,6 @@
 # NERO: reproducibility assets for tex/main2.tex (2026-12-13)
 
-The active manuscript source is `tex/main2.tex` (repository root). The original R2 draft also resides here as a historical snapshot, and is not the active source. This revision develops the Shannon–McMillan–Breiman and Brudno interpretations of entropy rate before the empirical results. The paper uses a shared research-article layout for NMI and APS consideration. Historical manuscripts are unchanged. Confirm author declarations before submission.
+The active manuscript source is `tex/main2.tex` (repository root). The original R2 manuscript is archived at `docs/manuscript_archive/NERO_NMI_R2_2026-12-13.tex` and is not the active source. This revision develops the Shannon–McMillan–Breiman and Brudno interpretations of entropy rate before the empirical results. The paper uses a shared research-article layout for NMI and APS consideration. Historical manuscripts are unchanged. Confirm author declarations before submission.
 
 ## Build
 

@@ -1,0 +1,4 @@
+# Regenerable Python bytecode and Jupyter checkpoints
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
