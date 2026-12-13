@@ -1152,3 +1152,8 @@ Expanded `tex/main2.bib` from 17 to 33 references in [`ce99fc09`](https://github
 ## Academic citation style (2026-12-13)
 
 Author requested that publication venues not be named in the scientific narrative. Manuscript commit `c4f90acbd5972fbf22ef553ca3de4da2b2acf18a` replaces the venue-led introduction of Kong et al. with a direct statement of its scientific finding and a conventional citation. The Introduction and Discussion retain both Kong citations. No other manuscript content, references, figures or data changed. NMI-07 remains closed; PDF not rebuilt.
+
+
+## Bibliography font encoding fix (2026-12-13)
+
+Author reported pdfLaTeX error Command `\k` unavailable in encoding OT1 at D{\k e}bowski in the bibliography. Added `\usepackage[T1]{fontenc}` immediately after documentclass in `tex/main2.tex` (commit `1eaf0259dbf2597f53bc4ddcda5912a1395e97e0`). Preserves author diacritics and all manuscript content. Local recompilation pending; NMI-09 remains open.
