@@ -987,3 +987,8 @@ Author requested that the 80,000-character window length also be omitted from th
 ## Abstract acronym definition (2026-12-13)
 
 [d5927547](https://github.com/zeroknowledgediscovery/nero/commit/d5927547be692267b63ffaa22e03a2d33f56fe52) defines NERO at first mention in the abstract using the existing Introduction terminology: Nonparametric, learning-free Entropy-Rate Oracle (NERO). Retains all findings and the previous omission of synchronization and window length from the abstract. Source readback verified; no other manuscript changes or PDF rebuild.
+
+
+## Abstract scientific narrative (2026-12-13)
+
+[485da5f5](https://github.com/zeroknowledgediscovery/nero/commit/485da5f5fca45e6751158a8ea9c08874564b9a30) replaces the incremental abstract edits with a complete 148-word narrative: scientific question, explicit introduction of NERO and its recurrence-based predictive insight, known-rate validation, independent agreement with Shannon, archival and controlled human/model contrasts, theme matching, opposite cross-language shifts and compressor disagreement, and the consequence for typical-repertoire growth under stationary ergodic assumptions. As directed, no anchor or window-length details in the abstract. To prioritize the methodological contribution within the word budget, individual published translation sample sizes remain in the Results rather than the abstract. Verified unchanged manuscript outside abstract and read back source blob. No new experiments or PDF rebuild.
