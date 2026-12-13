@@ -4,6 +4,8 @@
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
 \usepackage{setspace,lineno,microtype}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 \title{Entropy rate and the complexity\\of human and machine-generated prose}
 \author{Charles Ross Schmidt and Ishanu Chattopadhyay\\University of Kentucky\\Correspondence: \texttt{ishanu\_ch@uky.edu}}
 \date{}
@@ -272,9 +274,9 @@ We evaluated NERO at 41 minimum-frequency cutoffs from 0 through 40 (Eq.~\eqref{
 \label{sec:language-sync}
 For English prose, we retain \texttt{q} as a fixed single-character starting context. In probabilistic finite-state inference, symbolic derivatives near vertices of the probability simplex nominate candidate synchronization words \citep{NeroFractalNet2020,NeroDataSmashing2019}. The orthographic tendency for \texttt{q} to precede \texttt{u} motivates this choice independently of authorship. It does not imply that observing \texttt{q} identifies a unique predictive state.
 
-We examined all 26 letter anchors on the same 80,000-symbol prefixes of 50 English texts: 14 Gutenberg books, six arXiv articles and ten saved outputs from each of Claude Sonnet~4, Gemini~2.5 Pro and GPT-5. Passage eligibility depended on source availability and length, not NERO scores. We used the standardized English encoding and a budget of 200,000 candidate contexts, ranking only complete profiles (all 41 estimates positive). Of the 45 complete \texttt{q} profiles, 33 ranked lowest, 11 second and one third; only \texttt{j} and \texttt{z} ever scored lower on a window with a complete \texttt{q} profile. The five incomplete profiles had 30--38 anchors. Across all windows, 3,543 of 3,700 observed \texttt{q}s were followed by \texttt{u} (95.8\%); outside arXiv this was 2,967 of 2,971 (99.87\%).
+We examined all 26 letter anchors on the same 80,000-symbol prefixes of 50 English texts: 14 Gutenberg books, six arXiv articles and ten saved outputs from each of Claude Sonnet~4, Gemini~2.5 Pro and GPT-5. Passage eligibility depended on source availability and length, not NERO scores. We used the standardized English encoding and a budget of 200,000 candidate contexts, ranking only complete profiles (all 41 estimates positive). Of the 45 complete \texttt{q} profiles, 33 ranked lowest, 11 second and one third (Supplementary Fig.~\ref{fig:qsync}a); only \texttt{j} and \texttt{z} ever scored lower on a window with a complete \texttt{q} profile. The five incomplete profiles had 30--38 anchors. Across all windows, 3,543 of 3,700 observed \texttt{q}s were followed by \texttt{u} (95.8\%); outside arXiv this was 2,967 of 2,971 (99.87\%).
 
-The constraint extends beyond the first successor: we computed the empirical marginal entropy of the symbol at offsets 1--8 from the same eligible \texttt{q} positions, comparing each document with the median of 50 equal-count random draws of non-\texttt{q} positions. Median marginal entropies across the 50 texts at offsets 1, 2, 4 and 8 were 0.00, 1.50, 2.62 and 3.62 bits, versus 3.83, 3.82, 3.83 and 3.81 for the controls (Supplementary Table~\ref{tab:qoffset}). This is a diagnostic of local predictive constraint, not a NERO estimate with the first transition removed.
+The constraint extends beyond the first successor: we computed the empirical marginal entropy of the symbol at offsets 1--8 from the same eligible \texttt{q} positions, comparing each document with the median of 50 equal-count random draws of non-\texttt{q} positions. Median marginal entropies across the 50 texts at offsets 1, 2, 4 and 8 were 0.00, 1.50, 2.62 and 3.62 bits, versus 3.83, 3.82, 3.83 and 3.81 for the controls (Supplementary Fig.~\ref{fig:qsync}b). This is a diagnostic of local predictive constraint, not a NERO estimate with the first transition removed.
 
 We use a common anchor rather than minimizing over words separately for each document. Such minimization can favor highly repeated local spelling patterns: for example, 80 of 82 occurrences of \texttt{z} in the pilot window of \emph{Pride and Prejudice} belonged to variants of Elizabeth's name. The fixed anchor avoids this document-specific optimization and was not chosen to maximize human--model separation. The ranks and offset statistics motivate \texttt{q} as a standardized starting context, not as a proof that its estimate is closest to the true rate. The known-rate benchmarks assess finite-sample calibration separately; Supplementary Table~\ref{tab:letters} tests sensitivity of the human--model contrasts to all 26 letters on a larger sample.
 
@@ -308,6 +310,9 @@ The authors declare no competing interests.
 \endgroup
 \clearpage
 \section*{Supplementary Information}
+\setcounter{figure}{0}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theHfigure}{supp.\arabic{figure}}
 \setcounter{table}{0}
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\theHtable}{supp.\arabic{table}}
@@ -317,16 +322,11 @@ At one million symbols the mean absolute errors over all 500 bit-packed blocks w
 \subsection*{English synchronization diagnostics}
 The 50-document anchor study is a descriptive assessment of starting-context support and local predictability, distinct from the 240-document sensitivity analysis below. For the offset diagnostic we retained the same eligible anchors at every offset through eight characters, calculated the empirical entropy of the marginal symbol distribution at each offset, and summarized the document-level values by their median. The control uses the median of 50 equal-count draws from eligible non-\texttt{q} positions in each document. The underlying source manifest, per-letter profiles, ranks and offset values are available in the public analysis repository.
 
-\begin{table}[htbp]\centering
-\caption{\textbf{Predictive constraint following the English anchor.} Median empirical marginal entropy (bits) across 50 fixed-length English passages. The random control matches anchor counts within each document. These values are marginal symbol entropies at individual offsets, not entropy-rate estimates.}\label{tab:qoffset}
-\begin{tabular}{rrr}\toprule
-Offset (characters) & After \texttt{q} & Random anchors\\\midrule
-1 & 0.00 & 3.83\\
-2 & 1.50 & 3.82\\
-4 & 2.62 & 3.83\\
-8 & 3.62 & 3.81\\\bottomrule
-\end{tabular}
-\end{table}
+\begin{figure}[htbp]\centering
+\input{sync_figure/figureS1.tex}
+\caption{\textbf{Empirical motivation for a fixed English synchronization context.} (a) Rank of \texttt{q} among complete single-letter NERO profiles on 50 English passages of 80,000 normalized characters. Rank one denotes the lowest estimate; the five incomplete \texttt{q} profiles are shown separately. (b) Median empirical marginal symbol entropy at each of eight character offsets after \texttt{q}, compared with equal-count random non-\texttt{q} anchors; bars span the interquartile range across documents. The control is the median of 50 random draws per document. The rank and offset diagnostics concern support and local predictability, not error relative to a known source rate.}\label{fig:qsync}
+\end{figure}
+\FloatBarrier
 
 \subsection*{Sensitivity to the starting letter}
 We repeated the standardized prefix analysis for all 26 letters on the same 240 texts. For each letter, we took the median of positive finite estimates within each document and then the median across the 30 documents in each stratum. We subtracted each stratum median from the Gutenberg fiction median. The 26 contrasts share documents and are descriptive sensitivity checks. The paired fiction experiment uses different windows and was not repeated across letters.
