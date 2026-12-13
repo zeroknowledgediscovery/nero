@@ -15,7 +15,7 @@ cd tex/NERO_NMI_R2
 latexmk -lualatex -interaction=nonstopmode -halt-on-error NERO_NMI_R2.tex
 ```
 
-The manuscript includes the four locally built standalone PDFs. Keep the repository layout. The same PDF includes Supplementary Tables S1–S2 (anchor sensitivity and archive coverage) and brief evaluation methods after the references. Figure 2 reports all archive cohorts and the standardized prefixes. Figure 3 shows US-PD random windows and paired fiction, including separate theme means. pdfLaTeX with sufficient memory also works.
+The manuscript includes the four locally built standalone PDFs. Keep the repository layout. Supplementary Figure S1 is drawn inline using PGFPlots from tracked `sync_figure/ranks.csv` and `sync_figure/offsets.csv`; no extra figure PDF build is required. Regenerate these tables with `python3 sync_figure/build_data.py` from this directory if needed. The same PDF includes Supplementary Figure S1 (English synchronization diagnostics) and Tables S1–S2 (anchor sensitivity and archive coverage) and brief evaluation methods after the references. Figure 2 reports all archive cohorts and the standardized prefixes. Figure 3 shows US-PD random windows and paired fiction, including separate theme means. pdfLaTeX with sufficient memory also works.
 
 ## Published and machine translations
 
