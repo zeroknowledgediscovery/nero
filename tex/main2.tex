@@ -1,0 +1,409 @@
+% Active NERO manuscript. Build from repository root with bash tex/build_main2.sh
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,graphicx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{setspace,lineno,microtype}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+% Permit floats to share pages with text rather than forcing section breaks.
+\raggedbottom
+\renewcommand{\topfraction}{.9}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.1}
+\renewcommand{\floatpagefraction}{.65}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\title{Entropy rate and the complexity\\of human and machine-generated prose}
+\author{Charles Ross Schmidt and Ishanu Chattopadhyay\\University of Kentucky\\Correspondence: \texttt{ishanu\_ch@uky.edu}}
+\date{}
+\begin{document}
+\maketitle
+%\doublespacing
+\linenumbers
+\begin{abstract}
+Shannon estimated that English carries roughly one bit of information per character, far below the nearly five bits permitted by its alphabet. Language models now produce remarkably fluent prose, but do they reproduce the statistical complexity of human writing? We introduce the Nonparametric, learning-free Entropy-Rate Oracle (NERO), which estimates entropy rate by reconstructing predictive structure from recurrent sequences without fitting a language model. On synthetic sources with known rates and different dependencies, NERO recovered the target within 0.05 bits per symbol in 92.8% of the longest evaluation blocks, compared with 20% for gzip or XZ. Applied to Gutenberg fiction and nonfiction, NERO yielded medians of 1.038 and 1.033 bits per character, close to Shannon's independent estimate. Across 8,357 archived texts (5,465 human and 2,892 model-generated), the respective median estimates were 0.783 and 0.697 bits per character. In length-matched comparisons, GPT-5 (0.831), Gemini 2.5 Pro (0.848), Claude Sonnet 4 (0.871) and GPT-4o (0.885) scored below Gutenberg fiction (1.038) and nonfiction (1.033), while GPT-4 scored 1.077 bits per character. Pairing fiction by theme retained human-minus-model differences of 0.205 bits per character for GPT-4o and 0.078 for GPT-5. To distinguish the influence of linguistic expression from that of narrative content, we next compared translations of the same works. NERO estimates increased in 62 of 65 published French translations (median French-to-English ratio 1.468), but decreased in all 19 German translations (median ratio 0.859). Machine translation of 322 English passages from human authors and five model families reproduced these opposing patterns: 306 French versions had higher estimates (median ratio 1.580) and 319 German versions had lower estimates (0.854). After translation, the mean Gutenberg-minus-GPT-4o differences were 0.160 bits per character in French and 0.077 in German; the corresponding GPT-5 differences were 0.074 and 0.039. Yet on common French--English windows, gzip and XZ gave ratios of 0.959 and 0.965, respectively, opposite to NERO's 1.577. These paired results reveal strong language-dependent shifts in the statistical structure resolved by NERO even when narrative content is held approximately fixed, while retaining differences associated with human versus model generation. The opposite compressor results demonstrate that practical code lengths and recurrence-based estimation capture different dependencies. Because the entropy rate of a stationary ergodic source governs the exponential growth of its typical-sequence repertoire, measuring these structures provides a route beyond fluency and semantic content to the statistical complexity of generative language.
+\end{abstract}
+
+\section{Introduction}
+Shannon's 1948 approximations to English ranged from independent random letters to words sampled according to observed word-pair frequencies. The latter already produced recognizable phrases \citep[Sec.~3]{Shannon1948}. He also estimated how much the statistical structure of English reduced its information content. Considering dependencies spanning up to about eight letters, he put the redundancy of ordinary English at roughly 50\%. One empirical check he described was to remove letters from a passage and ask a reader to restore them \citep[Sec.~7]{Shannon1948}. Modern language models can sustain fluent English prose for many pages. Do those passages also reproduce the information rate of human writing?
+
+Shannon returned to the measurement in 1951. Readers guessed letters in unfamiliar passages using the preceding text, with as many as 100 characters of context. From the number of guesses needed to identify each letter, he derived bounds suggesting a rate of about one bit per character for literary English, with the space counted as a 27th symbol \citep{Shannon1951}. Subsequent studies estimated the rate using sequential gambling and repeated substrings \citep{CoverKing1978,Kontoyiannis1998}. We retain the 26 letters and the space in our standardized comparisons and use the recurring sequences in each text to estimate the rate in bits per normalized character.
+
+Previous work on language models has examined the entropy rates of their predictive distributions and the diversity of stories written with AI assistance \citep{Braverman2020,Doshi2024}. Our comparison concerns the sequential information rate of prose under the sampled writing conditions, and its implications for the repertoire of typical sequences. At a given passage length, how many distinct sequences are needed to account for 90\% of its output probability? For the ergodic sources he studied, Shannon showed that the entropy rate sets the exponential growth rate of this count \citep[Theorem~4]{Shannon1948}. The empirical challenge is to estimate that growth rate from the texts that were written.
+
+\subsection*{From typical sequences to algorithmic complexity}
+Let \(X_1^n\) denote a random block of \(n\) symbols from a stationary source \(P\) on a finite alphabet. Its block entropy \(H_P(X_1^n)\) averages the information \(-\log_2 P(X_1^n)\) over all such blocks. Shannon denoted the block entropy per symbol by \(G_n=H_P(X_1^n)/n\) \citep[Theorem~5]{Shannon1948}. Its limit \(h(P)=\lim_{n\to\infty}G_n\) is the source's entropy rate \citep{CoverThomas}. If the source is also ergodic, the Shannon--McMillan--Breiman theorem \citep{Shannon1948,McMillan1953,Breiman1957,CoverThomas} gives the following convergence along almost every realization.
+\begin{equation}
+ -\frac{1}{n}\log_2 P(X_1^n) \longrightarrow h(P)
+ \quad\text{almost surely}.
+ \label{eq:smb}
+\end{equation}
+In particular, almost every realization satisfies \(P(X_1^n)=2^{-nh(P)+o(n)}\).
+
+To quantify the size of this repertoire, let \(M_P(n,\delta)\) be the fewest length-\(n\) strings carrying probability at least \(1-\delta\), for any fixed \(0<\delta<1\). Let \(K(x)\) be the length in bits of the shortest self-delimiting program that outputs \(x\) on a fixed universal machine. The typical-set consequence of Eq.~\eqref{eq:smb} and Brudno's theorem \citep{Brudno1983,LiVitanyi} give two interpretations of the same rate.
+\begin{equation}
+ \underbrace{\lim_{n\to\infty}\frac{\log_2 M_P(n,\delta)}{n}}_{\text{growth of the typical repertoire}}
+ = h(P) =
+ \underbrace{\lim_{n\to\infty}\frac{K(X_1^n)}{n}}_{\text{description length per symbol}}
+ \quad\text{almost surely}.
+ \label{eq:two}
+\end{equation}
+The left side concerns a collection of possible outputs. The right side concerns a single typical realization. For two such sources \(P\) and \(Q\) on a common alphabet, a rate difference \(\Delta h=h(P)-h(Q)\) implies
+\begin{equation}
+ \frac{M_P(n,\delta)}{M_Q(n,\delta)}=2^{n\Delta h+o(n)}.
+ \label{eq:ratio}
+\end{equation}
+Thus even a small positive rate difference has an exponential consequence for the number of typical outputs needed to cover the same probability mass.
+
+We use \emph{output complexity rate} for this common limit. Its units refer to the chosen alphabet. The source includes the writing task and, for a language model, its sampling conditions. The connection between a single typical realization and a repertoire is a property of the stipulated ergodic source, not an identification of within-passage predictability with diversity across arbitrary prompts. A short program that draws independent fair bits can produce a sequence requiring nearly one bit per symbol to describe. The program's own description length and the memory needed to predict its output are separate quantities \citep{Crutchfield1997}.
+
+\subsection*{Estimating the rate from observed sequences}
+For a published novel we lack the distribution over texts in Eq.~\eqref{eq:smb}, and the shortest program for an arbitrary sequence is uncomputable in general. Our Nonparametric, learning-free Entropy-Rate Oracle (NERO) estimates the source rate from recurrences within the sequence. Starting from an observed word, it follows its continuations and groups contexts with similar distributions of the following symbol \citep{NeroFractalNet2020,NeroDataSmashing2019}. Occurrence counts determine how much each group contributes to the estimate (Methods).
+
+Our validation separates two questions. Synthetic sources with analytically specified rates test whether the estimator recovers information that is obscured by different patterns of dependence. For natural language, Shannon's reader experiments provide an independent empirical reference obtained by exploiting linguistic knowledge rather than counting recurrences. The two checks are complementary: a fitted stochastic approximation to English would have a known rate for that approximation, not for English itself. For the human--model comparison, the archive spans six model families. Standardized passages provide a common encoding and length for five of these, and fiction paired by theme narrows the writing task for three. Published translations and a parallel machine translation experiment then let us compare different wordings of the same work across languages.
+
+\section{Results}
+
+
+\subsection{Recovering a common rate under different dependencies}
+We compared three binary sources with the same known entropy rate of \(2/3\) bits per symbol. A symmetric Markov chain places dependence between adjacent symbols. Two parity constructions place it across three symbols at different spacings. This design tests whether an estimator recovers the common rate as the location of the constraint changes.
+
+In the chain, the preceding bit is informative about the next. In the first parity process, two independent fair bits \(A,B\) determine a third, \(A\oplus B\). Each three-symbol block therefore admits four equally likely realizations. Interleaving two independent copies separates the members of each triplet without changing the number of free bits. Both parity sources have pairwise independent symbols. For all three sources, a repertoire carrying any fixed fraction of probability grows as \(2^{2n/3+o(n)}\) (Methods).
+
+With starting words of up to ten symbols, NERO gave median estimates of 0.658, 0.641 and 0.686 bits per symbol for the chain, adjacent parity and interleaved parity, respectively, at one million symbols (Fig.~\ref{fig:calibration}a). In the same order, the median compressed lengths were 0.757, 0.897 and 0.948 bits per symbol for gzip and 0.775, 0.887 and 0.949 for XZ. The largest discrepancy occurred where individual symbols gave no pairwise evidence of the constraint and the members of a triplet were separated.
+
+At one million symbols, the five-symbol rule selected a word of length five on each of the 100 interleaved paths. The ten-symbol rule selected a word of length nine on all 100 and reduced the absolute error in every case. The median estimate fell from 0.822 to 0.686. The first path illustrates why word length matters.
+
+Write \texttt{a} for zero and \texttt{b} for one. The selected word \texttt{baabbaaab} has \texttt{abaa} in its even positions. The next symbol belongs to that same component sequence. Neither \texttt{aba} nor \texttt{baa} has even parity, ruling out two of the three possible triplet alignments. The final \texttt{aa} must begin a triplet, forcing the next symbol to be \texttt{a}. All 1,267 occurrences with a successor in the evaluation block obeyed this prediction. By contrast, the shorter word \texttt{bbaab} preceded \texttt{a} 13,151 times and \texttt{b} 28,518 times. Although the longer word fixes one transition, uncertainty returns along its continuations. NERO estimated 0.690 bits per symbol from that starting word and 0.822 from the shorter one.
+
+Adding fair and biased independent sources gave five controls with 100 paths each. At one million symbols the ten-symbol rule recovered the known rate within 0.05 bits per symbol on 464 of 500 blocks (92.8\%). The five-symbol rule recovered 400 (80.0\%), missing all interleaved blocks. Each compressor recovered 100 (20.0\%), all from the fair independent source (Fig.~\ref{fig:calibration}b). NERO used two disjoint blocks to select its starting word before scoring a third. Each compressor saw only the evaluation block.
+
+At 50,000 symbols the shorter rule recovered more blocks (77.0\% versus 67.2\%). The longer rule had lower mean absolute error on scored blocks at every length but insufficient support on 38 of the shortest blocks and nine of the longest (Fig.~\ref{fig:calibration}c). At one million symbols, restricting the comparison to the 491 blocks scored by all methods gave mean absolute errors of 0.021 and 0.031 bits per symbol for the ten- and five-symbol rules, respectively, and 0.132 and 0.139 for gzip and XZ.
+
+\subsection{Empirical motivation for the English synchronization context}
+The synthetic benchmarks motivate a search for informative starting contexts. In English prose we use a common, orthographically motivated starting letter, \texttt{q} (Methods). A separate diagnostic across all 26 letters in 50 passages examines both the relative ranking of the resulting NERO profiles and the predictive constraint following this letter. Of the 45 complete \texttt{q} profiles, 33 ranked lowest, 11 second and one third (Fig.~\ref{fig:calibration}d); only \texttt{j} and \texttt{z} ever scored lower on a window with a complete \texttt{q} profile. The five incomplete profiles had 30--38 anchors. Across all windows, 3,543 of 3,700 observed \texttt{q}s were followed by \texttt{u} (95.8\%); outside arXiv this was 2,967 of 2,971 (99.87\%).
+
+The reduction in marginal symbol entropy extends beyond the immediate successor. Median marginal entropies across the 50 texts at offsets 1, 2, 4 and 8 were 0.00, 1.50, 2.62 and 3.62 bits, versus 3.83, 3.82, 3.83 and 3.81 for the controls (Fig.~\ref{fig:calibration}e). This is a diagnostic of local predictive constraint, not a NERO estimate with the first transition removed. These diagnostics motivate the fixed anchor used below. The low uncertainty at the first successor is evidence of an informative starting context, not the quantity reported as the rate; NERO follows subsequent continuations (Methods). The diagnostics do not by themselves establish unbiased recovery of the global entropy rate.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth,height=.80\textheight,keepaspectratio]{../paper_data/nero_manuscript/combined_figures/figure1.pdf}
+\caption{\textbf{Validation of NERO and the choice of synchronization context.}
+(a) Black lines mark analytical rates for five synthetic processes. Symbols show medians over scored blocks. NERO labels give the maximum starting word length. gzip and XZ operate on bit-packed sequences. (b) Percentage of 500 evaluation blocks per length within 0.05 bits per symbol of the target, counting unsupported estimates as failures. The compressor curves coincide except at 100,000 symbols. (c) Mean absolute error over each method's scored blocks. Block lengths are nested within paths. (d) Rank of \texttt{q} among complete single-letter NERO profiles on 50 English passages of 80,000 normalized characters. Rank one denotes the lowest estimate; the five incomplete \texttt{q} profiles are shown separately. (e) Median marginal symbol entropy at offsets one through eight after \texttt{q} and after equal-count random non-\texttt{q} anchors. Shading spans the interquartile range across documents; the control is the median of 50 draws per document. Panels d and e assess support and local predictability, not error relative to a known source rate.}\label{fig:calibration}
+\end{figure}
+
+
+\subsection{The human reference changes the apparent complexity gap}
+We analyzed 5,465 human and 2,892 model-generated documents from four collections and six model families (Supplementary Table~\ref{tab:coverage}). The median document estimate was 0.783 bits per symbol for human texts and 0.697 for model outputs (Fig.~\ref{fig:rates}a). This pooled difference of 0.086 depends on the composition of the archive. Gutenberg accounts for 86.5\% of the human records. The arXiv median (1.152) exceeded that of the larger Gutenberg sample (0.776, 4,728 texts) by 0.376 bits per symbol.
+
+Pooling the texts within each model family gave six medians below both the pooled human median (0.783) and the Gutenberg median (0.776). The family medians were 0.533 for GPT-3.5, 0.751 for GPT-4, 0.657 for GPT-4o, 0.738 for GPT-5, 0.716 for Claude Sonnet~4 and 0.673 for Gemini~2.5 Pro, in bits per symbol. The distributions overlapped. The 50 GPT-4 texts collected through the application programming interface (API), for example, had a median of 0.769, close to that of Gutenberg (Fig.~\ref{fig:rates}b).
+
+We next held encoding, starting context and length fixed for 240 texts, taking 80,000 normalized characters from the start of each (Fig.~\ref{fig:rates}c). Gutenberg fiction and nonfiction had similar medians (1.038 and 1.033). GPT-4o (0.885), Claude Sonnet~4 (0.871), Gemini~2.5 Pro (0.848) and GPT-5 (0.831) all scored below both human groups. GPT-4 scored 1.077. The standardized samples differ from the full archive in composition as well as protocol. Supplementary Table~\ref{tab:letters} reports how these contrasts vary across starting letters.
+
+
+\subsection{Contrasts within collections and literary themes}
+Within a single collection, differences in how texts were produced can accompany large differences in estimated rate. Among 89 US public-domain (US-PD) texts sampled using random windows, the 19 titles indicating transcripts or oral histories had a median of 1.923 bits per symbol (interquartile range 0.944--2.803). The remaining 70 had a median of 0.976 (0.916--1.080, Fig.~\ref{fig:rates}d). Catalog labels, transcription conventions and optical character recognition quality limit attribution of this difference to speech itself.
+
+To ask whether a human--model difference persists within a narrower task, we paired Gutenberg novels with generated narratives in romance and speculative fiction. We held crop length and starting context fixed and computed a difference for each pair (Fig.~\ref{fig:rates}e). The same 48 books supplied the human reference for GPT-4o and GPT-5. Gutenberg scored higher in 41 of 48 GPT-4o pairs and 35 of 48 GPT-5 pairs. The mean differences were \(+0.205\) bits per symbol for GPT-4o (95\% bootstrap interval \(+0.154\) to \(+0.254\)) and \(+0.078\) for GPT-5 (\(+0.034\) to \(+0.121\)).
+
+Both themes contributed to each contrast. In romance and speculative fiction, respectively, the differences were \(+0.267\) and \(+0.143\) for GPT-4o and \(+0.069\) and \(+0.088\) for GPT-5. For GPT-4, only 4 of 12 pairs had a higher Gutenberg score. Both theme means were negative (\(-0.121\) and \(-0.043\)), but the overall interval included zero (mean \(-0.088\), interval \(-0.186\) to \(+0.007\)). The smaller sample leaves the direction of this contrast uncertain.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth,height=.70\textheight,keepaspectratio]{../paper_data/nero_manuscript/combined_figures/figure2.pdf}
+\caption{\textbf{Information-rate estimates for human and machine-generated prose.}
+(a) Each bin gives the percentage of all human or all model-generated texts. A further 158 human texts fall at or above the upper limit of 1.5 bits per symbol; all model outputs fall below it. (b) Estimates for the 13 source samples on a logarithmic scale. For GPT-4 and GPT-4o, the earlier samples and the API samples are shown separately. LOC PD denotes the Library of Congress public-domain collection. (c) Estimates from 80,000-symbol prefixes; counts give the number scored and the number sampled. Points in b and c mark medians, thick bars span the interquartile range, and thin bars the 5th to 95th percentiles. (d) Individual US-PD texts grouped by catalog title. Open circles mark medians and bars span the interquartile range. (e) Each dot is one Gutenberg score minus its paired model score. Open diamonds mark theme means; filled diamonds give overall means with 95\% bootstrap intervals conditional on pair selection and crop draws. GPT-4o and GPT-5 share the same 48 books, 12 of which also appear in the GPT-4 comparison. Panels d and e use one random 80,000-symbol crop per cutoff.}\label{fig:rates}
+\end{figure}
+
+\subsection{French and German translations shift NERO estimates in opposite directions}
+We paired published French and German translations with English editions of the same works. For each pair, we used NERO to estimate entropy rate from recurring character sequences and divided the translation's estimate by the English estimate. A ratio above one indicates a higher estimate per normalized character in translation.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth,height=.80\textheight,keepaspectratio]{../paper_data/nero_manuscript/combined_figures/figure3.pdf}
+\caption{\textbf{Information-rate contrasts across languages.}
+(a) Ratios of translated to English NERO estimates for 65 published French editions and 19 German editions of the same works. Dots represent individual work--language pairs. (b) A common machine translation procedure was applied to 78 Gutenberg passages and English outputs from GPT-4 (38), GPT-4o (73), GPT-5 (73), Claude Sonnet~4 (30) and Gemini~2.5 Pro (30). In a and b, circles and squares give medians of within-work ratios for French and German, respectively, with interquartile ranges. The logarithmic axes mark equality at one. (c) Mean Gutenberg-minus-model NERO differences within the translated theme-matched pairs, with conditional 95\% theme-stratified bootstrap intervals. Positive values indicate higher human estimates. (d) French-to-English ratios of NERO estimates and gzip/XZ compressed lengths per character, calculated on common usable cutoff windows. Points and bars mark medians and interquartile ranges over 65 published pairs and 322 machine-translated pairs. The dashed line marks equality. Published comparisons use 80,000-symbol windows; machine comparisons use 60,000-symbol windows. Both sides of each French comparison use \texttt{q}, and both sides of each German comparison use \texttt{v}.}\label{fig:translations}
+\end{figure}
+
+Across 65 French editions, 62 scored above their English counterparts. The median paired ratio was 1.47 (interquartile range 1.36--1.61). All 19 German editions scored below their English counterparts, with a median ratio of 0.86 (0.82--0.89; Fig.~\ref{fig:translations}a). The largest of the three French reversals was \emph{The Mysteries of Udolpho} (ratio 0.89). On a second draw of passages every work remained on the same side of one, with median ratios of 1.46 for French and 0.85 for German. The ratios within works agree in direction with the contrasts between independently sampled Gutenberg collections (Table~\ref{tab:languages}).
+
+
+A second experiment used one machine translation procedure to render the same 322 English passages in both languages. The English sources comprised 78 Gutenberg books and 244 stories from five model families. French scored higher than English in 306 passages and German scored lower in 319. Both shifts occurred in 303 of the same 322 passages. The median within-passage ratios were 1.58 for French and 0.85 for German. All six English source groups showed these directions at the median (Fig.~\ref{fig:translations}b).
+
+We also compared the human and model passages within each theme-matched pair after translation. Across the 48 pairs for each model, translated Gutenberg passages scored higher on average than translated GPT-4o and GPT-5 passages. The respective mean differences were \(+0.160\) and \(+0.074\) bits per normalized character in French and \(+0.077\) and \(+0.039\) in German. In the smaller 12-pair GPT-4 comparison, the corresponding means were \(+0.002\) and \(-0.057\) (Fig.~\ref{fig:translations}c). Conditional 95\% bootstrap intervals for GPT-4o and GPT-5 excluded zero in both languages: French, \(+0.082\) to \(+0.244\) and \(+0.030\) to \(+0.114\); German, \(+0.047\) to \(+0.106\) and \(+0.008\) to \(+0.071\), respectively. The GPT-4 interval included zero in French (\(-0.025\) to \(+0.034\)) but not in German (\(-0.103\) to \(-0.016\)). These are within-language, within-anchor comparisons conditional on the selected pairs and windows; the French and German effect magnitudes are not directly comparable as estimates of the same underlying rate.
+
+All 322 machine translations into French were longer than their English sources after normalization (median increase, 10.6\%). On the same fixed-length windows used for NERO, gzip and XZ typically used fewer bits per character in French. The median French-to-English ratios were 0.976 for gzip and 0.979 for XZ in the published editions. In the machine translations, the corresponding ratios were 0.959 and 0.965. Restricting all three measures to windows with usable NERO estimates in both languages preserved these directions (Fig.~\ref{fig:translations}d). On these common windows, the median French-to-English ratios for NERO, gzip and XZ were 1.468, 0.976 and 0.978 in published editions and 1.577, 0.959 and 0.965 in machine translations. Thus the opposite ordering is not attributable solely to differences in which cutoffs contribute to the estimates.
+
+Table~\ref{tab:languages} summarizes rates in bits per normalized character. Here $R$ is the ratio of the target-language median to the English median, whereas the final column reports the median of the within-work ratios. The French archive estimates use full documents; the two German archive samples are length-matched. Paired results use the first window draw, and both machine translation comparisons use the same 322 English passages.
+
+\begin{table}[t]
+\centering%\singlespacing\small
+\caption{\textbf{NERO estimates across languages.}}
+\label{tab:languages}
+
+\setlength{\tabcolsep}{9.8pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+ & & \multicolumn{1}{c}{Texts} & \multicolumn{2}{c}{Median rate} & & Median\\
+\cmidrule(lr){4-5}
+Language & Sample & EN / target & EN & Target & $R$ & paired ratio\\
+\midrule
+French (\texttt{q}) & Archive & 4,565 / 50 & 0.775 & 1.109 & 1.430 & ---\\
+ & Published pairs & 65 / 65 & 0.961 & 1.417 & 1.474 & 1.468\\
+ & Machine translations & 322 / 322 & 0.834 & 1.333 & 1.599 & 1.580\\
+\addlinespace
+German (\texttt{v}) & Archive A & 12 / 12 & 2.061 & 1.700 & 0.824 & ---\\
+ & Archive B & 7 / 7 & 2.009 & 1.689 & 0.841 & ---\\
+ & Published pairs & 19 / 19 & 1.995 & 1.692 & 0.848 & 0.859\\
+ & Machine translations & 322 / 322 & 1.986 & 1.698 & 0.855 & 0.854\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{From population differences to individual documents}
+Among the 3,992 held-out texts scored by all three methods (2,666 human and 1,326 model-generated), using lower median NERO estimates to identify model outputs gave an area under the receiver operating characteristic curve (AUC) of 0.786. A classifier trained on the full NERO profile reached an AUC of 0.857. Binoculars \citep{Hans2024} achieved 0.966, exceeding the trained NERO classifier by 0.109 (95\% paired group-bootstrap interval, 0.097--0.120). In a separate experiment, a classifier trained without GPT-4 had an AUC of 0.547 when distinguishing GPT-4 outputs from human texts.
+
+\section{Discussion}
+All six model families had lower median estimated rates than the human archive. A common passage length, encoding and \texttt{q} synchronization protocol preserved this ordering for four of the five models examined, including Claude Sonnet~4 and Gemini~2.5 Pro. GPT-4 illustrates the importance of the comparison protocol. Its full-document median lay below Gutenberg's and its standardized median lay above both literary medians. Pairing narratives by theme showed that the lower estimates for GPT-4o and GPT-5 persisted within both romance and speculative fiction. The comparison has an interpretation at the level of whole sequences. For stationary ergodic sources, a lower rate means that the number of strings needed to carry a fixed share of probability grows more slowly with length. The shortest descriptions of typical outputs also grow more slowly. The paired differences locate the sampled model outputs relative to human fiction in those units, bits per normalized character. Equation~\eqref{eq:ratio} gives the consequence of a difference in the underlying source rates; we do not substitute finite-text estimates into it to count distinct stories or infer diversity over a distribution of prompts.
+
+The parity benchmark makes the distinction between a local prediction and a source rate concrete. One recurring nine-symbol context fixed the next bit in all 1,267 observed instances, while the process as a whole generated two bits of information per three symbols. Its rate is known because the construction specifies exactly how many independent bits enter each block. NERO approached that rate by following continuations of the starting word. In particular, the longer starting word improved recovery even though the underlying rate was unchanged. Equality of the population rate does not imply equality of its finite-sample estimates from differently informative contexts. Interleaving the dependent symbols left the source rate fixed but brought the lengths of the gzip and XZ codes close to one bit per symbol.
+
+Shannon defined redundancy relative to the maximum entropy rate permitted by the alphabet \citep[Sec.~7]{Shannon1948}. For 26 letters and a space, the estimated redundancy is \(1-\widehat h/\log_2 27\). The standardized Gutenberg medians of 1.038 bits per character for fiction and 1.033 for nonfiction correspond to 78.2\% and 78.3\% redundancy. By the same calculation, redundancy ranges from 81.4\% to 82.5\% across GPT-4o, Claude Sonnet~4, Gemini~2.5 Pro and GPT-5, and is 77.4\% for GPT-4. Shannon estimated roughly 75\% redundancy for literary English from his 1951 reader experiments \citep{Shannon1951}. NERO reaches a similar scale from recurrences in different passages, without using the linguistic knowledge available to Shannon's readers. This agreement is an external empirical check on the scale of the English estimates, complementary to the tests on sources with analytically known rates. It is not an exact calibration target for every English corpus, nor does it imply that agreement among arbitrary starting contexts is a measure of estimation accuracy.
+
+
+Two languages can express the same ideas while differing in how often particular wordings occur and how many characters they require. Suppose a message \(M\) is expressed as a text \(E\), and a translation \(F\) is produced from \(E\) alone. The data processing inequality bounds the information retained about the message, \(I(M;F)\leq I(M;E)\). A deterministic translation also satisfies \(H(F)\leq H(E)\) for the complete texts \citep[Ch.~2]{CoverThomas}. A reversible deterministic translation attains equality in both bounds. For complete fixed-length blocks, equality of the per-character block entropies would follow if that recoding also preserved length. Consider \(n\) independent fair binary choices written as \texttt{0} or \texttt{1} in one text and as \texttt{00} or \texttt{11} in another. Both texts carry \(n\) bits about the choices. The first carries one bit per character. The second uses twice as many characters and carries half a bit per character. Reversing the recoding doubles the rate without adding information. The example establishes that equal expressive capacity does not entail equal rates per character; it does not predict the direction of the French--English comparison.
+
+Across 17 spoken languages, estimated information densities ranged from 4.8 to 8.0 bits per syllable, while rates per second clustered around 39 bits/s \citep{Coupe2019}. For written translations, \citet{Behr2003} compared the total compressed sizes of corresponding documents. In our machine experiment the translator read the raw English passage before we normalized either text and matched the windows by relative position. The measured French window is therefore not generally a deterministic function of the measured English window. The entropy inequality for complete raw texts does not impose an ordering on the entropies of these two windows, much less on finite-sample rate estimates. Nor does the observed expansion in total normalized length supply a conversion factor for the entropy of a fixed-length window. The higher French NERO estimates and the slightly lower compressed lengths per character give opposite orderings on those passages. As the synthetic parity results illustrate, finite compressed lengths depend on which statistical dependencies the coding scheme exploits; their ordering does not independently establish the ordering of the source rates. The relative Shannon entropy rates of the sources remain unresolved.
+
+
+The choice of starting context is part of the reconstruction procedure, rather than a change in the definition of the source entropy rate. A context with little predictive information can mix distinct underlying states, obscuring dependencies that a more informative context reveals. The English anchor diagnostics support \texttt{q} as a common, lexically motivated context, while the German comparison uses a rare but sufficiently supported shared anchor (Methods). The single-letter sensitivity analysis shows that the GPT-4o and Claude Sonnet~4 contrasts persist across all 26 letters and the GPT-5 contrast across 22, whereas the Gemini contrast splits evenly. The all-letter sweep is a sensitivity analysis, not an ensemble of equally justified rate estimators: neither a majority vote nor an average over starting letters has a privileged interpretation as the source rate. Conversely, low conditional entropy at the anchor and agreement across crop draws do not establish unbiased recovery. The cross-language comparisons hold the starting letter fixed within each pair, and the directions replicate across published and machine-translated texts and crop draws. The English reference values in the French and German arms of Table~\ref{tab:languages} illustrate the effect of changing the reconstruction context; the two arms are not a comparison of absolute rates obtained under interchangeable protocols.
+
+The composition of the human reference also matters. In the archive, the difference between scientific papers and Gutenberg texts was more than four times the pooled human--model difference. Within English fiction the smaller GPT-4 comparison was inconclusive, and prompt, period, editing and decoding can all contribute to differences within a theme. Our empirical contrasts average over authors and prompts. Equation~\eqref{eq:ratio} concerns the asymptotic repertoires of two specified sources. A further experiment could ask what range of information rates each model sustains at comparable writing quality by varying decoding settings under common prompts.
+
+\section{Methods}
+\subsection{Typical repertoires and individual description length}
+For a finite alphabet \(\mathcal A\), write \(P_n(x)=P(X_1^n=x)\) and define
+\begin{equation}
+M_P(n,\delta)=\min\{|S|:S\subseteq\mathcal A^n,\ P_n(S)\geq1-\delta\}.
+\end{equation}
+For any \(\epsilon>0\), let \(T_n\) contain the strings with probabilities between \(2^{-n(h+\epsilon)}\) and \(2^{-n(h-\epsilon)}\). Equation~\eqref{eq:smb} implies \(P_n(T_n)\to1\). For sufficiently large \(n\), \(T_n\) itself covers the required mass and has at most \(2^{n(h+\epsilon)}\) elements. Conversely, every admissible \(S\) contains at least \(1-\delta-P_n(T_n^c)\) probability mass in \(T_n\). Hence
+\begin{equation}
+ [1-\delta-P_n(T_n^c)]\,2^{n(h-\epsilon)}
+ \ \leq\ M_P(n,\delta)\ \leq\ 2^{n(h+\epsilon)}.
+\end{equation}
+Taking normalized logarithms and letting \(\epsilon\) decrease to zero gives the first equality in Eq.~\eqref{eq:two}. Subtracting two such limits yields Eq.~\eqref{eq:ratio}. The second equality in Eq.~\eqref{eq:two} is Brudno's theorem for finite-alphabet stationary ergodic sources \citep{Brudno1983}. We fix a computable lossless encoding of symbols into bits. Plain and prefix description lengths differ by at most logarithmic terms in \(n\), which vanish after normalization \citep{LiVitanyi}. The English preprocessing defines the symbol sequence under study. It discards information about the original text, including punctuation and case.
+
+\subsection{Why synchronization can help}
+
+For a stationary process $X_t$ on a finite alphabet $\mathcal{A}$, write the
+entropy rate in bits per symbol as
+\begin{equation}
+h=\lim_{n\to\infty}\frac{H(X_1,\ldots,X_n)}{n}
+ =\lim_{k\to\infty}H(X_{t+1}\mid X_{t-k+1:t}).
+\label{eq:nero-sync-rate}
+\end{equation}
+Write \(W_k=X_{t-k+1:t}\) for the random history of length \(k\), and
+\(\phi_w(a)=\Pr(X_{t+1}=a\mid W_k=w)\) for the distribution after a particular word \(w\) (its \emph{symbolic derivative}). At each \(k\), the conditional entropy in Eq.~\eqref{eq:nero-sync-rate} already averages over possible histories,
+\[
+ H(X_{t+1}\mid W_k)=\sum_{w:\Pr(W_k=w)>0}\Pr(W_k=w)\,H(\phi_w).
+\]
+The process rate takes the limit of these averages as the history grows. Individual histories may therefore have different conditional entropies at the same process rate. We estimate that distribution from counts of overlapping occurrences with a following symbol.
+\begin{equation}
+ \widehat{\phi}_w(a)=\frac{N(wa)}{\sum_{b\in\mathcal{A}}N(wb)}.
+\label{eq:nero-symbolic-derivative}
+\end{equation}
+If a unifilar probabilistic finite-state automaton represents the process,
+let $S_t$ be its current state, $p_s$ its next-symbol distribution, and
+$\mu_w(s)$ the state posterior after observing $w$. Then
+$\phi_w=\sum_s\mu_w(s)p_s$. A word synchronizes approximately when the
+posterior concentrates on a state, not merely when one next letter becomes
+likely. For example, if $\mu_w(s_*)\ge 1-\epsilon$,
+$\|\phi_w-p_{s_*}\|_{\mathrm{TV}}\le\epsilon$ by convexity. The converse
+does not hold: distinct states can have identical one-step emissions while
+differing in their distributions of longer continuations. If the predictive
+state is determined by the infinite past, conditioning on that past gives
+\begin{equation}
+ h=\sum_s\pi_s H(p_s),\qquad
+ H(p)=-\sum_a p(a)\log_2 p(a),
+\label{eq:nero-sync-pfsa}
+\end{equation}
+where $\pi_s$ are stationary state probabilities. For a stationary finite
+unifilar model, this expression also follows directly from the block
+chain rule given $S_0$: the past outputs and $S_0$ determine each
+subsequent state, and removing the conditioning on $S_0$ changes block
+entropy by at most $\log_2 |\mathcal{S}|$ bits. Thus even perfect
+synchronization locates a starting state; the rate still averages over the
+states the process visits. Synchronization is useful precisely because an
+observed history can reduce uncertainty about the current predictive state.
+The entropy of the symbolic derivative at the starting word is not the
+entropy rate, and a frequency-weighted average of separately reconstructed
+finite-context estimates is not in general the stationary-state average in
+Eq.~\eqref{eq:nero-sync-pfsa}.
+
+In a binary alphabet, the next-symbol distributions lie on a line. For the synthetic sources we nominated starting words near the endpoints of this interval, following the context search in probabilistic finite-state inference \citep{NeroFractalNet2020,NeroDataSmashing2019}. An extreme transition probability can also arise from a rare context. We therefore require repeated observations in two selection blocks before scoring candidates.
+
+NERO expands continuations of the synchronization word and pools their
+empirical next-symbol distributions at each substring-occurrence cutoff.
+More precisely, with cutoff $m$, let $\mathcal{V}_{m,w}$ contain the
+candidate contexts $v$ starting with $w$ that were visited within the
+search budget and have $n_v=\sum_a N(va)>m$. The implementation groups
+their estimated derivatives by a fixed merging tolerance. If $C$ denotes
+a resulting group and $\widehat p_C$ the representative derivative, the
+computed quantity is
+\begin{equation}
+ \widehat h_m(w)= \sum_C
+ \frac{\sum_{v\in C}n_v}{\sum_{v\in\mathcal{V}_{m,w}} n_v}
+ H(\widehat p_C).
+\label{eq:nero-cutoff-weighted}
+\end{equation}
+The weights count occurrences of visited contexts. Because these contexts can overlap, their relative frequencies can differ from the stationary state probabilities. Raising $m$ requires more observations for a context to contribute. We take the median over $m=0,\ldots,40$ as the window-level estimate. Equation~\eqref{eq:nero-sync-pfsa} gives the population rate under the model assumptions. We quantify the error of the finite-budget estimator and its starting-word selection rule on sources with known rates.
+
+\subsection{Synthetic sources and anchor selection}
+The five binary sources comprised fair and biased ($p=0.2$) sequences of independent, identically distributed (IID) bits, a stationary symmetric two-state Markov chain and two parity processes with delayed dependence. The two IID rates are $1$ and
+$h_2(0.2)=0.721928$ bits/symbol, where $h_2$ is binary entropy. The
+Markov chain flips its current bit with probability $p_*$, chosen so that
+$h_2(p_*)=2/3$. Conditioning on the preceding bit gives that rate
+exactly. For the adjacent parity control, independently drawn fair
+bits $(A,B)$ generate blocks $(A,B,A\oplus B)$, observed from a uniformly
+random phase. Each complete block contributes two bits of entropy. Boundary symbols and initial phase affect the finite-block entropy by
+only $O(1)$. In the interleaved control, two independent copies of that
+process alternate symbols. Their block entropies add, preserving $2/3$
+bits/symbol while moving the parity dependence farther apart. Both parity
+controls have pairwise independent bits, so pairwise correlations alone
+do not identify their reduced rates.
+
+For either parity construction, conditional on the initial phases, a length-\(n\) block contains \(2n/3+O(1)\) independent fair choices. The finite number of phase configurations changes the number of possible strings by at most a constant factor. Each admissible string has probability at most \(2^{-2n/3+O(1)}\), and the support has size at most \(2^{2n/3+O(1)}\). These bounds give the claimed repertoire exponent directly, even for a mixture over phases.
+
+For each source we generated 100 independent paths. Each path supplied
+two selection blocks and a third disjoint evaluation block. We used
+50,000, 100,000, 200,000, 500,000 and 1,000,000 symbols per block, with shorter blocks nested within
+longer blocks at fixed positions, giving paired results across lengths. Before scoring, words required at least 60 anchors in
+\emph{each} selection block. Within length bands 1--2, 3--5, 6--8 and
+9--10, the candidate rule nominates robust low and high endpoints of
+the next-symbol probability across the two blocks. Within 0.01 of an
+endpoint it prefers shorter words, then greater minimum support, then
+lexicographic order. The candidate set includes the first binary symbol when it meets the support threshold.
+For each word-length cap (5 or 10), we choose the word minimizing the
+larger of its two selection-block NERO medians (ties prefer shorter
+words and then lexicographic order). Selection and evaluation used candidate
+budgets of 20,000 and 200,000, respectively, with one evaluation of each complete block at each cutoff. The evaluation block and true rate were not used for selection. Blocks from the same path can remain
+dependent through their initial parity phase. We treated fewer than 60 evaluation occurrences as insufficient support. Recovery counts unsupported estimates as misses. Medians and mean absolute errors use available estimates.
+
+\subsection{Compression benchmarks}
+For each path and length, we packed the binary evaluation sequence into bytes in chronological order, most significant bit first. All lengths were divisible by eight. We compressed each block independently with gzip (DEFLATE, level 6) and XZ (LZMA2, preset 1). For a complete compressed stream of \(B\) bytes and \(n\) original symbols, we report \(8B/n\) bits per symbol, including framing overhead and allowing values above one. The two compressors start afresh on the evaluation block. Only NERO uses the two selection blocks, so the comparison evaluates the specified procedures with different access to context-selection data. We also repeated compression with one ASCII byte per binary symbol (Supplementary Information).
+
+\subsection{Estimator and input protocol}
+We evaluated NERO at 41 minimum-frequency cutoffs from 0 through 40 (Eq.~\eqref{eq:nero-cutoff-weighted}). Synthetic estimates use the median across the 41 cutoffs. For the standardized English prefix comparison we lowercased the text, retained ASCII letters and whitespace, and collapsed consecutive whitespace to one space. We took the first 80,000 normalized symbols, fixed the starting context to \texttt{q} and used a budget of 200,000 candidate contexts. For the full-document collections, the available data do not establish uniform preprocessing or a consistent ordering of cutoffs. The median used for full-document rate comparisons is independent of cutoff order.
+
+\subsection{Choice of synchronization context in natural language}
+\label{sec:language-sync}
+For English prose, we retain \texttt{q} as a fixed single-character starting context. In probabilistic finite-state inference, symbolic derivatives near vertices of the probability simplex nominate candidate synchronization words \citep{NeroFractalNet2020,NeroDataSmashing2019}. The orthographic tendency for \texttt{q} to precede \texttt{u} motivates this choice independently of authorship. It does not imply that observing \texttt{q} identifies a unique predictive state.
+
+We examined all 26 letter anchors on the same 80,000-symbol prefixes of 50 English texts: 14 Gutenberg books, six arXiv articles and ten saved outputs from each of Claude Sonnet~4, Gemini~2.5 Pro and GPT-5. Passage eligibility depended on source availability and length, not NERO scores. We used the standardized English encoding and a budget of 200,000 candidate contexts, ranking only complete profiles (all 41 estimates positive).
+
+To examine whether the constraint extends beyond the first successor, we computed the empirical marginal entropy of the symbol at offsets 1--8 from the same eligible \texttt{q} positions, comparing each document with the median of 50 equal-count random draws of non-\texttt{q} positions.
+
+We use a common anchor rather than minimizing over words separately for each document. Such minimization can favor highly repeated local spelling patterns: for example, 80 of 82 occurrences of \texttt{z} in the pilot window of \emph{Pride and Prejudice} belonged to variants of Elizabeth's name. The fixed anchor avoids this document-specific optimization and was not chosen to maximize human--model separation.
+
+The 50-document anchor study is a descriptive assessment of starting-context support and local predictability, distinct from the 240-document sensitivity analysis reported separately. For the offset diagnostic we retained the same eligible anchors at every offset through eight characters, calculated the empirical entropy of the marginal symbol distribution at each offset, and summarized the document-level values by their median. The control uses the median of 50 equal-count draws from eligible non-\texttt{q} positions in each document. The underlying source manifest, per-letter profiles, ranks and offset values are available in the public analysis repository.
+
+The ranks and offset statistics motivate \texttt{q} as a standardized starting context, not as a proof that its estimate is closest to the true rate. The known-rate benchmarks assess finite-sample calibration separately; Supplementary Table~\ref{tab:letters} tests sensitivity of the human--model contrasts to all 26 letters on a larger sample. These comparisons deliberately retain less informative or less well-supported starting contexts as sensitivity checks, rather than treating them as alternative calibrations of the English rate.
+
+\subsection{Language and translation comparisons}
+For the French archive comparison, we used the full-document estimates for Gutenberg books catalogued as English alone or French alone. For German, we drew two disjoint samples of 12 and 7 books and matched each to an English book by recorded text length. All selected books had a recorded length of at least 150,000 characters. We used the same starting letter on both sides of each language comparison, \texttt{q} for French and \texttt{v} for German. The choice balances predictive constraint against recurrence support. In English and French, the orthographic tendency for \texttt{q} to precede \texttt{u} motivates it as a candidate synchronization context. In the initial five French translations, \texttt{q} gave the lowest median estimate among complete profiles for each book in a sweep over all 26 letters. In contrast, the five German translations yielded only 3--20 usable cutoffs with \texttt{q}; none of the German \texttt{q} profiles in the first archive rerun was complete.
+
+To choose an adequately supported shared context for English and German, we screened the 26 letters by occurrence counts in the ten texts of the initial five-pair translation pilot before inspecting the entropy estimates for the alternative anchors. We selected the rarest letter by mean count among letters occurring at least 60 times in every pilot window. This rule selected \texttt{v}, with at least 339 occurrences per window. All ten \texttt{v} profiles in the translation pilot and all 38 profiles in the two length-matched archive reruns were complete. The choice was based on support and rarity, not on minimizing the estimated rate or maximizing the language contrast. The initial German results also pointed in the same direction with the incompletely supported \texttt{q} anchor, but we retained \texttt{v} for the expanded comparison. Unlike the orthographic motivation for \texttt{q}, this support-based rule does not establish a concentrated next-symbol distribution for \texttt{v}. The two choices serve the same experimental purpose of fixing a usable starting context within each language pair, not of equating the quality of synchronization between languages. Neither anchor is known to recover the true language entropy rate, and we do not compare absolute estimates across different anchors.
+
+We searched the Project Gutenberg MARC catalogue for English fiction and French or German editions by the same author. We identified editions of a work by language-specific uniform titles or, for English records classified as British or American literature, by a shared catalogue link. We combined these matches with nine previously identified pairs per language, merged alternate editions and reviewed multipart works. Of 88 candidate work--language pairs, three had a mismatch in contents or translation direction and one lacked two texts of at least 80,000 normalized symbols. The resulting 84 pairs included 65 French and 19 German editions. A work could contribute to both languages.
+
+For machine translation we took the union of the fixed-length fiction sample and the theme-paired sample and counted each English source once. We translated the first 80,000 Unicode characters after removing Gutenberg wrappers where applicable. The English-to-French and English-to-German Argos packages were versions 1.9 and 1.3. We used SentencePiece 0.2.3 and CTranslate2 4.9.2 on CPU with 8-bit computation and beam width two. Sentence and line boundaries divided the text into segments of at most 128 input pieces. Segments reaching the decoder length limit were subdivided and decoded again. Across the 644 translations, 24 single-token segments required a constrained retry. All segments yielded translated text.
+
+
+We lowercased the texts, folded accents, expanded ligatures and German sharp s, and retained the 26 letters and spaces. At each of 41 recurrence thresholds (0--40), a common pseudorandom fraction selected the relative start of the English and translated windows. This matched passage length and approximate position within the work. We used 80,000 normalized symbols per window for published editions and 60,000 for translated excerpts. For each side we took the median of the finite positive estimates, then formed a target-to-English ratio for each work. We repeated the full procedure with a second crop seed and also computed ratios using only cutoffs usable on both sides. Each reported distribution gives equal weight to works within its indicated source group.
+
+For each French--English pair we compressed the 41 pairs of windows from the first draw. We encoded each normalized character as one ASCII byte and compressed each window independently with gzip (DEFLATE, level~6) and XZ (LZMA2, preset~1). Dividing the full compressed size in bits by the window length gave bits per character. For each compressor we divided the median across the French windows by the median across the corresponding English windows. We also calculated all three ratios using only windows with a finite positive NERO estimate on both sides.
+
+To assess sensitivity to repeated machine translation, we independently translated 48 Gutenberg and 48 GPT-5 passages into German on a second CPU installation. The two translations were identical for 35 of the 96 passages. All 96 German passages had a lower estimated rate than their English sources under both translations, with median ratios of 0.875 and 0.876. For four GPT-5 passages translated twice into French, the median ratios were 1.523 and 1.527 using the same 60,000-symbol window protocol.
+
+For the translated theme-matched comparisons, we computed the difference between each translated Gutenberg passage and the corresponding translated model passage using the first crop seed (20261212), separately for each target language and generator. We weighted the pairs equally and obtained conditional 95\% percentile intervals from 20,000 resamples with replacement within theme, preserving the number of pairs per theme (32-bit linear congruential generator, seed 42, reset for each estimate). The same books recur across generators; the intervals are not tests of between-generator or between-language differences. In the common-cutoff compression comparison we summarized the work-level ratios by their median and interquartile range separately for the published and machine-translated cohorts; each work contributes equally.
+
+\subsection{Distribution estimates and fiction pairing}
+We summarized each text by the median of its finite, strictly positive cutoff estimates. We calculated empirical quantiles by linear interpolation between ordered values.
+
+For US-PD texts and paired fiction, we used \texttt{q} and drew one contiguous 80,000-symbol window per cutoff (seed 20261211). US-PD titles containing \emph{oral history} or \emph{transcript} defined the transcript group. We paired fiction by broad theme and weighted pairs equally. GPT-4 contributed 7 romance and 5 speculative pairs, and GPT-4o and GPT-5 each contributed 24 pairs per theme. Within each theme we resampled pairs with replacement, preserving the number of pairs, and took the 2.5th and 97.5th percentiles of 20,000 replicate means (seed 42). These intervals condition on the selected pairs and windows. We analyzed each generator separately because the 108 pairs share 48 Gutenberg titles.
+
+\subsection{Document eligibility and held-out evaluation}
+Across the 13 samples, we required a finite document-level entropy estimate and 41 finite cutoff estimates, at least one of them nonzero. We excluded 100 records by these criteria and retained the more recent record for 405 Gutenberg titles with duplicates, leaving 8,357 documents (Supplementary Table~\ref{tab:coverage}).
+
+We grouped model outputs by topic identifier (including rewrites), arXiv versions by preprint identifier and Gutenberg texts by edition identifier. We also grouped texts with identical NERO profiles. A two-fold split stratified by source collection kept each group intact (seed 42). Using the first fold for testing gave 4,178 training texts and 4,179 test texts. All three detectors scored 3,992 test texts in 3,159 groups.
+
+\section*{Data and code availability}
+The authorship data include the labels, group assignments and document scores underlying the paired AUC comparisons. The translation data identify the sources and translations, window positions and rate estimates at each cutoff. The data, NERO implementation and analysis code are available at \mbox{\url{https://github.com/zeroknowledgediscovery/nero}}.
+
+\section*{Acknowledgements}
+This work was supported in part by the Defense Advanced Research Projects Agency (DARPA) under the ARC program (HR0011-26-3-E016). Views, opinions, and findings expressed are solely those of the authors.
+\section*{Author contributions}
+C.R.S.\ carried out experimental runs and contributed to writing. I.C.\ conceived the research, implemented the algorithm, wrote the paper, and procured support.
+\section*{Competing interests}
+The authors declare no competing interests.
+
+
+\bibliographystyle{unsrtnat}
+\bibliography{main2}
+
+\clearpage
+\section*{Supplementary Information}
+
+\setcounter{table}{0}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\theHtable}{supp.\arabic{table}}
+\subsection*{Compression and input representation}
+At one million symbols the mean absolute errors over all 500 bit-packed blocks were 0.131 bits per symbol for gzip and 0.139 for XZ. Encoding each binary symbol as one ASCII byte increased these errors to 0.371 and 0.483. Neither compressor met the 0.05 tolerance on any ASCII block at this length. On bit-packed biased independent sequences, the median gzip length of 0.776 exceeded the target of 0.722 by only 0.054. The continuous errors in Fig.~\ref{fig:calibration}c show how close a method comes to the recovery threshold.
+
+
+\subsection*{Sensitivity to the starting letter}
+We repeated the standardized prefix analysis for all 26 letters on the same 240 texts. For each letter, we took the median of positive finite estimates within each document and then the median across the 30 documents in each stratum. We subtracted each stratum median from the Gutenberg fiction median. The 26 contrasts share documents and are descriptive sensitivity checks. The paired fiction experiment uses different windows and was not repeated across letters. In Table~\ref{tab:letters}, positive counts give the number of starting letters for which Gutenberg fiction scored higher; the final column gives the median difference across all 26 letters. Differences are in bits per symbol.
+
+\begin{table}[t]\centering
+\caption{\textbf{Sensitivity to the synchronization letter.}}\label{tab:letters}
+\begin{tabular}{lrrr}\toprule
+Comparison & Positive & \texttt{q} difference & Across letters\\\midrule
+Gutenberg nonfiction & 18/26 & +0.004 & +0.013 \\
+arXiv & 22/26 & -0.415 & +0.346 \\
+GPT-4 & 5/26 & -0.039 & -0.041 \\
+GPT-4o & 26/26 & +0.152 & +0.145 \\
+Claude Sonnet 4 & 26/26 & +0.166 & +0.121 \\
+Gemini 2.5 Pro & 13/26 & +0.190 & +0.000 \\
+GPT-5 & 22/26 & +0.207 & +0.085 \\
+\end{tabular}
+\end{table}
+
+Gutenberg fiction scored higher than GPT-4o and Claude Sonnet~4 for all 26 letters and higher than GPT-5 for 22. For Gemini the direction split evenly. The arXiv comparison reversed direction between \texttt{q} and the median across letters. For \texttt{q}, 216 of 240 windows had positive estimates at all 41 cutoffs. GPT-5 contributed 14 of the 24 partial profiles, each with 24--40 usable estimates. Restricting GPT-5 to complete profiles raised its median from 0.831 to 0.875 bits per symbol.
+
+\subsection*{Archive coverage and authorship evaluation}
+Table~\ref{tab:coverage} gives counts before the training--test split, pooled within each human collection and model family.
+
+
+\begin{table}[t]\centering\caption{\textbf{Archive coverage and Binoculars availability.}}\label{tab:coverage}
+\begin{tabular}{lrr}\toprule Source & Eligible & With Binoculars score\\\midrule
+Gutenberg & 4729 & 4728\\
+arXiv & 566 & 431\\
+Library of Congress public domain &77&77\\
+US public domain &93&92\\\midrule
+GPT-3.5 &99&0\\
+GPT-4 &91&50\\
+GPT-4o &441&343\\
+Claude Sonnet 4 &999&999\\
+Gemini 2.5 Pro &1043&1043\\
+GPT-5 &219&219\\\midrule
+Total &8357&7982\\\bottomrule
+\end{tabular}\end{table}
+
+Model-generated text was the positive class. We negated the median NERO estimate and the document-level Binoculars score so that larger scores indicated model generation for both measures. We excluded missing scores from the paired comparison. Some collections supplied Binoculars scores without specifying the reference-model versions or how segment scores were combined.
+
+We used three-fold cross-validation within the training set, keeping document groups intact. We ranked classifiers by their pooled out-of-fold AUC and tested equal-weight combinations of two or three of the five highest-ranked classifiers. The selected combination averaged predictions from extremely randomized trees and histogram gradient boosting, each using 129 features derived from the NERO profile. For the paired AUC difference, we resampled test groups with replacement 500 times, keeping the three scores for each text together. The 95\% interval spans the 2.5th and 97.5th percentiles of these differences and is conditional on the fitted models and the train--test split.
+
+In the primary comparison a generator could contribute texts to both training and testing. To measure transfer to an unseen generator, we excluded each generator in turn from the training data and tested a fixed LightGBM classifier on human texts and outputs of the omitted generator. AUC ranged from 0.547 for GPT-4 to 0.851 for GPT-4o.
+\end{document}
+ 

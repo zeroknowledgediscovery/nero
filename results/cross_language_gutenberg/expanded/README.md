@@ -53,7 +53,7 @@ The French Argos package is English→French 1.9 and the German package is Engli
 
 ## Source selection and figure
 
-The sources for the frame are `entropy_calibration/expanded/runs/english_work/corpus_manifest.csv` and `tex/NERO_NMI_R2/figure3/inputs/matched_q_scores.csv`. See `frame.py capture --help` and `frame.py stage --help`. `catalog.py` accepts a local Gutenberg MARCXML ZIP and the earlier translation-pair CSV, `results/cross_language_gutenberg/title_ratios.csv`. `reviewed_editions.csv` preserves the edition adjudications. The frozen matches are in `results/catalog_candidates.csv`. `prepare.py published` reads a local cache of Gutenberg files. Its explicit `--fetch` flag enables acquisition when online. `collect.py` verifies and assembles complete experiment shards into the cutoff, audit and text files. The catalogue snapshot hash is recorded in `results/catalog.json`. Gutenberg edition IDs in the manifest can be resolved at `https://www.gutenberg.org/ebooks/ID`; a plus joins ordered volumes.
+The sources for the frame are `entropy_calibration/expanded/runs/english_work/corpus_manifest.csv` and `paper_data/nero_manuscript/figure3/inputs/matched_q_scores.csv`. See `frame.py capture --help` and `frame.py stage --help`. `catalog.py` accepts a local Gutenberg MARCXML ZIP and the earlier translation-pair CSV, `results/cross_language_gutenberg/title_ratios.csv`. `reviewed_editions.csv` preserves the edition adjudications. The frozen matches are in `results/catalog_candidates.csv`. `prepare.py published` reads a local cache of Gutenberg files. Its explicit `--fetch` flag enables acquisition when online. `collect.py` verifies and assembles complete experiment shards into the cutoff, audit and text files. The catalogue snapshot hash is recorded in `results/catalog.json`. Gutenberg edition IDs in the manifest can be resolved at `https://www.gutenberg.org/ebooks/ID`; a plus joins ordered volumes.
 
 To rebuild the same vector figure in the offline kit with a local TeX installation that includes PGFPlots and the standalone class, run the following after the numerical replay.
 
@@ -63,4 +63,4 @@ cp replay/figure_data/* figure/data/
 (cd figure && pdflatex -halt-on-error -interaction=nonstopmode translation_figure.tex)
 ```
 
-In the repository the manuscript source is `tex/NERO_NMI_R2/NERO_NMI_R2.tex`, the standalone section is `tex/NERO_NMI_R2/NERO_Translations.tex`, and the figure source and its CSV inputs are in `tex/NERO_NMI_R2/translation_figure/`. `translation_results.tex` and `translation_methods.tex` are shared by both documents.
+In the repository the manuscript source is `tex/main2.tex`, the retained standalone translation draft is `paper_data/nero_manuscript/NERO_Translations.tex`, and the figure source and its CSV inputs are in `paper_data/nero_manuscript/translation_figure/`. The older translation snippets remain in the asset directory for provenance; the active `tex/main2.tex` is standalone.
