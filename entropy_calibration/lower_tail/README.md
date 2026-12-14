@@ -19,6 +19,33 @@ Primary English design: one independent uniformly selected contiguous 80k normal
 
 The translation-data directory must contain texts/ with the frozen SHA-named bodies, as used by results/cross_language_gutenberg/expanded/run_offline.py estimate. If the kit is elsewhere, use the correct directory. No translation calls required if frozen text bodies are present. Missing archive/US PD/legacy files or ambiguous basenames can be resolved by --gutenberg-dir, --arxiv-dir, --uspd-dir, --loc-dir, or --overrides CSV columns dataset,document,path,kind,sha256. Exact archived row identity is required. Inspect inventory.csv BEFORE scoring. There are five manifests: archive (8357 attempted archived IDs), balanced (240), uspd (89), matched (216 sides of 108 pairs), translation (two sides per frozen work-language pair). The inventory records unresolved, short and hash-mismatched sources. Resolved rows only are emitted. A partial run is not the full paper cohort. Preserve this inventory with results.
 
+
+## Recover missing sources (2026-12-14; do this before running large cohorts)
+
+Original local inventory is 6513/8357 archive eligible, 824 short, 1020 missing; 240/240 balanced, 126/216 matched sides (40 distinct missing Gutenberg books), 0/89 US PD and 0/1456 translation sides. GitHub Actions still has the original translation shards; expiration 2026-12-19. Download and preserve immediately. The 728 translation pairs need 1128 distinct content hashes. The recovery script checks actual bytes, not file names, and uses 30 primary artifact IDs plus 28 fallbacks (only until complete). It downloads no artifacts in local-only mode. Requires authenticated gh for online translation recovery, curl for public text acquisition.
+
+    B=entropy_calibration/lower_tail
+    R=$B/runs/replacement_v1
+    D=$R/recovered
+    gh auth status
+    python3 "$B/recover.py" --out "$D" --only translation --online
+    python3 "$B/recover.py" --out "$D" --only uspd --online --jobs 4
+    python3 "$B/recover.py" --out "$D" --only books --online --jobs 4 \
+      --book-dir "$HOME/Dropbox/ZED/Research/recogai_new/nero/nero-data/table_data/gutenberg/human_generated_text"
+
+If a frozen translation kit is already available, use --local-kit /path/to/kit (repeatable, scans SHA-named texts and zip artifacts); online fetch then fills gaps. US PD uses exact archived URLs and raw SHA; mismatches are quarantined. Matched books use full raw SHA where available from the translation source frame; the optional --allow-prefix-match accepts a same-ID book only if the frozen first 80k Unicode body prefix matches, explicitly marking the full-file hash unverified. This is not a guarantee of identity outside the prefix. The original paired English experiment did not archive whole-file hashes itself. Preserve recovery CSVs, and use full hash verified books preferentially. The code does not manufacture missing temperatures or translate texts again.
+
+    python3 "$B/prepare.py" --out "$R/manifests_recovered" --verify \
+      --translation-data "$D/translation_data" --uspd-dir "$D/uspd" \
+      --overrides "$D/matched_overrides.csv"
+
+Legacy GPT-4/3.5/4o files are automatically sought under the older archive-root ai_longform_gpt4.0, ai_longform_gpt3.5, ai_longform_gpt4o /generated_text. The 41 GPT-4 index matches were checked against Dropbox listings. The archive still has missing arXiv sources (20 specified revisions, 496 unversioned), LOC originals and temperature variants. The 89 US PD panel IDs overlap 83 of 93 missing archival US PD IDs; only the panel has frozen raw hashes. No silent replacement. If needed, run recover_arxiv.py with local PyMuPDF (historical extraction convention), one download at a time, using specified revisions first, then explicitly elect --include-unversioned for same-paper current revisions. Example:
+
+    python3 "$B/recover_arxiv.py" "$R/manifests_recovered/inventory.csv" \
+      --out "$D/arxiv" --online --limit 5
+
+Recovered arXiv text bytes cannot be certified historical originals. Do not combine these overrides with the primary exact-source manifest without review; use a separate reacquired-source analysis. Do not use --limit for full run. The 824 short files cannot be recovered to 80k and remain ineligible; shorter-window sensitivity needs a separate protocol. No new binary estimation during recovery.
+
 ## 2. Pilot and computation
 
     python3 "$B/run.py" "$R/manifests/balanced.csv" --out "$R/balanced_shared" \
