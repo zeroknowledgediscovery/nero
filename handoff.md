@@ -1,4 +1,26 @@
 # NERO handoff
+
+## Resume: full Notebook 012 feature comparison (2026-12-14)
+
+**Status:** All eight models ran successfully in an end-to-end check on 228 available profiles. That file-availability subset is not a benchmark; the full held-out AUC is still pending. The cloud workspace could not transfer the complete Dropbox checkpoint folder. Use Chat/Work with the computer that already has the synced NERO checkout, or run the same commands in a terminal on that computer.
+
+From the root of the Dropbox-synced NERO checkout, ensure `entropy_calibration/lower_tail/runs/replacement_v1/archive_variable_shared` is available offline, including its `checkpoints/` directory, `scores.csv`, and `protocol.json`. Also sync `manifests_variable/archive.csv` under `replacement_v1`. Use commit `39be4498` or newer. The Python environment needs NumPy, SciPy, scikit-learn, and LightGBM.
+
+```bash
+B=entropy_calibration/lower_tail
+R="$B/runs/replacement_v1"
+OUT="$R/archive_variable_shared_trained_nb012"
+
+python3 "$B/train_all_letters.py" \
+  "$R/archive_variable_shared" \
+  --manifest "$R/manifests_variable/archive.csv" \
+  --out "$OUT" --jobs 8 --notebook-features
+```
+
+The shared-window archive has 8,167 scored documents; 7,978 meet the 26-letter coverage rule and should have matching checkpoints. Use a new output directory if a different protocol already exists at `OUT`. This trains from saved profiles only; do not rerun NERO, recompute Binoculars, or substitute the GPT-5-only randomized run.
+
+After the command exits successfully, check `coverage.json`, `auc.csv`, and `test_predictions.csv`. In `auc.csv`, compare `notebook012_all_letters`, `notebook012_q`, `all_letter_profiles`, `aggregates_ranks`, `historical_trained`, and `binoculars` first on `common_binoculars`, then on the GPT-5 common-cohort rows. Report cohort sizes and AUCs on the identical held-out documents; do not compare the 228-profile trial to the archive-wide Binoculars AUC. Keep run artifacts local unless explicitly asked to publish.
+
 **Current state (2026-12-14):** All-letter q05 audit and AUCs completed; see [latest lower-tail aggregation](#all-letter-lower-tail-nero-aggregation--audited-2026-12-14).  Active manuscript `tex/main2.tex` (updated presentation: primary text/figures use no fixed 80,000-symbol labeling; exact protocol is in Supplementary Methods). **Work from the [Active NMI submission TODO](#active-nmi-submission-todo--authoritative-2026-12-13) below.** Historical entries document decisions; the checklist is the authoritative open-task tracker.
 
 ## Active NMI submission TODO — authoritative (2026-12-13)
