@@ -12,7 +12,14 @@ def main():
     p.add_argument("--limit",type=int,help="Test on the first N selected papers")
     p.add_argument("--base-overrides",type=Path,help="Merge prior source overrides into a separate combined file")
     a=p.parse_args();out=a.out.resolve();out.mkdir(parents=True,exist_ok=True)
-    import fitz
+    try:
+        import pymupdf as fitz
+    except ImportError:
+        try:
+            import fitz
+            if not hasattr(fitz, 'VersionBind'):raise ImportError('not PyMuPDF')
+        except ImportError:
+            p.error('PyMuPDF is required: python3 -m pip install --user pymupdf (not fitz)')
     archived={r["row_id"]:r for r in read_csv(ROOT/"notebooks/results012/document_eligibility.csv")}
     missing=[r for r in read_csv(a.inventory) if r["dataset"]=="archive" and r["category"]=="arxiv" and r["status"]=="missing_or_ambiguous"]
     rows=[];overrides=[]
