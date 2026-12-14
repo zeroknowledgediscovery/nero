@@ -17,6 +17,7 @@ def main():
     p.add_argument("--archive-root",type=Path,default=Path(os.environ.get("NERO_ARCHIVE_ROOT",ROOT.parent/"recogai_new/nero/nero-data/table_data")))
     p.add_argument("--gutenberg-dir",type=Path);p.add_argument("--arxiv-dir",type=Path)
     p.add_argument("--uspd-dir",type=Path);p.add_argument("--loc-dir",type=Path)
+    p.add_argument("--extra-gutenberg-dir",type=Path,action="append",default=[],help="Additional full-book cache, searched only after the primary archive")
     p.add_argument("--translation-data",type=Path,default=TR)
     p.add_argument("--verify",action="store_true",help="Normalize and hash all resolved texts; exclude and audit short or mismatched sources before scoring")
     p.add_argument("--translation-window",type=int,help="Explicit sensitivity window; default preserves frozen 60k/80k translation protocol")
@@ -24,8 +25,8 @@ def main():
     a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True)
     pg=a.gutenberg_dir or a.archive_root/"gutenberg/human_generated_text"
     ax=a.arxiv_dir or a.archive_root/"arxiv_entropy/papers"
-    us=a.uspd_dir or API/"ai_data/us-pd/generated_text"
-    loc=a.loc_dir or API/"ai_data/loc-pd/generated_text"
+    us=a.uspd_dir or Path(os.environ.get("NERO_USPD_DIR",API/"ai_data/us-pd/generated_text"))
+    loc=a.loc_dir or Path(os.environ.get("NERO_LOC_DIR",API/"ai_data/loc-pd/generated_text"))
     overrides={(r["dataset"],r["document"]):r for r in read_csv(a.overrides)} if a.overrides else {}
     indices={}
     def find(d,names):
@@ -39,9 +40,19 @@ def main():
         hits={f for n in names for f in indices[d].get(n,[])}
         return next(iter(hits)) if len(hits)==1 else None
     def book(id):
-        return find(pg,[f"Guten_index{id}.txt",f"pg{id}.txt",f"{id}.txt",f"{id}-0.txt"])
+        names=[f"Guten_index{id}.txt",f"pg{id}.txt",f"{id}.txt",f"{id}-0.txt"]
+        for root in [pg,*a.extra_gutenberg_dir]:
+            path=find(root,names)
+            if path:return path
+        return None
     def ai_file(cohort,filename):
-        return find(API/"generated_txt"/AI[cohort],[filename]) if cohort in AI else None
+        if cohort not in AI:return None
+        # Legacy score tables use integer indices; the corresponding archive names retain that index.
+        names=[filename]
+        if filename.isdecimal():
+            if cohort=="gpt35_legacy":names.append(f"{filename}_GPT-3.5.txt")
+            if cohort=="gpt4o_legacy":names.append(f"ai_out_long{filename}.txt")
+        return find(API/"generated_txt"/AI[cohort],names)
     manifests=collections.defaultdict(list);audit=[]
     def add(dataset,document,group,category,path,kind="repo_text",sha256="",window=80000,anchor="q",**meta):
         override=overrides.get((dataset,document))
@@ -111,5 +122,7 @@ def main():
         write_csv(a.out/(ds+".csv"),rows,fields=FIELDS)
         counts=collections.Counter(r["status"] for r in audit if r["dataset"]==ds)
         print(ds,dict(counts))
-    print("Inspect inventory.csv; missing paths require explicit overrides, not replacement texts. Length and hash validation occurs at scoring.")
+    summary=collections.Counter((r["dataset"],r["category"],r["status"],r["reason"].split(":")[0]) for r in audit)
+    write_csv(a.out/"inventory_summary.csv",[dict(dataset=d,category=c,status=s,reason=reason,n=n) for (d,c,s,reason),n in sorted(summary.items())])
+    print("Inspect inventory.csv and inventory_summary.csv; missing paths require explicit overrides, not replacement texts. Length and hash validation occurs at scoring.")
 if __name__=="__main__":main()
