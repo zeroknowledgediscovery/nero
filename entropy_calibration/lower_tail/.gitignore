@@ -1,0 +1,2 @@
+# Raw recovery caches, binary checkpoints and local run data; commit selected compact audit/results explicitly.
+runs/
