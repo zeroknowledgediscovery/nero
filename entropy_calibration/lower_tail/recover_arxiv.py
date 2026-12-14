@@ -29,11 +29,16 @@ def main():
     for item in missing:
         r=archived[item["document"]];name=r["document_id"]
         m=re.fullmatch(r"PAPERS_(\d{4}\.\d{4,5}(?:v\d+)?)\.txt",name)
-        if not m:continue
-        id=m[1];versioned=bool(re.search(r"v\d+$",id))
+        legacy=re.fullmatch(r"PAPERS_([a-z][a-z.-]*)_(\d{7}(?:v\d+)?)\.txt",name)
+        if m:id=m[1]
+        elif legacy:id=legacy[1]+"/"+legacy[2]
+        else:
+            print("Unrecognized arXiv filename:",name,flush=True)
+            continue
+        versioned=bool(re.search(r"v\d+$",id))
         if not versioned and not a.include_unversioned:continue
         if a.limit is not None and len(rows)>=a.limit:break
-        pdf=out/"pdfs"/(id+".pdf");text=out/"texts"/name
+        pdf=out/"pdfs"/(id.replace("/","_")+".pdf");text=out/"texts"/name
         url=f"https://arxiv.org/pdf/{id}"
         row=dict(document=r["row_id"],paper_id=id,revision_status="specified" if versioned else "current_revision_unverified",
                  source_url=url,archive_text_length=r["text_length"],extracted_characters="",length_matches="",normalized_length="",
