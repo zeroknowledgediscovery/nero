@@ -61,7 +61,9 @@ def one(r,seed,mode,binary,out,timeout):
         if obj["key"]!=key or set(obj["profiles"])!=set(alphabet) or any(len(v)!=41 for v in obj["profiles"].values()):
             raise ValueError("invalid checkpoint")
         return obj
-    rng=random.Random(f'nero-lower-tail-v1:{seed}:{r.get("crop_key") or r["document"]}')
+    # Preserve exact historical relative crop stream for the translation manifest.
+    prefix="nero-fr-de-v1" if r.get("target") else "nero-lower-tail-v1"
+    rng=random.Random(f'{prefix}:{seed}:{r.get("crop_key") or r["document"]}')
     rel=[rng.random() for _ in range(41)]
     if mode=="shared":rel=[rel[0]]*41
     starts=[int(u*(len(txt)-n+1)) for u in rel]
