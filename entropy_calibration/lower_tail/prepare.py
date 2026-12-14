@@ -22,9 +22,12 @@ def main():
     p.add_argument("--extra-gutenberg-dir",type=Path,action="append",default=[],help="Additional full-book cache, searched only after the primary archive")
     p.add_argument("--translation-data",type=Path,default=TR)
     p.add_argument("--verify",action="store_true",help="Normalize and hash all resolved texts; exclude and audit short or mismatched sources before scoring")
+    p.add_argument("--archive-variable-window",action="store_true",help="Separate sensitivity: use min(80000, normalized length) for archive only; requires --verify")
     p.add_argument("--translation-window",type=int,help="Explicit sensitivity window; default preserves frozen 60k/80k translation protocol")
     p.add_argument("--overrides",type=Path,help="CSV: dataset,document,path,kind,sha256 (optional)")
-    a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True)
+    a=p.parse_args();
+    if a.archive_variable_window and not a.verify:p.error("--archive-variable-window requires --verify")
+    a.out.mkdir(parents=True,exist_ok=True)
     pg=a.gutenberg_dir or a.archive_root/"gutenberg/human_generated_text"
     ax=a.arxiv_dir or a.archive_root/"arxiv_entropy/papers"
     us=a.uspd_dir or Path(os.environ.get("NERO_USPD_DIR",API/"ai_data/us-pd/generated_text"))
@@ -65,6 +68,7 @@ def main():
         old={"gpt4o_api":"openai/gpt4o","gpt40_api":"openai/gpt4.0","gpt5":"openai/gpt5",
              "claude":"claude_sonnet_4","gemini":"gemini_2.5_pro"}
         roots=[API/"generated_txt"/AI[cohort]]
+        if cohort in old:roots.append(API/"ai_data"/old[cohort]/"generated_text")
         if cohort in old:roots.append(a.archive_root.parent/"api_data_collection"/old[cohort]/"generated_text")
         roots.extend(a.extra_ai_dir)
         for root in roots:
@@ -87,12 +91,15 @@ def main():
                 raw=Path(path).read_bytes(); h=digest(raw)
                 if sha256 and h!=sha256:raise ValueError("raw hash mismatch")
                 normalized_length=len(normalize_input(raw,kind))
-                if normalized_length<int(window):raise ValueError(f"short normalized input: {normalized_length} < {window}")
+                if normalized_length<int(window):
+                    if dataset=="archive" and a.archive_variable_window and normalized_length>0:
+                        row["window"]=normalized_length
+                    else:raise ValueError(f"short normalized input: {normalized_length} < {window}")
                 row["sha256"]=h
             except Exception as e:
                 status="ineligible";reason=str(e)
         audit.append(dict(dataset=dataset,document=document,category=category,status=status,path=row["path"],
-            normalized_length=normalized_length,reason=reason))
+            normalized_length=normalized_length,window=row["window"],reason=reason))
         if status=="resolved":manifests[dataset].append(row)
     # Exact frozen archive eligibility, not the historical >= length subset.
     archive=[r for r in read_csv(ROOT/"notebooks/results012/document_eligibility.csv") if r["all_document_eligible"].lower()=="true"]
