@@ -23,6 +23,7 @@ def main():
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--seed",type=int,default=20261211)
     p.add_argument("--jobs",type=int,default=8)
+    p.add_argument("--notebook-features",action="store_true",help="Add exact Notebook 012 per-letter feature ablations")
     a=p.parse_args()
     import numpy as np
     import sklearn
@@ -48,6 +49,7 @@ def main():
         split_sha256=sha(ref/"split_manifest.csv"),archived_sha256=sha(ref/"document_eligibility.csv"),
         previous_sha256=sha(ref/"test_predictions.csv"),script_sha256=sha(__file__),seed=a.seed,
         lightgbm=lgb.__version__,numpy=np.__version__,sklearn=sklearn.__version__,model_params=cfg,
+        notebook_features=a.notebook_features,
         feature_policy="strict 26-letter complete cases; no source, length, support, compression or comparator features"))
     meta=[];blocks=collections.defaultdict(list);names={}
     for i,r in enumerate(rows,1):
@@ -91,6 +93,15 @@ def main():
             "all_letter_medians":(common+med.tolist(),agn+rn+mn),
             "all_letter_profiles":(common+med.tolist()+mat.ravel().tolist(),agn+rn+mn+pn),
             "all_letter_geometry":(common+med.tolist()+mat.ravel().tolist()+shape,agn+rn+mn+pn+sn)}
+        if a.notebook_features:
+            from notebook012_features import profile_features
+            notebook=[profile_features(raw[k]) for k in range(26)]
+            nn=[f"nb012_{c}_{k}" for c,features in zip(LETTERS,notebook) for k in features]
+            nv=[v for features in notebook for v in features.values()]
+            # q-only reconstruction provides a direct ablation against all letters.
+            qf=notebook[qidx]
+            variants["notebook012_q"]=(list(qf.values()),["nb012_q_"+k for k in qf])
+            variants["notebook012_all_letters"]=(common+nv,agn+rn+nn)
         for name,(v,nm) in variants.items():
             blocks[name].append(v);names[name]=nm
         path=r["path"].replace("\\","/")
