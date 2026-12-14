@@ -1,5 +1,26 @@
 # NERO handoff
 
+## Next analysis: French/German translation robustness with Q02 (2026-12-14)
+
+Keep the manuscript and figures unchanged until the full all-letter classifier and translation comparison are available. Preserve the generator-specific Binoculars discussion: on the same held-out human references, Binoculars/fixed-Q/Q02 AUCs were 0.691/0.704/0.546 for GPT-5 (109 model texts) and 0.996/0.774/0.850 for Gemini 2.5 Pro (500 model texts), with 2,529 human texts per comparison. The exploratory GPT-5 ratio result is not a prespecified benchmark.
+
+The recovered translation inventory accounts for all 728 pairs (1,456 sides, 1,128 distinct source files): 65 published French and 19 published German pairs, plus 322 machine-translated pairs per language. Reuse the frozen text bodies and pair IDs rather than translating again. The 2nd percentile across 26 letter-specific medians is the average of the two lowest; apply it to **both** sides of each pair. Compare Q02 and the historical fixed-anchor specification on the same eligible pairs. Report valid-pair counts, target/English median pair ratios and directions separately for published and machine translations, plus the existing theme-matched human/model contrasts. Missing letter estimates remain missing, not zero. In `pair_summary.csv`, `second_higher` means the translated text scored higher, and `mean_difference` is English minus target.
+
+Run from the synced NERO checkout on the computer that has the recovered sources. Make the manifest and `recovered/translation_data/texts/` available offline. The frozen manifest has absolute source paths; if using a different mount, regenerate it with `prepare.py --verify --translation-data` pointed at the same recovered data, and require all 1,456 sides before starting.
+
+```bash
+B=entropy_calibration/lower_tail
+R="$B/runs/replacement_v1"
+M="$R/manifests_variable/translation.csv"
+OUT="$R/translation_q02_per_cutoff"
+
+python3 "$B/run.py" "$M" --out "$OUT" \
+  --mode per-cutoff --jobs 8 --seeds 20261212 20261213
+python3 "$B/report.py" "$OUT/scores.csv" --out "$OUT/report"
+```
+
+Use `--mode shared` and a different output folder for a faster sensitivity run; it does not replay independently randomized cutoff crops. Keep the historical 80k published and 60k machine-translation windows. Check `errors.csv`, `report/pair_summary.csv`, `report/pairs.csv`, and `report/translation_theme_summary.csv` before drawing conclusions. Do not silently combine seeds or equate the ratios with true language entropy. No full translation Q02 results are available yet.
+
 ## Resume: full Notebook 012 feature comparison (2026-12-14)
 
 **Status:** All eight models ran successfully in an end-to-end check on 228 available profiles. That file-availability subset is not a benchmark; the full held-out AUC is still pending. The cloud workspace could not transfer the complete Dropbox checkpoint folder. Use Chat/Work with the computer that already has the synced NERO checkout, or run the same commands in a terminal on that computer.
