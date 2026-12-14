@@ -18,6 +18,8 @@ def main():
     p.add_argument("--gutenberg-dir",type=Path);p.add_argument("--arxiv-dir",type=Path)
     p.add_argument("--uspd-dir",type=Path);p.add_argument("--loc-dir",type=Path)
     p.add_argument("--translation-data",type=Path,default=TR)
+    p.add_argument("--verify",action="store_true",help="Normalize and hash all resolved texts; exclude and audit short or mismatched sources before scoring")
+    p.add_argument("--translation-window",type=int,help="Explicit sensitivity window; default preserves frozen 60k/80k translation protocol")
     p.add_argument("--overrides",type=Path,help="CSV: dataset,document,path,kind,sha256 (optional)")
     a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True)
     pg=a.gutenberg_dir or a.archive_root/"gutenberg/human_generated_text"
@@ -49,7 +51,19 @@ def main():
         row.update(document=document,group=group,category=category,path=str(Path(path).resolve()) if path else "",
                    kind=kind,sha256=sha256,window=window,anchor=anchor,**meta)
         status="resolved" if path and Path(path).is_file() else "missing_or_ambiguous"
-        audit.append(dict(dataset=dataset,document=document,category=category,status=status,path=row["path"]))
+        reason=""; normalized_length=""
+        if status=="resolved" and a.verify:
+            from run import normalize_input, digest
+            try:
+                raw=Path(path).read_bytes(); h=digest(raw)
+                if sha256 and h!=sha256:raise ValueError("raw hash mismatch")
+                normalized_length=len(normalize_input(raw,kind))
+                if normalized_length<int(window):raise ValueError(f"short normalized input: {normalized_length} < {window}")
+                row["sha256"]=h
+            except Exception as e:
+                status="ineligible";reason=str(e)
+        audit.append(dict(dataset=dataset,document=document,category=category,status=status,path=row["path"],
+            normalized_length=normalized_length,reason=reason))
         if status=="resolved":manifests[dataset].append(row)
     # Exact frozen archive eligibility, not the historical >= length subset.
     archive=[r for r in read_csv(ROOT/"notebooks/results012/document_eligibility.csv") if r["all_document_eligible"].lower()=="true"]
@@ -89,7 +103,7 @@ def main():
             c=r["cohort"]; pair=":".join((c,r["work"],r["target"]))
             path=a.translation_data/r[side+"_path"]
             add("translation",pair+":"+side,"translation",c,path,"translation",r[side+"_sha"],
-                window=int(r["window"]),anchor="q" if r["target"]=="fr" else "v",
+                window=a.translation_window or int(r["window"]),anchor="q" if r["target"]=="fr" else "v",
                 crop_key=r["work"],pair=pair,side=side,work=r["work"],target=r["target"],cohort=c,title=r["title"])
     write_csv(a.out/"inventory.csv",audit)
     for ds in sorted({r["dataset"] for r in audit}):
