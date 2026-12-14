@@ -55,6 +55,40 @@ def main():
                 median_ratio=quant(ratios,.5) if ratios else "",ratio_q25=quant(ratios,.25) if ratios else "",
                 ratio_q75=quant(ratios,.75) if ratios else ""))
         write_csv(a.out/"pair_summary.csv",summary)
+
+    # Figure 3c: original theme-pair mapping, compare translated scores on both languages.
+    translations={(r["seed"],r["work"],r["target"],r["side"]):r for r in rows if r.get("work") and r.get("target")}
+    if translations:
+        from run import ROOT
+        mapping=read_csv(ROOT/"results/cross_language_gutenberg/expanded/results/theme_map.csv")
+        models={"gpt4_12":"gpt4","gpt4o_48":"gpt4o","gpt5_48":"gpt5"}
+        theme_rows=[]
+        for seed in sorted({r["seed"] for r in rows}):
+            for item in mapping:
+                family=models[item["panel"]]
+                for lang in ("fr","de"):
+                    for method in methods:
+                        for side in ("en","target"):
+                            h=translations.get((seed,"pg"+item["pg"],lang,side))
+                            v=translations.get((seed,family+"_"+item["topic"],lang,side))
+                            x,y=[num(t[method]) if t else None for t in (h,v)]
+                            theme_rows.append(dict(seed=seed,family=family,target=lang,side=side,method=method,
+                                theme=item["theme"],book=item["pg"],topic=item["topic"],
+                                difference=x-y if x is not None and y is not None else None))
+        write_csv(a.out/"translation_theme_pairs.csv",theme_rows)
+        groups=collections.defaultdict(list)
+        for r in theme_rows:groups[r["seed"],r["family"],r["target"],r["side"],r["method"]].append(r)
+        summary=[]
+        for key,rs in sorted(groups.items()):
+            strata=collections.defaultdict(list)
+            for r in rs:
+                if r["difference"] is not None:strata[r["theme"]].append(r["difference"])
+            v=[x for s in strata.values() for x in s];rng=random.Random(42)
+            bs=[statistics.mean(x for s in strata.values() for x in rng.choices(s,k=len(s))) for _ in range(20000)] if v else []
+            summary.append(dict(zip(("seed","family","target","side","method"),key),attempted=len(rs),scored=len(v),
+                mean=statistics.mean(v) if v else "",lo=quant(bs,.025) if bs else "",hi=quant(bs,.975) if bs else "",
+                human_higher=sum(x>0 for x in v)))
+        write_csv(a.out/"translation_theme_summary.csv",summary)
     if cal:
         write_csv(a.out/"calibration.csv",cal)
         groups=collections.defaultdict(list)
