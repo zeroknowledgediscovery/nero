@@ -46,6 +46,20 @@ Legacy GPT-4/3.5/4o files are automatically sought under the older archive-root 
 
 Recovered arXiv text bytes cannot be certified historical originals. Do not combine these overrides with the primary exact-source manifest without review; use a separate reacquired-source analysis. Do not use --limit for full run. The 824 short files cannot be recovered to 80k and remain ineligible; shorter-window sensitivity needs a separate protocol. No new binary estimation during recovery.
 
+
+## Local missing-source scan and full-length sensitivity
+
+If original raw directories were symlinks or lived outside Dropbox, search the actual local storage roots. `scan_local.py` reads the original inventory and the 8357-row frozen eligibility table, matches historical filenames (including version-preserving arXiv aliases), follows symlink directories with cycle protection, and groups copies by SHA-256. Conflicting contents remain ambiguous; no downloaded or regenerated text is accepted automatically. Historic filenames alone do not certify old bytes. Inspect local_scan.csv and local_candidates.csv before using the overrides. Supply only relevant roots (repeat --root); avoid scanning the whole filesystem.
+
+    python3 "$B/scan_local.py" "$R/manifests/inventory.csv" \
+      --root "$HOME/Dropbox/ZED/Research" --out "$D/local_scan" \
+      --base-overrides "$D/matched_overrides.csv"
+
+Add other original storage/cache roots via --root. After review, use `--overrides "$D/local_scan/overrides.csv"` instead of the matched-only overrides in the recovered inventory command. The original direct AI source folders under api_data_collection/ai_data are now also searched. Legacy GPT-4 numeric mappings remain directory-specific in prepare.py.
+
+The 824 short sources are not missing. To include available shorter sources in a **separate variable-length sensitivity**, rerun the verified inventory using the identical paths and overrides but append `--archive-variable-window` and change --out to `"$R/manifests_variable"`. It uses min(80000, normalized length) for archive rows only; it never pads or concatenates text. Fixed 80k and variable-length results must be separately labelled. Short inputs with absent or invalid letters may still fail the strict 26-letter aggregate; report that coverage and length dependence. Do not replace the original fixed-window analysis with this sensitivity without review. All other cohorts retain their original windows.
+
+
 ## 2. Pilot and computation
 
     python3 "$B/run.py" "$R/manifests/balanced.csv" --out "$R/balanced_shared" \
