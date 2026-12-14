@@ -16,6 +16,8 @@ def main():
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--archive-root",type=Path,default=Path(os.environ.get("NERO_ARCHIVE_ROOT",ROOT.parent/"recogai_new/nero/nero-data/table_data")))
     p.add_argument("--gutenberg-dir",type=Path);p.add_argument("--arxiv-dir",type=Path)
+    p.add_argument("--extra-arxiv-dir",type=Path,action="append",default=[])
+    p.add_argument("--extra-ai-dir",type=Path,action="append",default=[],help="Search additional raw AI archive roots for exact filenames")
     p.add_argument("--uspd-dir",type=Path);p.add_argument("--loc-dir",type=Path)
     p.add_argument("--extra-gutenberg-dir",type=Path,action="append",default=[],help="Additional full-book cache, searched only after the primary archive")
     p.add_argument("--translation-data",type=Path,default=TR)
@@ -46,13 +48,29 @@ def main():
             if path:return path
         return None
     def ai_file(cohort,filename):
+        legacy={"gpt35_legacy":"ai_longform_gpt3.5","gpt4o_legacy":"ai_longform_gpt4o","gpt40_legacy":"ai_longform_gpt4.0"}
+        if cohort in legacy and filename.isdecimal():
+            d=a.archive_root/legacy[cohort]/"generated_text"
+            if cohort=="gpt40_legacy":
+                # Older GPT-4 filenames contain the exact numeric row ID plus model/version or session suffix.
+                hits=sorted(f for f in d.glob(filename+"_*.txt") if f.is_file())
+                return hits[0].resolve() if len(hits)==1 else None
+            name=f"{filename}_GPT-3.5.txt" if cohort=="gpt35_legacy" else f"ai_out_long{filename}.txt"
+            roots=[d,API/"generated_txt"/AI[cohort]]
+            for root in roots:
+                path=find(root,[name])
+                if path:return path
+            return None
         if cohort not in AI:return None
-        # Legacy score tables use integer indices; the corresponding archive names retain that index.
-        names=[filename]
-        if filename.isdecimal():
-            if cohort=="gpt35_legacy":names.append(f"{filename}_GPT-3.5.txt")
-            if cohort=="gpt4o_legacy":names.append(f"ai_out_long{filename}.txt")
-        return find(API/"generated_txt"/AI[cohort],names)
+        old={"gpt4o_api":"openai/gpt4o","gpt40_api":"openai/gpt4.0","gpt5":"openai/gpt5",
+             "claude":"claude_sonnet_4","gemini":"gemini_2.5_pro"}
+        roots=[API/"generated_txt"/AI[cohort]]
+        if cohort in old:roots.append(a.archive_root.parent/"api_data_collection"/old[cohort]/"generated_text")
+        roots.extend(a.extra_ai_dir)
+        for root in roots:
+            path=find(root,[filename])
+            if path:return path
+        return None
     manifests=collections.defaultdict(list);audit=[]
     def add(dataset,document,group,category,path,kind="repo_text",sha256="",window=80000,anchor="q",**meta):
         override=overrides.get((dataset,document))
@@ -85,7 +103,12 @@ def main():
             path=book(id);kind="gutenberg_text"
         elif c=="arxiv":
             # Exact revision/name only; no guessed version or replacement.
-            path=find(ax,[fn,Path(fn).with_suffix(".pdf").name,fn.removeprefix("PAPERS_"),Path(fn.removeprefix("PAPERS_")).with_suffix(".pdf").name])
+            names=[fn,Path(fn).with_suffix(".pdf").name,fn.removeprefix("PAPERS_"),Path(fn.removeprefix("PAPERS_")).with_suffix(".pdf").name]
+            roots=[ax,*a.extra_arxiv_dir]
+            if len(a.archive_root.parents)>=3:roots.append(a.archive_root.parents[2]/"code/data/arxiv")
+            for root in roots:
+                path=find(root,names)
+                if path:break
             kind="arxiv_pdf" if path and path.suffix.lower()==".pdf" else "arxiv_text"
         elif c in ("us_pd","loc_pd"):path=find(us if c=="us_pd" else loc,[fn])
         else:path=ai_file(c,fn)
