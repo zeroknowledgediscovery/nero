@@ -1,0 +1,11 @@
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,sansmath}
+\renewcommand{\familydefault}{\sfdefault}
+\sansmath
+\definecolor{human}{HTML}{087B80}
+\definecolor{ai}{HTML}{505050}
+\pgfplotsset{paper/.style={anchor=south west,scale only axis,axis lines=box,axis line style={black,line width=.8pt},tick align=inside,major tick length=2.5pt,tick label style={font=\fontsize{8}{9}\selectfont\bfseries},label style={font=\fontsize{9}{10}\selectfont\bfseries},grid=major,grid style={gray!25,line width=.5pt},legend style={draw=none,font=\fontsize{8}{9}\selectfont\bfseries,inner sep=1pt},legend cell align=left}}
+\newcommand{\topicpoints}[3]{\addplot[only marks,mark=*,mark size=2.2pt,#1,error bars/.cd,x dir=both,x explicit,error mark=none,error bar style={line width=1.3pt}] table[x=median,y expr=\thisrow{index}+#2,x error minus expr=\thisrow{median}-\thisrow{p25},x error plus expr=\thisrow{p75}-\thisrow{median},col sep=comma]{#3};}
+\newcommand{\timepoints}[3]{\addplot[only marks,mark=*,mark size=2pt,#1,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={line width=.55pt}] table[x expr=#2,y=median,y error minus expr=\thisrow{median}-\thisrow{p05},y error plus expr=\thisrow{p95}-\thisrow{median},col sep=comma]{#3};\addplot[only marks,mark=*,mark size=2.2pt,#1,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={line width=2.1pt}] table[x expr=#2,y=median,y error minus expr=\thisrow{median}-\thisrow{p25},y error plus expr=\thisrow{p75}-\thisrow{median},col sep=comma]{#3};}
