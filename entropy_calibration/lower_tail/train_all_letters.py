@@ -16,6 +16,95 @@ def finite(x):
     except (ValueError,TypeError):return False
 def number(x):return float(x) if finite(x) else float("nan")
 
+def run_cv(a, meta, blocks, names, cfg, out):
+    """Fixed-parameter repeated grouped CV; connected components include raw/crop duplicates."""
+    import numpy as np
+    import lightgbm as lgb
+    from sklearn.model_selection import StratifiedGroupKFold
+    from sklearn.metrics import roc_auc_score
+    n=len(meta); y=np.array([r["label"] for r in meta])
+    parent=list(range(n))
+    def root(i):
+        while parent[i]!=i:
+            parent[i]=parent[parent[i]]; i=parent[i]
+        return i
+    seen={}
+    for i,r in enumerate(meta):
+        keys=[("group",r["group_id"]),("hash",r["raw_sha256"])]
+        keys.extend(("hash",h) for h in r["crop_hashes"] if h)
+        for key in keys:
+            if not key[1]:continue
+            if key in seen:parent[root(i)]=root(seen[key])
+            else:seen[key]=i
+    groups=np.array([root(i) for i in range(n)])
+    models=a.cv_models.split(",") if a.cv_models else list(blocks)
+    if not models or len(set(models))!=len(models) or set(models)-set(blocks):
+        raise ValueError("unknown or duplicate CV model")
+    matrices={m:np.asarray(blocks[m],dtype=np.float32) for m in models}
+    methods=["minimum","q02","q05","fixed_q"]+models
+    bn=np.array([finite(r["binoculars"]) for r in meta])
+    orig=np.array([r["provenance"]!="reacquired" for r in meta])
+    long=np.array([r["window"]==80000 for r in meta])
+    populations={"all_nero":(np.ones(n,dtype=bool),methods),
+        "common_binoculars":(bn,methods+["binoculars"]),
+        "common_excluding_reacquired":(bn&orig,methods+["binoculars"]),
+        "common_80k":(bn&long,methods+["binoculars"])}
+    for c in sorted({r["cohort"] for r in meta if r["label"]==1}):
+        mask=np.array([r["label"]==0 or r["cohort"]==c for r in meta])
+        populations["all_human_vs_"+c]=(mask,methods)
+        populations["common_human_vs_"+c]=(mask&bn,methods+["binoculars"])
+    fold_metrics=[];pooled=[];pred_rows=[]
+    seeds=[int(v) for v in a.cv_seeds.split(",")]
+    if len(set(seeds))!=len(seeds):raise ValueError("duplicate CV seeds")
+    def measure(dest,mask,scores,seed,fold):
+        for pop,(eligible,ms) in populations.items():
+            ix=np.flatnonzero(mask&eligible)
+            h=int((y[ix]==0).sum());ai=len(ix)-h
+            if not h or not ai:continue
+            for m in ms:
+                if not np.isfinite(scores[m][ix]).all():raise ValueError("nonfinite score "+m)
+                dest.append(dict(seed=seed,fold=fold,population=pop,method=m,n=len(ix),
+                    n_human=h,n_ai=ai,auc=roc_auc_score(y[ix],scores[m][ix])))
+    for seed in seeds:
+        cv=StratifiedGroupKFold(n_splits=a.cv_folds,shuffle=True,random_state=seed)
+        scores={m:np.array([r[m] for r in meta],dtype=float) for m in ["minimum","q02","q05","fixed_q","binoculars"]}
+        scores.update({m:np.full(n,np.nan) for m in models})
+        folds=np.full(n,-1,dtype=int)
+        for fold,(train,test) in enumerate(cv.split(np.zeros(n),y,groups),1):
+            if set(groups[train])&set(groups[test]):raise ValueError("group leakage")
+            if np.any(folds[test]!=-1) or len(set(y[train]))!=2 or len(set(y[test]))!=2:
+                raise ValueError("invalid fold")
+            folds[test]=fold
+            for m,X in matrices.items():
+                model=lgb.LGBMClassifier(**cfg)
+                model.fit(X[train],y[train])
+                scores[m][test]=model.predict_proba(X[test])[:,1]
+                print("CV",seed,fold,m,roc_auc_score(y[test],scores[m][test]),flush=True)
+            measure(fold_metrics,folds==fold,scores,seed,fold)
+        if np.any(folds==-1):raise ValueError("incomplete OOF predictions")
+        measure(pooled,np.ones(n,dtype=bool),scores,seed,"pooled")
+        for i,r in enumerate(meta):
+            pred_rows.append(dict(document=r["document"],label=r["label"],cohort=r["cohort"],
+                generator=r["generator"],group_id=r["group_id"],cv_group=int(groups[i]),seed=seed,
+                fold=int(folds[i]),provenance=r["provenance"],window=r["window"],
+                **{m:float(v[i]) for m,v in scores.items()}))
+        write_csv(out/"cv_fold_auc.csv",fold_metrics)
+        write_csv(out/"cv_pooled_auc.csv",pooled)
+        write_csv(out/"cv_oof_predictions.csv",pred_rows)
+    summary=[]
+    for pop,(_,ms) in populations.items():
+        for m in ms:
+            fv=[r["auc"] for r in fold_metrics if r["population"]==pop and r["method"]==m]
+            pv=[r["auc"] for r in pooled if r["population"]==pop and r["method"]==m]
+            if not fv or not pv:continue
+            summary.append(dict(population=pop,method=m,n_folds=len(fv),n_repeats=len(pv),
+                fold_mean=np.mean(fv),fold_sd=np.std(fv,ddof=1) if len(fv)>1 else float("nan"),
+                pooled_mean=np.mean(pv),pooled_sd=np.std(pv,ddof=1) if len(pv)>1 else float("nan")))
+    write_csv(out/"cv_summary.csv",summary)
+    write_csv(out/"feature_manifest.csv",[dict(model=k,feature=v) for k in models for v in names[k]])
+    save_json(out/"coverage.json",dict(n_score_rows=n,n_groups=len(set(groups)),n_human=int((y==0).sum()),
+        n_ai=int((y==1).sum()),n_common=int(bn.sum()),feature_counts={k:len(names[k]) for k in models}))
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("run_dir",type=Path)
@@ -24,7 +113,12 @@ def main():
     p.add_argument("--seed",type=int,default=20261211)
     p.add_argument("--jobs",type=int,default=8)
     p.add_argument("--notebook-features",action="store_true",help="Add exact Notebook 012 per-letter feature ablations")
+    p.add_argument("--cv-folds",type=int,default=0,help="Run grouped CV instead of frozen holdout")
+    p.add_argument("--cv-seeds",default="42,43,44")
+    p.add_argument("--cv-models",default="",help="Comma-separated variant names; default all")
     a=p.parse_args()
+    if a.cv_folds and a.cv_folds<2:p.error("--cv-folds must be >=2")
+    if a.cv_models and not a.cv_folds:p.error("--cv-models requires --cv-folds")
     import numpy as np
     import sklearn
     import lightgbm as lgb
@@ -49,7 +143,7 @@ def main():
         split_sha256=sha(ref/"split_manifest.csv"),archived_sha256=sha(ref/"document_eligibility.csv"),
         previous_sha256=sha(ref/"test_predictions.csv"),script_sha256=sha(__file__),seed=a.seed,
         lightgbm=lgb.__version__,numpy=np.__version__,sklearn=sklearn.__version__,model_params=cfg,
-        notebook_features=a.notebook_features,
+        notebook_features=a.notebook_features,cv_folds=a.cv_folds,cv_seeds=a.cv_seeds,cv_models=a.cv_models,
         feature_policy="strict 26-letter complete cases; no source, length, support, compression or comparator features"))
     meta=[];blocks=collections.defaultdict(list);names={}
     for i,r in enumerate(rows,1):
@@ -113,6 +207,9 @@ def main():
             historical_trained=number(prev.get("nero_tuned")),binoculars=-number(old["binoculars_score"]) if provenance!="new_replacement" else float("nan"),
             crop_hashes=z["crop_sha256"]))
         if i%500==0:print("Loaded",i,"/",len(rows),flush=True)
+    if a.cv_folds:
+        run_cv(a,meta,blocks,names,cfg,out)
+        return
     tr=np.array([r["split"]=="train" for r in meta]);te=np.array([r["split"]=="test" for r in meta])
     if not np.all(tr|te):raise ValueError("unknown split")
     train_groups={r["group_id"] for r in meta if r["split"]=="train"}
