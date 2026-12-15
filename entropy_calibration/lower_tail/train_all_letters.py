@@ -16,13 +16,9 @@ def finite(x):
     except (ValueError,TypeError):return False
 def number(x):return float(x) if finite(x) else float("nan")
 
-def run_cv(a, meta, blocks, names, cfg, out):
-    """Fixed-parameter repeated grouped CV; connected components include raw/crop duplicates."""
+def connected_groups(meta):
     import numpy as np
-    import lightgbm as lgb
-    from sklearn.model_selection import StratifiedGroupKFold
-    from sklearn.metrics import roc_auc_score
-    n=len(meta); y=np.array([r["label"] for r in meta])
+    n=len(meta)
     parent=list(range(n))
     def root(i):
         while parent[i]!=i:
@@ -36,7 +32,16 @@ def run_cv(a, meta, blocks, names, cfg, out):
             if not key[1]:continue
             if key in seen:parent[root(i)]=root(seen[key])
             else:seen[key]=i
-    groups=np.array([root(i) for i in range(n)])
+    return np.array([root(i) for i in range(n)])
+
+def run_cv(a, meta, blocks, names, cfg, out):
+    """Fixed-parameter repeated grouped CV; connected components include raw/crop duplicates."""
+    import numpy as np
+    import lightgbm as lgb
+    from sklearn.model_selection import StratifiedGroupKFold
+    from sklearn.metrics import roc_auc_score
+    n=len(meta); y=np.array([r["label"] for r in meta])
+    groups=connected_groups(meta)
     models=a.cv_models.split(",") if a.cv_models else list(blocks)
     if not models or len(set(models))!=len(models) or set(models)-set(blocks):
         raise ValueError("unknown or duplicate CV model")
@@ -116,7 +121,11 @@ def main():
     p.add_argument("--cv-folds",type=int,default=0,help="Run grouped CV instead of frozen holdout")
     p.add_argument("--cv-seeds",default="42,43,44")
     p.add_argument("--cv-models",default="",help="Comma-separated variant names; default all")
+    p.add_argument("--logo-generators",default="",help="Hold out named generator(s), or all; requires --cv-folds")
+    p.add_argument("--logo-reference",type=Path,help="Optional existing pooled CV directory for exact matched comparisons")
     a=p.parse_args()
+    if a.logo_generators and not a.cv_folds:p.error("--logo-generators requires --cv-folds")
+    if a.logo_reference and not a.logo_generators:p.error("--logo-reference requires --logo-generators")
     if a.cv_folds and a.cv_folds<2:p.error("--cv-folds must be >=2")
     if a.cv_models and not a.cv_folds:p.error("--cv-models requires --cv-folds")
     import numpy as np
@@ -144,6 +153,7 @@ def main():
         previous_sha256=sha(ref/"test_predictions.csv"),script_sha256=sha(__file__),seed=a.seed,
         lightgbm=lgb.__version__,numpy=np.__version__,sklearn=sklearn.__version__,model_params=cfg,
         notebook_features=a.notebook_features,cv_folds=a.cv_folds,cv_seeds=a.cv_seeds,cv_models=a.cv_models,
+        **({"logo_generators":a.logo_generators} if a.logo_generators else {}),
         feature_policy="strict 26-letter complete cases; no source, length, support, compression or comparator features"))
     meta=[];blocks=collections.defaultdict(list);names={}
     for i,r in enumerate(rows,1):
@@ -207,6 +217,10 @@ def main():
             historical_trained=number(prev.get("nero_tuned")),binoculars=-number(old["binoculars_score"]) if provenance!="new_replacement" else float("nan"),
             crop_hashes=z["crop_sha256"]))
         if i%500==0:print("Loaded",i,"/",len(rows),flush=True)
+    if a.logo_generators:
+        from logo import run_logo
+        run_logo(a,meta,blocks,names,cfg,out,connected_groups(meta))
+        return
     if a.cv_folds:
         run_cv(a,meta,blocks,names,cfg,out)
         return
