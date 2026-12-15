@@ -136,6 +136,12 @@ def main():
     if min(a.jobs,a.timeout)<1 or len(set(a.seeds))!=len(a.seeds):p.error("invalid settings")
     binary=binary_check(a.binary); rows=read_csv(a.manifest)
     if not rows or len({r["document"] for r in rows})!=len(rows):raise ValueError("empty or duplicate manifest")
+    # Fail once before scheduling thousands of jobs if a manifest was copied
+    # from a checkout with a different mount point.
+    missing=sorted({r["path"] for r in rows if not Path(r["path"]).is_file()})
+    if missing:
+        examples="\n".join(missing[:5])
+        raise SystemExit(f"Manifest preflight: {len(missing)} distinct input paths missing. Rebase paths and verify hashes before running. Examples:\n{examples}")
     freeze(out/"protocol.json",dict(manifest_sha256=sha(a.manifest),binary_sha256=sha(binary),
         runner_sha256=sha(__file__),seeds=a.seeds,mode=a.mode,depth=200000,cutoffs=list(range(41))))
     jobs=[(r,s) for r in rows for s in a.seeds]; scores=[]; errors=[]
