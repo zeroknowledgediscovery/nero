@@ -50,7 +50,7 @@
 \addplot[ink,only marks,mark=none,error bars/.cd,x dir=both,x explicit,error mark=none,error bar style={line width=1pt}] table[x=auc,y expr=\thisrow{x}+#2,x error minus expr=\thisrow{auc}-\thisrow{low},x error plus expr=\thisrow{high}-\thisrow{auc},col sep=comma]{#1};
 \forestpoints{#1}{#2}}
 \newcommand{\calcurves}[1]{\addplot[nlong] table[x=k,y=n10#1,col sep=comma]{\figdata/curves.csv};\addplot[nshort] table[x=k,y=n5#1,col sep=comma]{\figdata/curves.csv};\addplot[gzip] table[x=k,y=gz#1,col sep=comma]{\figdata/curves.csv};\addplot[xzip] table[x=k,y=xz#1,col sep=comma]{\figdata/curves.csv};}
-\pgfplotsset{calaxis/.style={paper,xmode=log,xmin=45,xmax=1120,xtick={50,200,1000},xticklabels={50k,200k,1M},xlabel={Symbols/block},ymajorgrids}}
+\pgfplotsset{calaxis/.style={paper,xmin=45,xmax=1120,xtick={50,200,1000},xticklabels={50k,200k,1M},xlabel={Symbols/block},ymajorgrids}}
 
 % Permit floats to share pages with text rather than forcing section breaks.
 \raggedbottom
@@ -158,28 +158,28 @@ The two target languages differ in the direction of the overall translation shif
 \begin{figure}[!htbp]\centering
 \begingroup\sffamily\sansmath
 \begin{tikzpicture}
-\heading{0}{10.12}{a}{Pooled rates}
-\heading{7.0}{10.12}{b}{Source-specific rates}
-\begin{axis}[paper,at={(1.05cm,5.55cm)},width=5.15cm,height=4.25cm,xmin=0,xmax=2.5,ymin=0,ymax=24,xtick={0,1,2},ytick={0,10,20},xlabel={Q02 (bits/char.)},ylabel={Documents (\%)},ymajorgrids,legend style={at={(.98,.98)},anchor=north east,font=\fontsize{7.5}{8}\selectfont\bfseries}]
+\heading{0}{10.52}{a}{Pooled rates}
+\heading{7.0}{10.52}{b}{Source-specific rates}
+\begin{axis}[paper,at={(1.05cm,5.95cm)},width=5.15cm,height=4.25cm,xmin=0,xmax=2.5,ymin=0,ymax=24,xtick={0,1,2},ytick={0,10,20},xlabel={Q02 (bits/char.)},ylabel={Documents (\%)},ymajorgrids,legend style={at={(.98,.98)},anchor=north east,font=\fontsize{7.5}{8}\selectfont\bfseries}]
 \addplot[teal,fill=tealsoft,fill opacity=.3,line width=1.15pt,const plot] table[x=x,y=human,col sep=comma]{\figdata/hist.csv} \closedcycle;\addlegendentry{Human ($n=5{,}193$)}
 \addplot[ink!80,fill=ink!30,fill opacity=.3,line width=1.15pt,const plot] table[x=x,y=ai,col sep=comma]{\figdata/hist.csv} \closedcycle;\addlegendentry{AI ($n=2{,}785$)}
 \end{axis}
-\begin{axis}[paper,at={(9.25cm,5.55cm)},width=6.85cm,height=4.25cm,xmin=.2,xmax=2.4,xtick={.5,1,1.5,2},ymin=-.55,ymax=11.55,y dir=reverse,ytick={0,...,11},yticklabels={Gutenberg,{Gutenberg (old)},arXiv,US PD,GPT-3.5,{GPT-4 (old)},GPT-4 API,{GPT-4o (old)},GPT-4o API,Claude 4,Gemini 2.5,GPT-5},yticklabel style={font=\fontsize{7.6}{8}\selectfont\bfseries},xlabel={Q02 (bits/char.)},xmajorgrids]
+\begin{axis}[paper,at={(9.25cm,5.95cm)},width=6.85cm,height=4.25cm,xmin=.2,xmax=2.4,xtick={.5,1,1.5,2},ymin=-.55,ymax=11.55,y dir=reverse,ytick={0,...,11},yticklabels={Gutenberg,{Gutenberg (old)},arXiv,US PD,GPT-3.5,{GPT-4 (old)},GPT-4 API,{GPT-4o (old)},GPT-4o API,Claude 4,Gemini 2.5,GPT-5},yticklabel style={font=\fontsize{7.6}{8}\selectfont\bfseries},xlabel={Q02 (bits/char.)},xmajorgrids]
 \hi{teal}{\figdata/archive_human.csv}\hi{orange}{\figdata/archive_ai.csv}
 \draw[slate!85,densely dashed] (axis cs:.2,3.5)--(axis cs:2.4,3.5);
 \end{axis}
 \heading{0}{4.65}{c}{Classification}
-\heading{6.25}{4.65}{d}{Translated prose}
+\heading{6.25}{4.65}{d}{Translation (Q02)}
 \heading{12.0}{4.65}{e}{Concordance}
 \begin{axis}[aucforest,at={(2.05cm,.65cm)},width=3.00cm,height=3.65cm,ymin=-.5,ymax=7.5,ytick={0,...,7},yticklabels={Pooled,Q02,Raw NERO,Full NERO,Binoculars,{GPT-5 held out},Raw NERO,Binoculars},yticklabel style={font=\fontsize{7.7}{8}\selectfont\bfseries},xlabel={AUC}]
 \draw[slate,densely dashed] (axis cs:.48,4.5)--(axis cs:1.02,4.5);
 \IfFileExists{\figdata/pooled_ci.csv}{\forestci{\figdata/pooled_ci.csv}{1}}{\forestpoints{\figdata/pooled.csv}{1}}
 \forestci{\figdata/logo.csv}{6}
 \end{axis}
-\begin{axis}[paper,at={(7.15cm,.65cm)},width=4.15cm,height=3.65cm,xmin=-.55,xmax=1.55,ymin=0,ymax=1.6,ytick={0,.4,.8,1.2,1.6},xtick={0,1},xticklabels={French,German},ylabel={Q02 (bits/char.)},ymajorgrids,xmajorgrids=false]
-\addplot[ybar,area legend,bar shift=0pt,bar width=12pt,fill=tealsoft,draw=teal,line width=.9pt,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={ink,line width=1pt}] table[x expr=\thisrow{x}-.23,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{\figdata/published.csv};
-\addplot[ybar,area legend,bar shift=0pt,bar width=12pt,fill=teal,draw=teal,line width=.9pt,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={ink,line width=1pt}] table[x=x,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{\figdata/human_mt.csv};
-\addplot[ybar,area legend,bar shift=0pt,bar width=12pt,fill=orange,draw=orange,line width=.9pt,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={ink,line width=1pt}] table[x expr=\thisrow{x}+.23,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{\figdata/ai_mt.csv};
+\begin{axis}[paper,at={(7.15cm,.65cm)},width=4.15cm,height=3.65cm,xmin=-.55,xmax=1.55,ymin=0,ymax=1.6,ytick={0,.4,.8,1.2,1.6},xtick={0,1},xticklabels={French,German},ymajorgrids,xmajorgrids=false]
+\addplot[ybar,area legend,bar shift=0pt,bar width=10pt,fill=tealsoft,draw=teal,line width=.9pt,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={ink,line width=1pt}] table[x expr=\thisrow{x}-.26,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{\figdata/published.csv};
+\addplot[ybar,area legend,bar shift=0pt,bar width=10pt,fill=teal,draw=teal,line width=.9pt,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={ink,line width=1pt}] table[x=x,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{\figdata/human_mt.csv};
+\addplot[ybar,area legend,bar shift=0pt,bar width=10pt,fill=orange,draw=orange,line width=.9pt,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={ink,line width=1pt}] table[x expr=\thisrow{x}+.26,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{\figdata/ai_mt.csv};
 \end{axis}
 \begin{axis}[paper,at={(13.05cm,.65cm)},width=3.05cm,height=3.65cm,xmin=-.5,xmax=2.5,ymin=0,ymax=.8,ytick={0,.2,.4,.6,.8},xtick={0,1,2},xticklabels={Human,AI,All},ylabel={Pearson $r$},ymajorgrids]
 \addplot[only marks,mark=*,mark size=3pt,teal,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={line width=1.3pt}] table[x=x,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{\figdata/corr_human.csv};
@@ -189,7 +189,7 @@ The two target languages differ in the direction of the overall translation shif
 \end{tikzpicture}
 \endgroup
 \caption{\textbf{Information rate and predictive structure in human and machine-generated prose.}
-(a) Q02 distributions (0.1-bit bins; 5,193 human and 2,785 AI texts). (b) Source medians, interquartile ranges (thick) and 5th--95th percentiles (thin); earlier collections are marked old (old Gutenberg, $n=1$). (c) Pooled group-disjoint out-of-fold AUCs ($n=7,604$) and GPT-5-held-out AUCs ($n=5,275$). (d) Published human translations (light teal), machine-translated human (teal) and machine-translated AI (charcoal); bars average repetition-specific medians. (e) Pearson correlations of paired French-to-English and German-to-English Q02 ratios, averaged over repetitions. Intervals in c--e, where shown, are 95\% percentile bootstrap confidence intervals, resampling connected groups or source pairs jointly over repetitions.}
+(a) Q02 distributions (0.1-bit bins; 5,193 human and 2,785 AI texts). (b) Source medians, interquartile ranges (thick) and 5th--95th percentiles (thin); earlier collections are marked old (old Gutenberg, $n=1$). (c) Pooled group-disjoint out-of-fold AUCs ($n=7,604$) and GPT-5-held-out AUCs ($n=5,275$). (d) Q02 (bits per character) for published human translations (light teal), machine-translated human (teal) and machine-translated AI (charcoal); bars average repetition-specific medians. (e) Pearson correlations of paired French-to-English and German-to-English Q02 ratios, averaged over repetitions. Intervals in c--e, where shown, are 95\% percentile bootstrap confidence intervals, resampling connected groups or source pairs jointly over repetitions.}
 \label{fig:rates}
 \end{figure}
 
@@ -529,10 +529,10 @@ Thus unresolved predictive information contributes a nonnegative term to the pop
 \addplot[gzip,only marks] table[x=gz,y expr=\thisrow{x}+.08,col sep=comma]{\figdata/rates.csv};
 \addplot[xzip,only marks] table[x=xz,y expr=\thisrow{x}+.24,col sep=comma]{\figdata/rates.csv};
 \end{axis}
-\begin{axis}[calaxis,at={(7.75cm,5.35cm)},width=3.45cm,height=3.35cm,ymin=0,ymax=105,ytick={0,50,100},ylabel={Recovered (\%)}]
+\begin{axis}[xmode=log,calaxis,at={(7.75cm,5.35cm)},width=3.45cm,height=3.35cm,ymin=0,ymax=105,ytick={0,50,100},ylabel={Recovered (\%)}]
 \calcurves{hit}
 \end{axis}
-\begin{axis}[calaxis,at={(12.65cm,5.35cm)},width=3.45cm,height=3.35cm,ymin=0,ymax=.21,ytick={0,.1,.2},ylabel={MAE (bits/symbol)},scaled y ticks=false]
+\begin{axis}[xmode=log,calaxis,at={(12.65cm,5.35cm)},width=3.45cm,height=3.35cm,ymin=0,ymax=.21,ytick={0,.1,.2},ylabel={MAE (bits/symbol)},scaled y ticks=false]
 \calcurves{mae}
 \end{axis}
 \heading{0}{4.05}{d}{Lowest-rate anchor}
@@ -549,13 +549,13 @@ Thus unresolved predictive information contributes a nonnegative term to the pop
 \node[anchor=west,font=\fontsize{8}{9}\selectfont\bfseries] at (12.45,3.6) {Calibration key};
 \draw[ink,line width=1pt] (12.62,3.03)--(12.62,3.27);
 \node[anchor=west,font=\fontsize{8}{9}\selectfont] at (12.95,3.15) {Known rate};
-\draw[nlong] plot coordinates {(12.42,2.67) (12.82,2.67)};
+\draw[teal,line width=1.65pt] (12.42,2.67)--(12.82,2.67);\fill[teal] (12.62,2.67) circle (2pt);
 \node[anchor=west,font=\fontsize{8}{9}\selectfont] at (12.95,2.67) {NERO ($\leq10$)};
-\draw[nshort] plot coordinates {(12.42,2.19) (12.82,2.19)};
+\draw[slate,line width=1.35pt] (12.42,2.19)--(12.82,2.19);\fill[slate] (12.55,2.12) rectangle (12.69,2.26);
 \node[anchor=west,font=\fontsize{8}{9}\selectfont] at (12.95,2.19) {NERO ($\leq5$)};
-\draw[gzip] plot coordinates {(12.42,1.71) (12.82,1.71)};
+\draw[ink,dashed,line width=1.35pt] (12.42,1.71)--(12.82,1.71);\fill[ink] (12.62,1.8)--(12.54,1.65)--(12.70,1.65)--cycle;
 \node[anchor=west,font=\fontsize{8}{9}\selectfont] at (12.95,1.71) {gzip};
-\draw[xzip] plot coordinates {(12.42,1.23) (12.82,1.23)};
+\draw[ink!65,densely dotted,line width=1.35pt] (12.42,1.23)--(12.82,1.23);\draw[ink!65,fill=white] (12.62,1.32)--(12.69,1.23)--(12.62,1.14)--(12.55,1.23)--cycle;
 \node[anchor=west,font=\fontsize{8}{9}\selectfont] at (12.95,1.23) {XZ};
 \end{tikzpicture}
 \endgroup
