@@ -1,0 +1,14 @@
+\documentclass[tikz,border=2mm]{standalone}
+\input{style.tex}
+\begin{document}
+\begin{tikzpicture}
+\node[anchor=west,font=\bfseries\fontsize{10}{11}\selectfont] at (0,4.85) {a\quad arXiv first-submission periods};
+\node[anchor=west,font=\bfseries\fontsize{10}{11}\selectfont] at (7.9,4.85) {b\quad Model-family launches};
+\begin{axis}[paper,at={(1.05cm,0)},width=6.15cm,height=4.5cm,xmin=1989,xmax=2029,ymin=.2,ymax=2,ytick={.5,1,1.5,2},xtick={1992,2002,2012,2022},xticklabels={1992,2002,2012,2022},xlabel={First submission year (5-year bins)},ylabel={Q02 (bits/character)},scaled x ticks=false,xticklabel style={/pgf/number format/1000 sep={}},grid=none,ymajorgrids]
+\timepoints{human}{\thisrow{start}+2}{arxiv_time_5year.csv}
+\end{axis}
+\begin{axis}[paper,at={(8.95cm,0)},width=7.25cm,height=4.5cm,xmin=2022.70,xmax=2025.78,ymin=.2,ymax=2,ytick={.5,1,1.5,2},xtick={2022.9123,2023.1973,2024.3634,2025.2274,2025.3863,2025.5973},xticklabels={{GPT-3.5 (Nov 22)},{GPT-4 (Mar 23)},{GPT-4o (May 24)},{Gemini (Mar 25)},{Claude (May 25)},{GPT-5 (Aug 25)}},xticklabel style={rotate=90,anchor=east,font=\fontsize{7.5}{8}\selectfont\bfseries},grid=none,ymajorgrids]
+\timepoints{ai}{\thisrow{plot_year}}{model_plot.csv}
+\end{axis}
+\end{tikzpicture}
+\end{document}
