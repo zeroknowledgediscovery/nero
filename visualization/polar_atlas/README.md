@@ -20,3 +20,13 @@ Run the lightweight geometry/color checks:
 ```sh
 python3 visualization/polar_atlas/test_atlas_style.py
 ```
+
+## Three-cohort deep composite (depth 100)
+
+From the repository root:
+
+```sh
+python3 visualization/polar_atlas/deep_atlas_composite.py --table-data /path/to/nero-data/table_data
+```
+
+The manifest selects the same five Gutenberg, GPT-5 and arXiv texts as the 15-document pilot. The script reuses complete matching caches in deep_gutenberg/, deep_gpt5/, deep_arxiv/ and computes missing caches from raw inputs. GPT-5 files resolve relative to the repository; --table-data (or NERO_TABLE_DATA) points to the local folder containing gutenberg/ and arxiv_entropy/. Use a fresh --data-root to recompute or change the analysis depth/window/bins. Default figure: output/deep100_composite.png, 300 dpi, 2 rows x 3 columns, no overall title. Shared IID scale ±0.55 bits/character and shared logarithmic recurrence scale. Default stratified stochastic pixels (seed 42); --regular-grid disables jitter. Each column has its own observed-union lexicographic ranks; aligned angular differences must not be interpreted as matched sequence contrasts. For finer IID contrast, pass --iid-limit 0.25. --out accepts PNG, PDF or SVG extensions.
