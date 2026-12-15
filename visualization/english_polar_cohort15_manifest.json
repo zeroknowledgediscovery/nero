@@ -1,0 +1,97 @@
+{
+  "selection": "convenience sample, first verified long documents; GPT-5 indices 0–4",
+  "normalization": "lowercase, whitespace to space, delete non ASCII letters or spaces, collapse spaces; first 80000",
+  "aggregation": "mean probabilities and mean document-specific conditional IID references before log transform",
+  "documents": [
+    {
+      "cohort": "gutenberg",
+      "path": "/ZED/Research/recogai_new/nero/nero-data/table_data/gutenberg/human_generated_text/Guten_index3478.txt",
+      "normalized_window": 80000,
+      "source_blob": null
+    },
+    {
+      "cohort": "gutenberg",
+      "path": "/ZED/Research/recogai_new/nero/nero-data/table_data/gutenberg/human_generated_text/Guten_index2503.txt",
+      "normalized_window": 80000,
+      "source_blob": null
+    },
+    {
+      "cohort": "gutenberg",
+      "path": "/ZED/Research/recogai_new/nero/nero-data/table_data/gutenberg/human_generated_text/Guten_index1101.txt",
+      "normalized_window": 80000,
+      "source_blob": null
+    },
+    {
+      "cohort": "gutenberg",
+      "path": "/ZED/Research/recogai_new/nero/nero-data/table_data/gutenberg/human_generated_text/Guten_index3374.txt",
+      "normalized_window": 80000,
+      "source_blob": null
+    },
+    {
+      "cohort": "gutenberg",
+      "path": "/ZED/Research/recogai_new/nero/nero-data/table_data/gutenberg/human_generated_text/Guten_index4216.txt",
+      "normalized_window": 80000,
+      "source_blob": null
+    },
+    {
+      "cohort": "arxiv",
+      "path": "/ZED/Research/recogai_new/nero/nero-data/table_data/arxiv_entropy/papers/PAPERS_1208.4204v1.txt",
+      "normalized_window": 80000,
+      "source_blob": null
+    },
+    {
+      "cohort": "arxiv",
+      "path": "/ZED/Research/recogai_new/nero/nero-data/table_data/arxiv_entropy/papers/PAPERS_1709.06016v2.txt",
+      "normalized_window": 80000,
+      "source_blob": null
+    },
+    {
+      "cohort": "arxiv",
+      "path": "/ZED/Research/recogai_new/nero/nero-data/table_data/arxiv_entropy/papers/PAPERS_2201.05886v2.txt",
+      "normalized_window": 80000,
+      "source_blob": null
+    },
+    {
+      "cohort": "arxiv",
+      "path": "/ZED/Research/recogai_new/nero/nero-data/table_data/arxiv_entropy/papers/PAPERS_1603.05065v1.txt",
+      "normalized_window": 80000,
+      "source_blob": null
+    },
+    {
+      "cohort": "arxiv",
+      "path": "/ZED/Research/recogai_new/nero/nero-data/table_data/arxiv_entropy/papers/PAPERS_2011.10613v4.txt",
+      "normalized_window": 80000,
+      "source_blob": null
+    },
+    {
+      "cohort": "gpt5",
+      "path": "api_data_collection/generated_txt/api_gpt5.0/gpt_five0.txt",
+      "normalized_window": 80000,
+      "source_blob": "f389c2ce9d31e1d20003612742686699bffbf7a8"
+    },
+    {
+      "cohort": "gpt5",
+      "path": "api_data_collection/generated_txt/api_gpt5.0/gpt_five1.txt",
+      "normalized_window": 80000,
+      "source_blob": "34d057c8de4f6de664f99ae607a0f42829895b8e"
+    },
+    {
+      "cohort": "gpt5",
+      "path": "api_data_collection/generated_txt/api_gpt5.0/gpt_five2.txt",
+      "normalized_window": 80000,
+      "source_blob": "3bd294559e3ffb833575dcf7de89b87577f4a942"
+    },
+    {
+      "cohort": "gpt5",
+      "path": "api_data_collection/generated_txt/api_gpt5.0/gpt_five3.txt",
+      "normalized_window": 80000,
+      "source_blob": "410d0cdf3be9a937291ee9d22ed046510548aac8"
+    },
+    {
+      "cohort": "gpt5",
+      "path": "api_data_collection/generated_txt/api_gpt5.0/gpt_five4.txt",
+      "normalized_window": 80000,
+      "source_blob": "f0a3570317441b7a28a99235813428db810d9cc6"
+    }
+  ]
+}
