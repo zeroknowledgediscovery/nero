@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Randomly sample and compute four deep atlases and render a vertical eight-panel PDF.
+"""Randomly sample and compute five deep atlases and render a vertical fifteen-panel PDF.
 
 Rows: Gutenberg, GPT-5, arXiv, US public-domain; columns: IID-adjusted enrichment and recurrence.
 Each cohort has its own observed-support rank space; not a differential atlas.
@@ -20,7 +20,7 @@ from deep_atlas_pgfplots import render_pgfplots
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-COHORTS = [("gutenberg", "Gutenberg"), ("gpt5", "GPT-5"), ("arxiv", "arXiv"), ("uspd", "US public domain")]
+COHORTS = [("gutenberg", "Gutenberg"), ("gpt5", "GPT-5"), ("arxiv", "arXiv"), ("uspd", "US public domain"), ("gemini", "Gemini 2.5 Pro")]
 DEFAULT_TABLE = Path.home() / "Dropbox/ZED/Research/recogai_new/nero/nero-data/table_data"
 LEGACY_TABLE = Path("/ZED/Research/recogai_new/nero/nero-data/table_data")
 
@@ -42,7 +42,7 @@ def load_cohort(data, depth, bins, window, n_files):
                 rings.setdefault(int(row["length"]), []).append(row)
     if sorted(rings) != list(range(1, depth + 1)):
         raise ValueError(f"{data}: incomplete or unexpected depths")
-    values = np.full((2, depth + 1, bins), np.nan)
+    values = np.full((3, depth + 1, bins), np.nan)
     sizes = np.ones(depth + 1, dtype=np.int32)
     for k, rows in rings.items():
         rows.sort(key=lambda r: int(r["sector"]))
@@ -52,19 +52,20 @@ def load_cohort(data, depth, bins, window, n_files):
         if sum(int(r["occurrences"]) for r in rows) != n_files * (window - k + 1):
             raise ValueError(f"{data}: incorrect occurrence total at depth {k}")
         sizes[k] = B
-        values[0, k, :B] = [float(r["iid"]) for r in rows]
+        values[0, k, :B] = [float(r["uniform"]) for r in rows]
+        values[1, k, :B] = [float(r["iid"]) for r in rows]
         rec = np.array([float(r["recurrence"]) for r in rows])
         if not np.all(np.isfinite(rec) & (rec >= 0) & (rec <= 1)):
             raise ValueError(f"{data}: invalid recurrence at depth {k}")
-        values[1, k, :B] = -np.log10(np.maximum(rec, 1e-5))
-    values[0, 1, :sizes[1]] = 0.0
+        values[2, k, :B] = -np.log10(np.maximum(rec, 1e-5))
+    values[1, 1, :sizes[1]] = 0.0
     return values, sizes
 
 def corpus_files(args, cohort):
     """Discover source files in one corpus root, without a fixed manifest."""
     patterns = {"gutenberg": "Guten_index*.txt",
                 "arxiv": "PAPERS_*.txt",
-                "gpt5": "gpt_five*.txt", "uspd": "*.txt"}
+                "gpt5": "gpt_five*.txt", "uspd": "*.txt", "gemini": "*.txt"}
     relatives = {"gutenberg": "gutenberg/human_generated_text",
                  "arxiv": "arxiv_entropy/papers"}
     explicit = getattr(args, cohort + "_dir")
@@ -75,6 +76,10 @@ def corpus_files(args, cohort):
         candidates = [explicit.expanduser()]
     elif cohort == "gpt5":
         candidates = [REPO / "api_data_collection/generated_txt/api_gpt5.0"]
+    elif cohort == "gemini":
+        candidates = sorted(p for p in (REPO / "api_data_collection/generated_txt").glob("*gemini*") if p.is_dir() and "2.5" in p.name.lower() and "pro" in p.name.lower())
+        if os.environ.get("NERO_GEMINI_DIR"):
+            candidates.insert(0, Path(os.environ["NERO_GEMINI_DIR"]).expanduser())
     elif cohort == "uspd":
         candidates = [REPO / "entropy_calibration/lower_tail/runs/replacement_v1/recovered/uspd"]
         if os.environ.get("NERO_USPD_DIR"):
@@ -128,11 +133,13 @@ def main():
     p.add_argument("--gutenberg-dir",type=Path,help="Override Gutenberg text directory")
     p.add_argument("--gpt5-dir",type=Path,help="Override GPT-5 text directory")
     p.add_argument("--arxiv-dir",type=Path,help="Override arXiv text directory")
+    p.add_argument("--gemini-dir",type=Path,help="Gemini 2.5 Pro text directory")
     p.add_argument("--uspd-dir",type=Path,help="Recovered US public-domain raw text directory")
     p.add_argument("--n-files","--n",type=int,default=5,help="Random eligible files per cohort")
     p.add_argument("--data-root",type=Path,default=HERE/"runs",help="Parent for a new unique run directory (never reused)")
     p.add_argument("--out",type=Path,default=HERE/"output"/"deep100_composite.pdf")
     p.add_argument("--depth",type=int,default=100)
+    p.add_argument("--frequency-depth",type=int,default=50)
     p.add_argument("--bins",type=int,default=512)
     p.add_argument("--window",type=int,default=80000)
     p.add_argument("--pixels",type=int,default=1600)
@@ -145,6 +152,7 @@ def main():
     a=p.parse_args()
     if a.seed<0 or a.n_files<1 or not 1<=a.depth<=a.window or a.bins<1 or a.pixels<100 or not np.isfinite(a.iid_limit) or a.iid_limit<=0:
         p.error("invalid depth, window, bins, pixels or IID limit")
+    if a.frequency_depth < 1: p.error("--frequency-depth must be positive")
     if a.out.suffix.lower() != ".pdf": p.error("--out must be a PDF path")
     # Independent deterministic random stream per cohort. All selections are
     # completed before computation, so missing inputs fail early.
@@ -154,7 +162,7 @@ def main():
     a.data_root.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(prefix=f"n{a.n_files}_L{a.depth}_seed{a.seed}_", dir=a.data_root))
     manifest = {"seed": a.seed, "n_files": a.n_files, "depth": a.depth,
-                "bins": a.bins, "window": a.window, "selection": "random without replacement among readable eligible files",
+                "frequency_depth": min(a.frequency_depth,a.depth), "bins": a.bins, "window": a.window, "selection": "random without replacement among readable eligible files",
                 "cohorts": selections}
     (run / "selection.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print(f"Fresh run directory: {run}", flush=True)
