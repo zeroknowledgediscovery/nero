@@ -7,12 +7,14 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import Normalize
 from matplotlib.image import imsave
 from deep_atlas_bc import striking_iid_cmap
+from atlas_style import atlas_cmap
 
 def render_pgfplots(cohorts, args, run):
     """Use the same seeded pixel coordinates in every panel; only fields are raster."""
     work = run / "pgfplots"
     work.mkdir()
-    R = np.log(args.depth + 1)
+    limits = [min(args.frequency_depth,args.depth), args.depth, args.depth]
+    R = 1.0
     x = (np.arange(args.pixels) + .5) * (2*R/args.pixels) - R
     X,Y = np.meshgrid(x,x)
     if args.stochastic:
@@ -23,13 +25,14 @@ def render_pgfplots(cohorts, args, run):
     rad = np.hypot(X,Y)
     theta = np.mod(np.arctan2(X,Y),2*np.pi)/(2*np.pi)
     inside = rad < R
-    depth = np.clip(np.floor(np.exp(rad)).astype(np.int32),1,args.depth)
+    radius = rad
     del X,Y,rad
-    cmaps = [striking_iid_cmap(),plt.get_cmap("viridis_r")]
-    norms = [Normalize(-args.iid_limit,args.iid_limit,clip=True),Normalize(0,5,clip=True)]
+    cmaps = [atlas_cmap(),striking_iid_cmap(),plt.get_cmap("viridis_r")]
+    norms = [Normalize(-.25,.25,clip=True),Normalize(-args.iid_limit,args.iid_limit,clip=True),Normalize(0,5,clip=True)]
     for j,(_, (values,sizes)) in enumerate(cohorts):
-        sector = np.minimum((theta*sizes[depth]).astype(np.int32),sizes[depth]-1)
-        for i in range(2):
+        for i in range(3):
+            depth = np.clip(np.floor(np.exp(radius*np.log(limits[i]+1))).astype(np.int32),1,limits[i])
+            sector = np.minimum((theta*sizes[depth]).astype(np.int32),sizes[depth]-1)
             norm = norms[i]
             img = values[i,depth,sector]
             rgba = cmaps[i](norm(np.ma.masked_where(np.isnan(img),np.clip(img,norm.vmin,norm.vmax))))
@@ -46,24 +49,24 @@ def render_pgfplots(cohorts, args, run):
     for j,(name,_) in enumerate(cohorts):
         y = (len(cohorts)-1-j)*pitch + 1.05
         tex.append(r"\node[font=\small\bfseries,rotate=90] at (0.24,"+f"{y+size/2:.5f}"+r") {"+name+r"};")
-        for i in range(2):
+        for i in range(3):
             xx = x0+i*4.43
-            label = chr(65+2*j+i)
+            label = chr(65+3*j+i)
             tex.append(r"\begin{axis}[hide axis,scale only axis,clip=false,enlargelimits=false,anchor=south west,"+
                        f"at={{({xx:.5f}cm,{y:.5f}cm)}},width={size}cm,height={size}cm,xmin=-1,xmax=1,ymin=-1,ymax=1]")
             tex.append(r"\addplot graphics[xmin=-1,xmax=1,ymin=-1,ymax=1] {"+f"field_{j}_{i}.png"+"};")
-            for k in sorted(set(d for d in [1,5,10,25,50,75,100,args.depth] if d<=args.depth)):
-                q = np.log(k+1)/R
+            for k in sorted(set(d for d in [1,5,10,25,50,75,100,limits[i]] if d<=limits[i])):
+                q = np.log(k+1)/np.log(limits[i]+1)
                 tex.append(r"\addplot[gray,opacity=.55,line width=.18pt,no marks,domain=0:360,samples=121] ({"+f"{q:.8f}"+r"*cos(x)},{"+f"{q:.8f}"+r"*sin(x)});")
             tex.append(r"\node[anchor=north west,font=\small\bfseries,inner sep=1pt] at (rel axis cs:0,1) {"+label+"};")
             tex.append(r"\end{axis}")
     top = (len(cohorts)-1)*pitch + 1.05 + size
-    for i,title in enumerate(["IID-adjusted enrichment","Sequence recurrence"]):
+    for i,title in enumerate(["Frequency enrichment","IID-adjusted enrichment","Sequence recurrence"]):
         xx=x0+i*4.43
-        tex.append(r"\node[font=\small\bfseries,align=center] at ("+f"{xx+size/2:.5f},{top+.22:.5f}"+r") {"+title+"};")
+        tex.append(r"\node[font=\small\bfseries,align=center] at ("+f"{xx+size/2:.5f},{top+.22:.5f}"+r") {"+title+ r" ($L="+str(limits[i])+"$)};")
         # Shared horizontal color scales, same limits for every cohort.
-        if i==0:
-            lo,hi=-args.iid_limit,args.iid_limit
+        if i<2:
+            lo,hi=norms[i].vmin,norms[i].vmax
             ticks=",".join(f"{v:.6g}" for v in np.linspace(lo,hi,3))
             labels=""
             xlabel="bits/character"
