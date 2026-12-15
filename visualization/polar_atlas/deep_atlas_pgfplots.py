@@ -47,7 +47,7 @@ def render_pgfplots(cohorts, args, run):
         y = (len(cohorts)-1-j)*pitch + 1.05
         tex.append(r"\node[font=\small\bfseries,rotate=90] at (0.24,"+f"{y+size/2:.5f}"+r") {"+name+r"};")
         for i in range(2):
-            xx = x0+i*3.92
+            xx = x0+i*4.12
             label = chr(65+2*j+i)
             tex.append(r"\begin{axis}[hide axis,scale only axis,clip=false,enlargelimits=false,anchor=south west,"+
                        f"at={{({xx:.5f}cm,{y:.5f}cm)}},width={size}cm,height={size}cm,xmin=-1,xmax=1,ymin=-1,ymax=1]")
@@ -59,18 +59,18 @@ def render_pgfplots(cohorts, args, run):
             tex.append(r"\end{axis}")
     top = (len(cohorts)-1)*pitch + 1.05 + size
     for i,title in enumerate(["IID-adjusted enrichment","Sequence recurrence"]):
-        xx=x0+i*3.92
+        xx=x0+i*4.12
         tex.append(r"\node[font=\small\bfseries,align=center] at ("+f"{xx+size/2:.5f},{top+.22:.5f}"+r") {"+title+"};")
         # Shared horizontal color scales, same limits for every cohort.
         if i==0:
             lo,hi=-args.iid_limit,args.iid_limit
-            ticks=",".join(f"{v:.6g}" for v in np.linspace(lo,hi,5))
+            ticks=",".join(f"{v:.6g}" for v in np.linspace(lo,hi,3))
             labels=""
             xlabel="bits/character"
         else:
             lo,hi=0,5
-            ticks="0,1,2,3,4,5"
-            labels=r",xticklabels={100\%,10\%,1\%,0.1\%,0.01\%,$\leq$0.001\%}"
+            ticks="0,2,5"
+            labels=r",xticklabels={100\%,1\%,$\leq$0.001\%}"
             xlabel=r"Recurring occurrences"
         tex.append(r"\begin{axis}[scale only axis,anchor=south west,axis x line*=bottom,axis y line=none,ytick=\empty,enlargelimits=false,"+
                    f"at={{({xx:.5f}cm,.65cm)}},width={size}cm,height=.16cm,xmin={lo:.8g},xmax={hi:.8g},ymin=0,ymax=1,xtick={{{ticks}}}"+
