@@ -1,5 +1,10 @@
 # NERO handoff
 
+## Lead atlas figure and revised narrative (2026-12-15)
+
+Author requests that the polar atlas lead the paper, with a nearly full-page graphic and substantially shorter caption. Updated tex/main2.tex in 6edba1ac617d94a0d8f669db556d2dc5003f59b1: moved atlas subsection and float to start of Results; revised Introduction roadmap, Results opening and bridge to synthetic calibration, and Discussion opening. Figure labels unchanged; verified source order fig:atlas, fig:calibration, fig:rates (now Figures 1, 2, 3). Atlas dedicated float page, max height .93 textheight, full linewidth with aspect ratio retained, local footnotesize caption and 4pt gap using caption package. Caption reduced to core reading guide; cohort identities, depth ranges, shared scales and rank geometry in Results, recurrence display floor in SI. Methods equations and existing empirical results unchanged. GitHub connector update successful. Actual local atlas PDF not available for full manuscript compile or page-size verification here; run git pull and bash tex/build_main2.sh, inspect Figure 1 and adjust if necessary. Verify actual selected run manifest/settings before submission.
+
+
 ## Pooled bootstrap reference-check fix (2026-12-15)
 
 Local build reached the pooled bootstrap reference check and reported recomputed AUCs [.81901502,.99925106,.99959747,.96802212]. First three agree with archived references; Binoculars differs from .968023444 by ~1.324e-6 (origin of discrepancy not independently established). Commit a81017fd7fb503ab5a572c86c701da441d236c7a retains 5e-8 absolute tolerance for all NERO methods and permits only 2e-6 for Binoculars with explicit diagnostic, using actual recomputed AUCs for bootstrap output. All cohort, seed, group alignment, finite-value and bootstrap checks remain. Manuscript precision unchanged. Run git pull and bash tex/build_main2.sh. Full local bootstrap/build not rerun here; original OOF CSV unavailable through connector size limit.
