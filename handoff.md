@@ -1,5 +1,10 @@
 # NERO handoff
 
+## Translation run mount-path failure and repair (2026-12-14)
+
+Author supplied log: all 2912 translation document-seed jobs failed on missing absolute /D1/Dropbox/ZED/Research/nero/... paths; current checkout is /home/ishanu/Dropbox/ZED/Research/nero. Reports failed secondarily because scores.csv was never generated. No new translation estimates. Synced Dropbox recovered/translation_data/texts folder exists (sampled entries visible); local availability and SHA-256 still require verification. Do not rerun translation generation. Rebase the frozen translation manifest into a separate translation_local.csv by replacing only path with the current checkout's recovered/translation_data/texts/<sha256>.txt, verify every distinct file's SHA-256, preserve all 1456 IDs, pair metadata, windows and crop keys. Do not overwrite original manifest. Use fresh output translation_q02_shared_local because the failed run froze the old manifest hash. Run reports only after successful scoring (shell &&). Runner preflight added in 840f3ec9d8d3b16bd937a16b7787e0cf88740e24 to fail before launching thousands of jobs when paths are missing; note runner hash changed, so older checkpoint runs with frozen prior runner hash should resume using their original runner version rather than modifying protocol.json. New run not executed in chat. No manuscript change. If local verification fails, sync the recovered text folder offline first, then rerun path/hash verification. No artificial replacements.
+
+
 ## Next execution: translation all-estimator comparison (2026-12-14)
 
 Author directs translation rerun with Q02 and other NERO estimators following completed classifier CV. CV output path explicitly confirmed: entropy_calibration/lower_tail/runs/replacement_v1/archive_variable_shared_cv_nb012/ (Dropbox /ZED/Research/nero/ same relative path); preserve cv_summary.csv, cv_fold_auc.csv, cv_pooled_auc.csv, cv_oof_predictions.csv, coverage.json, protocol.json, feature_manifest.csv. CV handoff commit 221e3dffc7d70c89872d2815ca15e852e9f9934a.
