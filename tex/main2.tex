@@ -9,6 +9,49 @@
 \usepackage{pgfplots}
 \usepackage{caption}
 \pgfplotsset{compat=1.18}
+% Inline PGFPlots styles for main and supplementary figures.
+\definecolor{ink}{HTML}{151515}
+\definecolor{teal}{HTML}{087B80}
+\definecolor{tealsoft}{HTML}{A4C4C5}
+\definecolor{orange}{HTML}{505050}
+\definecolor{purple}{HTML}{505050}
+\definecolor{slate}{HTML}{8B8B8B}
+\definecolor{gridline}{HTML}{909090}
+\definecolor{panelbg}{HTML}{FFFFFF}
+\definecolor{negfill}{HTML}{FFFFFF}
+\definecolor{posfill}{HTML}{F5F5F5}
+\pgfplotsset{
+ paper/.style={anchor=south west,scale only axis,axis lines=box,axis background/.style={fill=panelbg},
+ axis line style={ink,line width=1.05pt},tick align=inside,major tick length=3pt,tick style={ink,line width=.85pt},
+ tick label style={font=\fontsize{8.4}{8.8}\selectfont\bfseries\boldmath,text=ink},
+ label style={font=\fontsize{10.2}{10.8}\selectfont\bfseries\boldmath,text=ink},
+ grid=major,grid style={gridline,line width=.8pt,draw opacity=.32},minor tick num=0,
+ legend style={font=\fontsize{8.4}{9}\selectfont\bfseries\boldmath,draw=none,fill=none,inner sep=1.4pt,row sep=1pt},
+ legend cell align=left,title style={font=\fontsize{11.0}{11.5}\selectfont\bfseries\boldmath,text=ink},
+ clip=true,every axis plot/.append style={line join=round,line cap=round}},
+ nlong/.style={teal,line width=1.65pt,mark=*,mark size=2.5pt},
+ nshort/.style={slate,line width=1.35pt,mark=square*,mark size=2.1pt},
+ gzip/.style={ink,line width=1.35pt,dashed,mark=triangle*,mark size=2.6pt,mark options={solid}},
+ xzip/.style={ink!65,line width=1.35pt,densely dotted,mark=diamond,mark size=2.6pt,mark options={solid,fill=white}}}
+\newcommand{\heading}[4]{\node[anchor=west,inner sep=0pt,text=ink,font=\fontsize{10}{10.5}\selectfont\bfseries] at (#1,#2) {\textbf{#3}\hspace{4pt}#4};}
+
+\newcommand{\hi}[2]{\addplot+[only marks,mark=none,#1!75,error bars/.cd,x dir=both,x explicit,error bar style={line width=.65pt},error mark=none] table[x=median,y=y,x error minus expr=\thisrow{median}-\thisrow{p05},x error plus expr=\thisrow{p95}-\thisrow{median},col sep=comma]{#2};\addplot+[only marks,mark=none,#1,error bars/.cd,x dir=both,x explicit,error bar style={line width=2.8pt},error mark=none] table[x=median,y=y,x error minus expr=\thisrow{median}-\thisrow{p25},x error plus expr=\thisrow{p75}-\thisrow{median},col sep=comma]{#2};\addplot[only marks,mark=*,mark size=1.6pt,mark options={draw=#1,fill=white,line width=.7pt}] table[x=median,y=y,col sep=comma]{#2};}
+\newcommand{\vi}[2]{\addplot+[only marks,mark=none,#1!75,error bars/.cd,y dir=both,y explicit,error bar style={line width=.65pt},error mark=none] table[x=x,y=median,y error minus expr=\thisrow{median}-\thisrow{p05},y error plus expr=\thisrow{p95}-\thisrow{median},col sep=comma]{#2};\addplot+[only marks,mark=none,#1,error bars/.cd,y dir=both,y explicit,error bar style={line width=3pt},error mark=none] table[x=x,y=median,y error minus expr=\thisrow{median}-\thisrow{p25},y error plus expr=\thisrow{p75}-\thisrow{median},col sep=comma]{#2};\addplot[only marks,mark=*,mark size=2pt,mark options={draw=#1,fill=white,line width=.7pt}] table[x=x,y=median,col sep=comma]{#2};}
+
+\usepackage{sansmath}
+\usepgfplotslibrary{fillbetween}
+\newcommand{\figdata}{../paper_data/nero_manuscript/revised_figures/data}
+\pgfplotsset{paper/.append style={label style={font=\fontsize{9}{9.5}\selectfont\bfseries},tick label style={font=\fontsize{8}{8.4}\selectfont\bfseries},grid style={draw opacity=.23,line width=.5pt},axis line style={line width=.8pt},major tick length=2pt}}
+\pgfplotsset{aucforest/.style={paper,xmin=.48,xmax=1.02,xtick={.5,.75,1},xticklabels={0.5,0.75,1},xmajorgrids,ymajorgrids=false,y dir=reverse,clip=false}}
+\newcommand{\forestpoints}[2]{%
+\addplot[ink,only marks,mark=*,mark size=1.9pt] table[x=auc,y expr=\thisrow{x}+#2,col sep=comma]{#1};
+\addplot[draw=none,only marks,mark=none,point meta=explicit,nodes near coords={\pgfmathprintnumber[fixed,precision=4,zerofill]{\pgfplotspointmeta}},nodes near coords style={anchor=west,font=\fontsize{7.7}{8}\selectfont\bfseries,text=ink,inner sep=0pt}] table[x expr=1.055,y expr=\thisrow{x}+#2,meta=auc,col sep=comma]{#1};}
+\newcommand{\forestci}[2]{%
+\addplot[ink,only marks,mark=none,error bars/.cd,x dir=both,x explicit,error mark=none,error bar style={line width=1pt}] table[x=auc,y expr=\thisrow{x}+#2,x error minus expr=\thisrow{auc}-\thisrow{low},x error plus expr=\thisrow{high}-\thisrow{auc},col sep=comma]{#1};
+\forestpoints{#1}{#2}}
+\newcommand{\calcurves}[1]{\addplot[nlong] table[x=k,y=n10#1,col sep=comma]{\figdata/curves.csv};\addplot[nshort] table[x=k,y=n5#1,col sep=comma]{\figdata/curves.csv};\addplot[gzip] table[x=k,y=gz#1,col sep=comma]{\figdata/curves.csv};\addplot[xzip] table[x=k,y=xz#1,col sep=comma]{\figdata/curves.csv};}
+\pgfplotsset{calaxis/.style={paper,xmode=log,xmin=45,xmax=1120,xtick={50,200,1000},xticklabels={50k,200k,1M},xlabel={Symbols/block},ymajorgrids}}
+
 % Permit floats to share pages with text rather than forcing section breaks.
 \raggedbottom
 \renewcommand{\topfraction}{.9}
@@ -65,7 +108,7 @@ We use \emph{output complexity rate} for this common limit. Its units refer to t
 \subsection*{Estimating the rate from observed sequences}
 For a published novel we lack the distribution over texts in Eq.~\eqref{eq:smb}, and the shortest program for an arbitrary sequence is uncomputable in general. Universal coding provides a foundation for estimating information rates from observed sequences, including Lempel--Ziv coding, prediction by partial matching and context-tree weighting \citep{ZivLempel1977,ClearyWitten1984,Willems1995}. Predictive-state representations offer a complementary route through the reconstruction of recurrent conditional distributions \citep{Shalizi2001,Travers2011}. Our Nonparametric, learning-free Entropy-Rate Oracle (NERO) estimates the source rate from recurrences within the sequence. Starting from an observed word, it follows its continuations and groups contexts with similar distributions of the following symbol, building on probabilistic automata and sequence-based inference \citep{ChattopadhyayRay2008,ChattopadhyayLipson2014,NeroFractalNet2020,NeroDataSmashing2019}. Occurrence counts determine how much each group contributes to the estimate (Methods).
 
-Our analysis separates two aspects of sequential organization: the magnitude of the entropy rate, and the information retained in the predictive reconstructions from which that rate is estimated. For a stationary source, a sufficient predictive representation retains the next-symbol information in the entire past. Coarser reconstructions leave residual predictive uncertainty. This motivates estimating the rate from the lower envelope of synchronization-conditioned reconstructions while retaining their full profiles as a representation of the text. We begin with a multiscale visualization of the observed symbolic repertoires of human and machine-generated prose. We then evaluate the estimator on sources with analytically known rates, quantify information rates in English, use authorship discrimination as a probe of the information retained in the reconstruction profiles, and examine how these signatures behave when the same narratives are rendered in different languages.
+Our analysis separates two aspects of sequential organization: the magnitude of the entropy rate, and the information retained in the predictive reconstructions from which that rate is estimated. For a stationary source, a sufficient predictive representation retains the next-symbol information in the entire past. Coarser reconstructions leave residual predictive uncertainty. This motivates estimating the rate from the lower envelope of synchronization-conditioned reconstructions while retaining their full profiles as a representation of the text. We begin with a multiscale visualization of the observed symbolic repertoires of human and machine-generated prose. We quantify information rates in English, use authorship discrimination as a probe of the information retained in the reconstruction profiles, and examine how these signatures behave when the same narratives are rendered in different languages. Known-rate synthetic benchmarks establish the performance of the underlying reconstruction procedure (Supplementary Information).
 
 \section{Results}
 
@@ -74,7 +117,7 @@ What distinguishes the sequential organization of human and machine-generated pr
 
 Word length increases logarithmically from the center of each disk, while angular position orders the observed repertoire lexicographically. The frequency field resolves lengths 1--10 and the IID-relative and recurrence fields extend to length 100 under the default rendering protocol. The fields use common color scales within columns; the angular ranks are computed separately at each length and for each corpus.
 
-The three fields distinguish different aspects of sequence organization. Frequency enrichment approaches neutrality as the observed repertoire becomes dominated by singleton words. IID-relative enrichment can persist in this regime because the independent reference assigns unequal probabilities to those words. Recurrence identifies the scales at which repeated contexts remain observable. These maps motivate a distinction between the distribution of observed words and the predictive organization of their continuations. To quantify the latter and recover an information rate, we turn to sources whose underlying constraints and rates are known.
+The three fields distinguish different aspects of sequence organization. Frequency enrichment approaches neutrality as the observed repertoire becomes dominated by singleton words. IID-relative enrichment can persist in this regime because the independent reference assigns unequal probabilities to those words. Recurrence identifies the scales at which repeated contexts remain observable. These maps motivate a distinction between the distribution of observed words and the predictive organization of their continuations. We next quantify information rates and ask whether similar scalar rates imply similar predictive organization.
 
 \begin{figure}[!p]
 \centering
@@ -89,41 +132,9 @@ Columns show uniform-relative and IID-relative enrichment (bits per character), 
 \end{figure}
 
 
-\subsection{Recovering a common rate under different dependencies}
-We compared three binary sources with the same known entropy rate of \(2/3\) bits per symbol. A symmetric Markov chain places dependence between adjacent symbols. Two parity constructions place it across three symbols at different spacings. This design tests whether an estimator recovers the common rate as the location of the constraint changes.
-
-In the chain, the preceding bit is informative about the next. In the first parity process, two independent fair bits \(A,B\) determine a third, \(A\oplus B\). Each three-symbol block therefore admits four equally likely realizations. Interleaving two independent copies separates the members of each triplet without changing the number of free bits. Both parity sources have pairwise independent symbols. For all three sources, a repertoire carrying any fixed fraction of probability grows as \(2^{2n/3+o(n)}\) (Methods).
-
-With starting words of up to ten symbols, NERO gave median estimates of 0.658, 0.641 and 0.686 bits per symbol for the chain, adjacent parity and interleaved parity, respectively, at one million symbols (Fig.~\ref{fig:calibration}a). In the same order, the median compressed lengths were 0.757, 0.897 and 0.948 bits per symbol for gzip and 0.775, 0.887 and 0.949 for XZ. The largest discrepancy occurred where individual symbols gave no pairwise evidence of the constraint and the members of a triplet were separated.
-
-At one million symbols, the five-symbol rule selected a word of length five on each of the 100 interleaved paths. The ten-symbol rule selected a word of length nine on all 100 and reduced the absolute error in every case. The median estimate fell from 0.822 to 0.686. The first path illustrates why word length matters.
-
-Write \texttt{a} for zero and \texttt{b} for one. The selected word \texttt{baabbaaab} has \texttt{abaa} in its even positions. The next symbol belongs to that same component sequence. Neither \texttt{aba} nor \texttt{baa} has even parity, ruling out two of the three possible triplet alignments. The final \texttt{aa} must begin a triplet, forcing the next symbol to be \texttt{a}. All 1,267 occurrences with a successor in the evaluation block obeyed this prediction. By contrast, the shorter word \texttt{bbaab} preceded \texttt{a} 13,151 times and \texttt{b} 28,518 times. The longer word fixes the immediate transition, and uncertainty returns along its continuations. NERO estimated 0.690 bits per symbol from that starting word and 0.822 from the shorter one.
-
-Adding fair and biased independent sources gave five controls with 100 paths each. At one million symbols the ten-symbol rule recovered the known rate within 0.05 bits per symbol on 464 of 500 blocks (92.8\%). The five-symbol rule recovered 400 (80.0\%), missing all interleaved blocks. Each compressor recovered 100 (20.0\%), all from the fair independent source (Fig.~\ref{fig:calibration}b). NERO used two disjoint blocks to select its starting word before scoring a third. Each compressor saw only the evaluation block.
-
-Across evaluated lengths, the longer starting-word rule reduced mean absolute error on scored blocks (Fig.~\ref{fig:calibration}c). At one million symbols, the corresponding mean absolute errors were 0.021 and 0.031 bits per symbol for the ten- and five-symbol rules, versus 0.132 and 0.139 for gzip and XZ on the same scored blocks.
-
-\subsection{From informative contexts to the lower envelope}
-The binary benchmarks demonstrate how informative starting words improve rate estimation. Natural language offers analogous opportunities through recurring orthographic constraints. Across 50 English passages, 3,543 of 3,700 occurrences of \texttt{q} were followed by \texttt{u} (95.8\%); outside arXiv this was 2,967 of 2,971 (99.87\%). The reduction in marginal entropy extends beyond the immediate successor. At offsets 1, 2, 4 and 8, the median entropies were 0.00, 1.50, 2.62 and 3.62 bits, versus 3.83, 3.82, 3.83 and 3.81 for equal-count random controls (Fig.~\ref{fig:calibration}e).
-
-An informative letter need not give the best reconstruction in every document. In a balanced 240-text analysis of all 26 starting letters, \texttt{q} produced the lowest estimate in 159 texts, \texttt{j} in 66 and \texttt{z} in eight (Fig.~\ref{fig:calibration}d). Rather than specify a single letter for each language, we use a lower-tail summary of the reconstructed rates. Let $Z_w$ be a past-measurable predictive representation associated with the word $w$, and $S_t$ a predictively sufficient state. The entropy of the corresponding stationary conditional distribution satisfies
-\begin{equation}
- R_w=H(X_{t+1}\mid Z_w)
- =h+I(X_{t+1};S_t\mid Z_w).
- \label{eq:rate-gap}
-\end{equation}
-Thus unresolved predictive information contributes a nonnegative term to the population rate of the reconstruction. The infimum over an increasingly informative family approaches $h$ when the representations approach predictive sufficiency. In finite samples, we regularize this lower envelope rather than selecting an isolated minimum. For the 26 single-letter contexts, the linearly interpolated second percentile (Q02) is the mean of the two smallest per-letter estimates (Methods and Supplementary Theory). The entire letter-by-cutoff profile remains available for studying predictive organization.
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\linewidth,height=.80\textheight,keepaspectratio]{../paper_data/nero_manuscript/revised_figures/figure1.pdf}
-\caption{\textbf{Entropy-rate reconstruction and informative contexts.}
-(a) Analytical rates (black lines) and median estimates from five binary sources. NERO labels denote the maximum starting-word length in the adaptive-anchor experiment; gzip and XZ operate on bit-packed blocks. (b) Fraction of 500 blocks per length recovered within 0.05 bits per symbol, including unsupported estimates as misses. (c) Mean absolute error over scored blocks. (d) Lowest-rate letter in the 240-text balanced English analysis. (e) Median marginal entropy at successive character offsets after \texttt{q} and after random non-\texttt{q} anchors in a separate 50-text diagnostic; shading denotes interquartile ranges.}
-\label{fig:calibration}
-\end{figure}
-
 \subsection{Information rates of human and machine-generated prose}
+We estimate information rates using the second percentile (Q02) of synchronization-conditioned reconstructions (Methods and Supplementary Theory). In known-rate synthetic benchmarks, the adaptive starting-word reconstruction recovered rates within 0.05 bits per symbol on 464 of 500 million-symbol blocks (92.8\%; Supplementary Fig.~\ref{fig:calibration}a--c). These benchmarks test the underlying reconstruction rather than the English Q02 aggregation.
+
 Across the 7,978 texts with comparable all-letter reconstructions, comprising 5,193 human and 2,785 machine-generated documents, the median Q02 estimate was 1.180 bits per normalized character for human texts and 0.847 for model outputs (Fig.~\ref{fig:rates}a). The difference of 0.333 bits per character represents a 28.2\% reduction relative to the human median. At 0.85 bits per character, 50.8\% of model outputs and 11.8\% of human texts fall below the threshold. The AUC for distinguishing model from human texts using the scalar estimate was 0.832, compared with 0.777 using a fixed \texttt{q} reconstruction and 0.709 using XZ compressed length on the same documents.
 
 The source-specific distributions show variation across both human collections and model families (Fig.~\ref{fig:rates}b). Gutenberg texts have a median of 1.155, arXiv articles 1.388, and US public-domain texts 1.233 bits per character. The median for GPT-5, 1.120, approaches the Gutenberg median. For the API collections, GPT-4 and GPT-4o yield 0.992 and 0.727, while Claude Sonnet~4 and Gemini~2.5 Pro yield 0.877 and 0.843, respectively. Earlier model samples are displayed separately.
@@ -135,24 +146,55 @@ The lower-tail estimate summarizes a set of synchronization-conditioned reconstr
 
 On 7,604 documents scored by both NERO and Binoculars \citep{Hans2024}, the scalar Q02 AUC was 0.8190. Using the raw 1,153-feature profile representation increased the AUC to 0.9993, and the full 5,599-feature representation reached 0.9996, compared with 0.9680 for Binoculars (Fig.~\ref{fig:rates}c). These are mean pooled out-of-fold AUCs from three repetitions of five-fold group-disjoint cross-validation. Across the full 7,978-document NERO cohort, the full model achieved a mean fold AUC of $0.99951$ (SD $0.00024$).
 
-To assess transfer to a generator absent during training, we removed every GPT-5 document from the training folds and evaluated the raw profile classifier on GPT-5 outputs and human texts in the corresponding held-out folds. On the 5,275 common documents, including 219 GPT-5 outputs, the AUC was 0.740 (95\% CI, 0.712--0.767), compared with 0.698 (0.670--0.728) for Binoculars (Fig.~\ref{fig:rates}d). With GPT-5 represented in the training folds, the raw profile AUC on those same evaluation documents was 0.9974. The contrast between the scalar and profile results establishes that texts with similar estimated information rates can remain distinguishable through the organization of their predictive reconstructions.
+To assess transfer to a generator absent during training, we removed every GPT-5 document from the training folds and evaluated the raw profile classifier on GPT-5 outputs and human texts in the corresponding held-out folds. On the 5,275 common documents, including 219 GPT-5 outputs, the AUC was 0.740 (95\% CI, 0.712--0.767), compared with 0.698 (0.670--0.728) for Binoculars (Fig.~\ref{fig:rates}c). With GPT-5 represented in the training folds, the raw profile AUC on those same evaluation documents was 0.9974. The contrast between the scalar and profile results establishes that texts with similar estimated information rates can remain distinguishable through the organization of their predictive reconstructions.
 
 \subsection{Information-rate signatures across languages}
 Translation offers a paired view of alternative linguistic realizations of the same narrative. We assembled published editions of 65 English works in French and 19 in German, and applied one machine translation procedure to 322 English passages, comprising 78 Gutenberg works and 244 outputs from five model families. We compared the resulting human-origin and AI-origin passages with a common representation and aggregation procedure.
 
-Machine-translated human prose had a higher median information rate than machine-translated AI prose in both target languages (Fig.~\ref{fig:rates}e). The respective medians in French were 1.375 and 1.068 bits per character; in German they were 0.954 and 0.853. The differences were 0.307 (95\% CI, 0.137--0.399) and 0.101 (0.055--0.167). These estimates average the two repetitions of passage selection. Published translations occupied an intermediate range: their medians of 1.046 in French and 0.859 in German were close to the corresponding machine-translated AI estimates. Within literary themes, translated Gutenberg texts also had higher mean estimates than translated GPT-4o texts in both languages, and than translated GPT-5 texts in German (Supplementary Information).
+Machine-translated human prose had a higher median information rate than machine-translated AI prose in both target languages (Fig.~\ref{fig:rates}d). The respective medians in French were 1.375 and 1.068 bits per character; in German they were 0.954 and 0.853. The differences were 0.307 (95\% CI, 0.137--0.399) and 0.101 (0.055--0.167). These estimates average the two repetitions of passage selection. Published translations occupied an intermediate range: their medians of 1.046 in French and 0.859 in German were close to the corresponding machine-translated AI estimates. Within literary themes, translated Gutenberg texts also had higher mean estimates than translated GPT-4o texts in both languages, and than translated GPT-5 texts in German (Supplementary Information).
 
-The two target languages differ in the direction of the overall translation shift. The median paired French-to-English ratio was 1.116 for machine translations of human prose and 1.122 for translations of AI prose; the corresponding German ratios were 0.836 and 0.921. Despite these different average shifts, the ratios covary across languages when the same source passages are translated into both. Pearson correlations, averaged across passage repetitions, were 0.471 (95\% CI, 0.288--0.646) for human prose and 0.387 (0.251--0.520) for AI prose; across all source texts the correlation was 0.401 (0.279--0.511; Fig.~\ref{fig:rates}f). The ratios share the English reference, and characterize the concordance of the relative translation effects. Published translations and directly composed French and German texts provide additional comparisons (Supplementary Table~\ref{tab:languages}). The direct-composition experiment does not exhibit the same consistent Q02 ordering as the machine-translated populations, distinguishing the effects of composition from those of translation.
+The two target languages differ in the direction of the overall translation shift. The median paired French-to-English ratio was 1.116 for machine translations of human prose and 1.122 for translations of AI prose; the corresponding German ratios were 0.836 and 0.921. Despite these different average shifts, the ratios covary across languages when the same source passages are translated into both. Pearson correlations, averaged across passage repetitions, were 0.471 (95\% CI, 0.288--0.646) for human prose and 0.387 (0.251--0.520) for AI prose; across all source texts the correlation was 0.401 (0.279--0.511; Fig.~\ref{fig:rates}e). The ratios share the English reference, and characterize the concordance of the relative translation effects. Published translations and directly composed French and German texts provide additional comparisons (Supplementary Table~\ref{tab:languages}). The direct-composition experiment does not exhibit the same consistent Q02 ordering as the machine-translated populations, distinguishing the effects of composition from those of translation.
 
 \begin{figure}[!htbp]\centering
-\includegraphics[width=\linewidth,height=.78\textheight,keepaspectratio]{../paper_data/nero_manuscript/revised_figures/figure2_compact.pdf}
+\begingroup\sffamily\sansmath
+\begin{tikzpicture}
+\heading{0}{10.12}{a}{Pooled rates}
+\heading{7.0}{10.12}{b}{Source-specific rates}
+\begin{axis}[paper,at={(1.05cm,5.55cm)},width=5.15cm,height=4.25cm,xmin=0,xmax=2.5,ymin=0,ymax=24,xtick={0,1,2},ytick={0,10,20},xlabel={Q02 (bits/char.)},ylabel={Documents (\%)},ymajorgrids,legend style={at={(.98,.98)},anchor=north east,font=\fontsize{7.5}{8}\selectfont\bfseries}]
+\addplot[teal,fill=tealsoft,fill opacity=.3,line width=1.15pt,const plot] table[x=x,y=human,col sep=comma]{\figdata/hist.csv} \closedcycle;\addlegendentry{Human ($n=5{,}193$)}
+\addplot[ink!80,fill=ink!30,fill opacity=.3,line width=1.15pt,const plot] table[x=x,y=ai,col sep=comma]{\figdata/hist.csv} \closedcycle;\addlegendentry{AI ($n=2{,}785$)}
+\end{axis}
+\begin{axis}[paper,at={(9.25cm,5.55cm)},width=6.85cm,height=4.25cm,xmin=.2,xmax=2.4,xtick={.5,1,1.5,2},ymin=-.55,ymax=11.55,y dir=reverse,ytick={0,...,11},yticklabels={Gutenberg,{Gutenberg (old)},arXiv,US PD,GPT-3.5,{GPT-4 (old)},GPT-4 API,{GPT-4o (old)},GPT-4o API,Claude 4,Gemini 2.5,GPT-5},yticklabel style={font=\fontsize{7.6}{8}\selectfont\bfseries},xlabel={Q02 (bits/char.)},xmajorgrids]
+\hi{teal}{\figdata/archive_human.csv}\hi{orange}{\figdata/archive_ai.csv}
+\draw[slate!85,densely dashed] (axis cs:.2,3.5)--(axis cs:2.4,3.5);
+\end{axis}
+\heading{0}{4.65}{c}{Classification}
+\heading{6.25}{4.65}{d}{Translated prose}
+\heading{12.0}{4.65}{e}{Concordance}
+\begin{axis}[aucforest,at={(2.05cm,.65cm)},width=3.00cm,height=3.65cm,ymin=-.5,ymax=7.5,ytick={0,...,7},yticklabels={Pooled,Q02,Raw NERO,Full NERO,Binoculars,{GPT-5 held out},Raw NERO,Binoculars},yticklabel style={font=\fontsize{7.7}{8}\selectfont\bfseries},xlabel={AUC}]
+\draw[slate,densely dashed] (axis cs:.48,4.5)--(axis cs:1.02,4.5);
+\IfFileExists{\figdata/pooled_ci.csv}{\forestci{\figdata/pooled_ci.csv}{1}}{\forestpoints{\figdata/pooled.csv}{1}}
+\forestci{\figdata/logo.csv}{6}
+\end{axis}
+\begin{axis}[paper,at={(7.15cm,.65cm)},width=4.15cm,height=3.65cm,xmin=-.55,xmax=1.55,ymin=0,ymax=1.6,ytick={0,.4,.8,1.2,1.6},xtick={0,1},xticklabels={French,German},ylabel={Q02 (bits/char.)},ymajorgrids,xmajorgrids=false]
+\addplot[ybar,area legend,bar shift=0pt,bar width=12pt,fill=tealsoft,draw=teal,line width=.9pt,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={ink,line width=1pt}] table[x expr=\thisrow{x}-.23,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{\figdata/published.csv};
+\addplot[ybar,area legend,bar shift=0pt,bar width=12pt,fill=teal,draw=teal,line width=.9pt,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={ink,line width=1pt}] table[x=x,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{\figdata/human_mt.csv};
+\addplot[ybar,area legend,bar shift=0pt,bar width=12pt,fill=orange,draw=orange,line width=.9pt,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={ink,line width=1pt}] table[x expr=\thisrow{x}+.23,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{\figdata/ai_mt.csv};
+\end{axis}
+\begin{axis}[paper,at={(13.05cm,.65cm)},width=3.05cm,height=3.65cm,xmin=-.5,xmax=2.5,ymin=0,ymax=.8,ytick={0,.2,.4,.6,.8},xtick={0,1,2},xticklabels={Human,AI,All},ylabel={Pearson $r$},ymajorgrids]
+\addplot[only marks,mark=*,mark size=3pt,teal,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={line width=1.3pt}] table[x=x,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{\figdata/corr_human.csv};
+\addplot[only marks,mark=*,mark size=3pt,orange,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={line width=1.3pt}] table[x=x,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{\figdata/corr_ai.csv};
+\addplot[only marks,mark=*,mark size=3pt,ink,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={line width=1.3pt}] table[x=x,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{\figdata/corr_all.csv};
+\end{axis}
+\end{tikzpicture}
+\endgroup
 \caption{\textbf{Information rate and predictive structure in human and machine-generated prose.}
-(a) Q02 distributions in 0.1-bit bins for 5,193 human and 2,785 AI documents. (b) Source-specific medians, interquartile ranges (thick) and 5th--95th percentiles (thin); earlier collections are marked ``old'' (earlier Gutenberg, $n=1$). (c) Mean pooled out-of-fold AUCs for scalar Q02, raw and full NERO classifiers and Binoculars on 7,604 common documents. (d) Raw NERO and Binoculars on 5,275 human/GPT-5 documents, with GPT-5 entirely excluded from NERO training. (e) Published human translations and machine translations (MT) of human and AI prose; bar heights average repetition-specific medians. (f) Pearson correlation of French-to-English and German-to-English Q02 ratios for the same sources, averaged over repetitions. Where shown in c--f, intervals are 95\% percentile bootstrap confidence intervals, resampling connected groups for AUCs and source pairs for multilingual estimates, jointly over repetitions. Teal denotes human-origin prose, charcoal AI-origin prose and black pooled results or method comparisons.}
+(a) Q02 distributions (0.1-bit bins; 5,193 human and 2,785 AI texts). (b) Source medians, interquartile ranges (thick) and 5th--95th percentiles (thin); earlier collections are marked old (old Gutenberg, $n=1$). (c) Pooled group-disjoint out-of-fold AUCs ($n=7,604$) and GPT-5-held-out AUCs ($n=5,275$). (d) Published human translations (light teal), machine-translated human (teal) and machine-translated AI (charcoal); bars average repetition-specific medians. (e) Pearson correlations of paired French-to-English and German-to-English Q02 ratios, averaged over repetitions. Intervals in c--e, where shown, are 95\% percentile bootstrap confidence intervals, resampling connected groups or source pairs jointly over repetitions.}
 \label{fig:rates}
 \end{figure}
 
 \section{Discussion}
-An information rate describes the exponential growth of the typical-sequence repertoire of a stationary ergodic source, whereas its predictive organization describes the dependencies underlying that rate. The polar atlases (Fig.~\ref{fig:atlas}) provide a finite-sample view of the repertoire from which predictive contexts are drawn; the synthetic parity experiments (Fig.~\ref{fig:calibration}) isolate the distinction between rate and dependence: separating the symbols participating in a parity constraint leaves the rate unchanged, yet alters the context necessary to recover it. Synchronization provides a route to estimating the common rate from sequences with different patterns of dependence.
+An information rate describes the exponential growth of the typical-sequence repertoire of a stationary ergodic source, whereas its predictive organization describes the dependencies underlying that rate. The polar atlases (Fig.~\ref{fig:atlas}) provide a finite-sample view of the repertoire from which predictive contexts are drawn; the synthetic parity experiments (Supplementary Fig.~\ref{fig:calibration}) isolate the distinction between rate and dependence: separating the symbols participating in a parity constraint leaves the rate unchanged, yet alters the context necessary to recover it. Synchronization provides a route to estimating the common rate from sequences with different patterns of dependence.
 
 For natural language, the lower-envelope principle connects predictive-state reconstruction with scalar rate estimation. The rate estimates across human and model-generated English prose exhibit a population-level difference, with considerable overlap for recent models. For a 27-symbol alphabet, the balanced Gutenberg fiction and nonfiction medians correspond to estimated redundancies of approximately 74\%. These are close to the scale established by Shannon's reader experiments \citep{Shannon1951}, despite using a reconstruction procedure based on recurrences rather than human linguistic knowledge. The typical-repertoire interpretation (Eq.~\ref{eq:ratio}) explains why differences at this scale are meaningful for information carried by sequences. The finite-sample estimates refer to the normalized text and sampled writing conditions, not to semantic diversity or the description length of the generator itself.
 
@@ -331,6 +373,9 @@ The authors declare no competing interests.
 \clearpage
 \section*{Supplementary Information}
 
+\setcounter{figure}{0}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theHfigure}{supp.\arabic{figure}}
 \setcounter{table}{0}
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\theHtable}{supp.\arabic{table}}
@@ -443,6 +488,82 @@ Known-rate calibration and sensitivity to sample length and context
 support are needed to establish the extent to which the population
 ordering carries over to empirical NERO estimates.
 
+\subsection*{Recovering a common rate under different dependencies}
+We compared three binary sources with the same known entropy rate of \(2/3\) bits per symbol. A symmetric Markov chain places dependence between adjacent symbols. Two parity constructions place it across three symbols at different spacings. This design tests whether an estimator recovers the common rate as the location of the constraint changes.
+
+In the chain, the preceding bit is informative about the next. In the first parity process, two independent fair bits \(A,B\) determine a third, \(A\oplus B\). Each three-symbol block therefore admits four equally likely realizations. Interleaving two independent copies separates the members of each triplet without changing the number of free bits. Both parity sources have pairwise independent symbols. For all three sources, a repertoire carrying any fixed fraction of probability grows as \(2^{2n/3+o(n)}\) (Methods).
+
+With starting words of up to ten symbols, NERO gave median estimates of 0.658, 0.641 and 0.686 bits per symbol for the chain, adjacent parity and interleaved parity, respectively, at one million symbols (Supplementary Fig.~\ref{fig:calibration}a). In the same order, the median compressed lengths were 0.757, 0.897 and 0.948 bits per symbol for gzip and 0.775, 0.887 and 0.949 for XZ. The largest discrepancy occurred where individual symbols gave no pairwise evidence of the constraint and the members of a triplet were separated.
+
+At one million symbols, the five-symbol rule selected a word of length five on each of the 100 interleaved paths. The ten-symbol rule selected a word of length nine on all 100 and reduced the absolute error in every case. The median estimate fell from 0.822 to 0.686. The first path illustrates why word length matters.
+
+Write \texttt{a} for zero and \texttt{b} for one. The selected word \texttt{baabbaaab} has \texttt{abaa} in its even positions. The next symbol belongs to that same component sequence. Neither \texttt{aba} nor \texttt{baa} has even parity, ruling out two of the three possible triplet alignments. The final \texttt{aa} must begin a triplet, forcing the next symbol to be \texttt{a}. All 1,267 occurrences with a successor in the evaluation block obeyed this prediction. By contrast, the shorter word \texttt{bbaab} preceded \texttt{a} 13,151 times and \texttt{b} 28,518 times. The longer word fixes the immediate transition, and uncertainty returns along its continuations. NERO estimated 0.690 bits per symbol from that starting word and 0.822 from the shorter one.
+
+Adding fair and biased independent sources gave five controls with 100 paths each. At one million symbols the ten-symbol rule recovered the known rate within 0.05 bits per symbol on 464 of 500 blocks (92.8\%). The five-symbol rule recovered 400 (80.0\%), missing all interleaved blocks. Each compressor recovered 100 (20.0\%), all from the fair independent source (Supplementary Fig.~\ref{fig:calibration}b). NERO used two disjoint blocks to select its starting word before scoring a third. Each compressor saw only the evaluation block.
+
+Across evaluated lengths, the longer starting-word rule reduced mean absolute error on scored blocks (Supplementary Fig.~\ref{fig:calibration}c). At one million symbols, the corresponding mean absolute errors were 0.021 and 0.031 bits per symbol for the ten- and five-symbol rules, versus 0.132 and 0.139 for gzip and XZ on the same scored blocks.
+
+\subsection*{From informative contexts to the lower envelope}
+The binary benchmarks demonstrate how informative starting words improve rate estimation. Natural language offers analogous opportunities through recurring orthographic constraints. Across 50 English passages, 3,543 of 3,700 occurrences of \texttt{q} were followed by \texttt{u} (95.8\%); outside arXiv this was 2,967 of 2,971 (99.87\%). The reduction in marginal entropy extends beyond the immediate successor. At offsets 1, 2, 4 and 8, the median entropies were 0.00, 1.50, 2.62 and 3.62 bits, versus 3.83, 3.82, 3.83 and 3.81 for equal-count random controls (Supplementary Fig.~\ref{fig:calibration}e).
+
+An informative letter need not give the best reconstruction in every document. In a balanced 240-text analysis of all 26 starting letters, \texttt{q} produced the lowest estimate in 159 texts, \texttt{j} in 66 and \texttt{z} in eight (Supplementary Fig.~\ref{fig:calibration}d). Rather than specify a single letter for each language, we use a lower-tail summary of the reconstructed rates. Let $Z_w$ be a past-measurable predictive representation associated with the word $w$, and $S_t$ a predictively sufficient state. The entropy of the corresponding stationary conditional distribution satisfies
+\begin{equation}
+ R_w=H(X_{t+1}\mid Z_w)
+ =h+I(X_{t+1};S_t\mid Z_w).
+ \label{eq:rate-gap}
+\end{equation}
+Thus unresolved predictive information contributes a nonnegative term to the population rate of the reconstruction. The infimum over an increasingly informative family approaches $h$ when the representations approach predictive sufficiency. In finite samples, we regularize this lower envelope rather than selecting an isolated minimum. For the 26 single-letter contexts, the linearly interpolated second percentile (Q02) is the mean of the two smallest per-letter estimates (Methods and Supplementary Theory). The entire letter-by-cutoff profile remains available for studying predictive organization.
+
+
+\begin{figure}[!htbp]
+\centering
+\begingroup\sffamily\sansmath
+\begin{tikzpicture}
+\heading{0}{9.02}{a}{Known rates}
+\heading{6.85}{9.02}{b}{Recovery}
+\heading{11.95}{9.02}{c}{Error}
+\begin{axis}[paper,at={(2.05cm,5.35cm)},width=4.1cm,height=3.35cm,xmin=.595,xmax=1.055,xtick={.6,.8,1},ymin=-.55,ymax=4.55,y dir=reverse,ytick={0,...,4},yticklabels={Fair IID,Biased IID,Markov,Adj. XOR,Interl. XOR},xlabel={Bits/symbol},xmajorgrids]
+\addplot[ink,only marks,mark=|,mark size=7pt,line width=1pt] table[x=target,y=x,col sep=comma]{\figdata/rates.csv};
+\addplot[nlong,only marks] table[x=n10,y expr=\thisrow{x}-.24,col sep=comma]{\figdata/rates.csv};
+\addplot[nshort,only marks] table[x=n5,y expr=\thisrow{x}-.08,col sep=comma]{\figdata/rates.csv};
+\addplot[gzip,only marks] table[x=gz,y expr=\thisrow{x}+.08,col sep=comma]{\figdata/rates.csv};
+\addplot[xzip,only marks] table[x=xz,y expr=\thisrow{x}+.24,col sep=comma]{\figdata/rates.csv};
+\end{axis}
+\begin{axis}[calaxis,at={(7.75cm,5.35cm)},width=3.45cm,height=3.35cm,ymin=0,ymax=105,ytick={0,50,100},ylabel={Recovered (\%)}]
+\calcurves{hit}
+\end{axis}
+\begin{axis}[calaxis,at={(12.65cm,5.35cm)},width=3.45cm,height=3.35cm,ymin=0,ymax=.21,ytick={0,.1,.2},ylabel={MAE (bits/symbol)},scaled y ticks=false]
+\calcurves{mae}
+\end{axis}
+\heading{0}{4.05}{d}{Lowest-rate anchor}
+\heading{5.35}{4.05}{e}{Predictability beyond \texttt{q}}
+\begin{axis}[paper,at={(1.05cm,.65cm)},width=3.65cm,height=3.1cm,ymin=0,ymax=185,xmin=-.5,xmax=3.5,xtick={0,...,3},xticklabels={q,j,z,Other},ytick={0,80,160},ylabel={Documents},ymajorgrids,ybar,bar width=13pt,nodes near coords,nodes near coords style={font=\fontsize{7.5}{8}\selectfont\bfseries,text=ink}]
+\addplot[draw=none,fill=ink!78,bar shift=0pt] table[x=x,y=count,col sep=comma]{\figdata/rank1.csv};
+\end{axis}
+\begin{axis}[paper,at={(6.25cm,.65cm)},width=5.55cm,height=3.1cm,xmin=.7,xmax=8.3,ymin=0,ymax=4.35,xtick={1,2,4,6,8},ytick={0,2,4},ylabel={Marginal entropy (bits)},xlabel={Character offset},ymajorgrids,legend style={at={(.98,.05)},anchor=south east,font=\fontsize{7.5}{8}\selectfont\bfseries}]
+\addplot[name path=qlo,draw=none,forget plot] table[x=offset,y=q25,col sep=comma]{\figdata/offsets.csv};\addplot[name path=qhi,draw=none,forget plot] table[x=offset,y=q75,col sep=comma]{\figdata/offsets.csv};\addplot[teal!15,forget plot] fill between[of=qlo and qhi];
+\addplot[name path=rlo,draw=none,forget plot] table[x=offset,y=r25,col sep=comma]{\figdata/offsets.csv};\addplot[name path=rhi,draw=none,forget plot] table[x=offset,y=r75,col sep=comma]{\figdata/offsets.csv};\addplot[slate!18,forget plot] fill between[of=rlo and rhi];
+\addplot[nlong] table[x=offset,y=q50,col sep=comma]{\figdata/offsets.csv};\addlegendentry{After \texttt{q}}
+\addplot[ink!60,dashed,mark=square*,mark size=1.5pt,line width=1pt] table[x=offset,y=r50,col sep=comma]{\figdata/offsets.csv};\addlegendentry{Random anchors}
+\end{axis}
+\node[anchor=west,font=\fontsize{8}{9}\selectfont\bfseries] at (12.45,3.6) {Calibration key};
+\draw[ink,line width=1pt] (12.62,3.03)--(12.62,3.27);
+\node[anchor=west,font=\fontsize{8}{9}\selectfont] at (12.95,3.15) {Known rate};
+\draw[nlong] plot coordinates {(12.42,2.67) (12.82,2.67)};
+\node[anchor=west,font=\fontsize{8}{9}\selectfont] at (12.95,2.67) {NERO ($\leq10$)};
+\draw[nshort] plot coordinates {(12.42,2.19) (12.82,2.19)};
+\node[anchor=west,font=\fontsize{8}{9}\selectfont] at (12.95,2.19) {NERO ($\leq5$)};
+\draw[gzip] plot coordinates {(12.42,1.71) (12.82,1.71)};
+\node[anchor=west,font=\fontsize{8}{9}\selectfont] at (12.95,1.71) {gzip};
+\draw[xzip] plot coordinates {(12.42,1.23) (12.82,1.23)};
+\node[anchor=west,font=\fontsize{8}{9}\selectfont] at (12.95,1.23) {XZ};
+\end{tikzpicture}
+\endgroup
+\caption{\textbf{Entropy-rate reconstruction and informative contexts.}
+(a) Analytical rates (black lines) and median estimates from five binary sources. NERO labels denote the maximum starting-word length in the adaptive-anchor experiment; gzip and XZ operate on bit-packed blocks. (b) Fraction of 500 blocks per length recovered within 0.05 bits per symbol, including unsupported estimates as misses. (c) Mean absolute error over scored blocks. (d) Lowest-rate letter in the 240-text balanced English analysis. (e) Median marginal entropy at successive character offsets after \texttt{q} and after random non-\texttt{q} anchors in a separate 50-text diagnostic; shading denotes interquartile ranges.}
+\label{fig:calibration}
+\end{figure}
+
 \subsection*{Interpretation of the multiscale polar atlas}
 The angular coordinate is a rank within the observed support, not a fixed coordinate on the full $27^k$ word space. Consequently neither successive annuli nor different corpora define a common prefix hierarchy. The uniform reference is conditional on observed distinct words, not on all possible words. The IID reference is likewise conditioned on the pooled observed support separately for each document before averaging. At length one, all characters with positive empirical mass belong to that support, so $P_1=Q_1$ exactly; the neutral IID core is an occupied disk, not missing data.
 
@@ -530,7 +651,7 @@ Across 17 spoken languages, estimated information densities ranged from 4.8 to 8
 At 50,000 symbols the five-symbol starting-word rule recovered the known rate within 0.05 bits on 77.0\% of evaluation blocks versus 67.2\% for the ten-symbol rule. The longer-word rule gave lower mean absolute error on scored blocks at every length but had insufficient anchor support in 38 of the shortest and nine of the longest blocks. At one million symbols, 491 blocks were scored by all methods; their mean absolute errors were 0.021 and 0.031 bits per symbol for the ten- and five-symbol NERO rules and 0.132 and 0.139 for gzip and XZ, respectively.
 
 \subsection*{Compression and input representation}
-At one million symbols the mean absolute errors over all 500 bit-packed blocks were 0.131 bits per symbol for gzip and 0.139 for XZ. Encoding each binary symbol as one ASCII byte increased these errors to 0.371 and 0.483. Neither compressor met the 0.05 tolerance on any ASCII block at this length. On bit-packed biased independent sequences, the median gzip length of 0.776 exceeded the target of 0.722 by only 0.054. The continuous errors in Fig.~\ref{fig:calibration}c show how close a method comes to the recovery threshold.
+At one million symbols the mean absolute errors over all 500 bit-packed blocks were 0.131 bits per symbol for gzip and 0.139 for XZ. Encoding each binary symbol as one ASCII byte increased these errors to 0.371 and 0.483. Neither compressor met the 0.05 tolerance on any ASCII block at this length. On bit-packed biased independent sequences, the median gzip length of 0.776 exceeded the target of 0.722 by only 0.054. The continuous errors in Supplementary Fig.~\ref{fig:calibration}c show how close a method comes to the recovery threshold.
 
 
 \subsection*{Sensitivity to the starting letter}
