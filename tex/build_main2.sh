@@ -7,6 +7,7 @@ pred="$repo/entropy_calibration/lower_tail/runs/replacement_v1/archive_variable_
 if [[ -f "$pred" && ! -f "$fig/data/pooled_ci.csv" ]]; then
   python3 "$repo/entropy_calibration/lower_tail/bootstrap_pooled_figure.py" "$pred" --out "$fig/data/pooled_ci.csv"
 fi
-bash "$fig/build.sh"
+# Figure 2 and Supplementary Figure S1 are inline PGFPlots in main2.tex.
+# Figure 1 uses the locally rendered polar atlas PDF.
 cd "$repo/tex"
 latexmk -pdf -interaction=nonstopmode -halt-on-error main2.tex
