@@ -1,0 +1,107 @@
+\subsection*{A lower-envelope principle for synchronization-based entropy-rate estimation}
+
+Let $(X_t)_{t\in\mathbb Z}$ be a stationary ergodic process over a
+finite alphabet $\mathcal A$, and write $\mathcal F_t$ for its entire
+observed past through time $t$. The entropy rate is
+$h=H(X_{t+1}\mid\mathcal F_t)$. For a predictive state $S_t$ with
+stationary probabilities $\pi_s$ and emission distributions $p_s$,
+predictive sufficiency gives
+\begin{equation}
+h=\sum_s\pi_s H(p_s).
+\end{equation}
+For a finite unifilar probabilistic automaton the same formula follows
+from the block entropy chain rule and the bounded information in its
+initial state. The supplementary theory of self-similar compression
+establishes this identity through the vanishing uncertainty of
+sequence-induced state distributions \citep{NeroFractalNet2020}.
+
+Let $Z_w$ be a past-measurable predictive representation reconstructed
+from a candidate synchronization word $w$. Define
+$\mu_w(s\mid z)=\Pr(S_t=s\mid Z_w=z)$ and
+$p_w(\cdot\mid z)=\sum_s\mu_w(s\mid z)p_s$.
+The population entropy associated with this representation is
+\begin{equation}
+R_w=\mathbb E_{Z_w}\big[H(p_w(\cdot\mid Z_w))\big],
+\end{equation}
+where the expectation is with respect to stationary time, not uniform
+sampling of contexts or conditioning on the occurrence of $w$.
+Concavity of Shannon entropy gives the exact decomposition
+\begin{align}
+R_w-h
+&=\mathbb E_{Z_w}\left[
+H\!\left(\sum_s\mu_w(s\mid Z_w)p_s\right)
+-\sum_s\mu_w(s\mid Z_w)H(p_s)\right]\\
+&=\mathbb E_{Z_w}\left[
+\sum_s\mu_w(s\mid Z_w)
+D_{\mathrm{KL}}(p_s\Vert p_w(\cdot\mid Z_w))\right]\\
+&=I(X_{t+1};S_t\mid Z_w)\geq 0.
+\label{eq:lower-envelope-jensen}
+\end{align}
+Here the second term in the first line averages to $h$ by the law of
+total probability. Equivalently, without assuming a finite-state
+representation, $R_w=H(X_{t+1}\mid Z_w)\geq h$ by conditioning on the
+entire past. Thus the discrepancy is the predictive information lost
+by the reconstruction, not additional intrinsic randomness of the
+source. Equality holds precisely when the reconstruction retains all
+one-step predictive information.
+
+For a finite predictive state space the discrepancy is bounded above by
+$H(S_t\mid Z_w)$. In particular, if the posterior uncertainty tends to
+zero on average, then $R_w$ tends to $h$. This is the relevant link to
+approximate synchronization: the Fractal-net supplementary text
+establishes existence of arbitrarily accurate synchronizing words and
+vanishing mean posterior state entropy for increasingly long observed
+words, for irreducible finite PFSAs. It does not require every short
+word to synchronize, nor does low next-symbol entropy alone establish
+state localization.
+
+A concrete anchor-indexed representation is the suffix of the observed
+past beginning at the most recent occurrence of $w$. For a word of
+positive stationary probability, this suffix exists almost surely
+by ergodicity. It assigns each time point to exactly one context.
+If $w$ is exactly synchronizing in a unifilar model, the suffix
+determines the current state, so its stationary-weighted conditional
+entropy equals $h$. For an approximate anchor the gap in
+Eq.~\eqref{eq:lower-envelope-jensen} remains nonnegative. The
+quality of the resulting representation, rather than the entropy of
+the transition immediately following $w$, governs this gap.
+
+For a finite set of candidate representations, write
+$R_w=h+b_w$ with $b_w\geq0$. It follows that
+\begin{equation}
+h\leq\min_w R_w\leq Q_\alpha(\{R_w\})
+\end{equation}
+for any quantile $\alpha$. Every smaller population value is closer to
+$h$, because the error is one-sided. If the family includes a sequence
+of representations whose predictive-information loss tends to zero,
+the infimum of their rates equals $h$. This statement does not assert
+that a fixed collection of single-letter anchors contains such a
+sequence.
+
+For empirical estimates $\widehat R_w$, suppose the deviations from
+their stationary-weighted population counterparts are uniformly
+bounded by $\delta_n$ on an event of high probability. Order statistics
+are stable under uniformly bounded perturbations, so
+\begin{equation}
+Q_\alpha(\{b_w\})-\delta_n
+\leq Q_\alpha(\{\widehat R_w\})-h
+\leq Q_\alpha(\{b_w\})+\delta_n.
+\end{equation}
+Consequently a lower quantile has a smaller worst-case absolute-error
+bound under this model. The minimum is especially sensitive to negative
+sampling fluctuations. With 26 candidate letters, the linearly
+interpolated second percentile is the mean of the two smallest
+candidate estimates. We use this lower-tail summary to favor
+reconstructions with relatively little unresolved predictive
+information while reducing the weight of a single extreme estimate.
+
+The population inequality is not a universal finite-sample bound for
+the current implementation. Context-occurrence weights may deviate
+from stationary occupancy when overlapping continuations are counted;
+finite search and merging may introduce reconstruction error; and
+plug-in entropy estimation can be downward biased in sparse contexts.
+The choice of the second percentile is therefore a regularization of
+the lower envelope, not a theoretically unique optimal quantile.
+Known-rate calibration and sensitivity to sample length and context
+support are needed to establish the extent to which the population
+ordering carries over to empirical NERO estimates.
