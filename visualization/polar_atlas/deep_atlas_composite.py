@@ -137,6 +137,7 @@ def main():
     p.add_argument("--uspd-dir",type=Path,help="Recovered US public-domain raw text directory")
     p.add_argument("--n-files","--n",type=int,default=5,help="Random eligible files per cohort")
     p.add_argument("--data-root",type=Path,default=HERE/"runs",help="Parent for a new unique run directory (never reused)")
+    p.add_argument("--render-only",type=Path,help="Existing run directory; validate saved CSVs and render without corpus access")
     p.add_argument("--out",type=Path,default=HERE/"output"/"deep100_composite.pdf")
     p.add_argument("--depth",type=int,default=100)
     p.add_argument("--frequency-depth",type=int,default=10)
@@ -154,11 +155,23 @@ def main():
     modes.add_argument("--regular-grid",dest="stochastic",action="store_false")
     p.set_defaults(stochastic=True)
     a=p.parse_args()
+    if a.render_only is not None:
+        source = a.render_only.expanduser().resolve()
+        meta = json.loads((source / "selection.json").read_text())
+        for key in ("n_files", "depth", "bins", "window", "seed"):
+            setattr(a, key, meta[key])
     if a.seed<0 or a.n_files<1 or not 1<=a.depth<=a.window or a.bins<1 or a.pixels<100 or not np.isfinite(a.iid_limit) or a.iid_limit<=0:
         p.error("invalid depth, window, bins, pixels or IID limit")
     if not np.isfinite(a.frequency_limit) or a.frequency_limit <= 0: p.error("--frequency-limit must be positive")
     if a.frequency_depth < 1: p.error("--frequency-depth must be positive")
     if a.out.suffix.lower() != ".pdf": p.error("--out must be a PDF path")
+    if a.render_only is not None:
+        cohorts = [(label, load_cohort(source / f"deep_{key}", a.depth, a.bins, a.window, a.n_files)) for key,label in COHORTS]
+        render_dir = Path(tempfile.mkdtemp(prefix="render_", dir=source))
+        settings = {key: getattr(a,key) for key in ("seed","depth","frequency_depth","pixels","stochastic","frequency_limit","iid_limit","frequency_cmap","iid_cmap","recurrence_cmap")}
+        (render_dir / "render_settings.json").write_text(json.dumps(settings,indent=2)+"\n")
+        render_pgfplots(cohorts,a,render_dir)
+        return
     # Independent deterministic random stream per cohort. All selections are
     # completed before computation, so missing inputs fail early.
     streams = np.random.SeedSequence(a.seed).spawn(len(COHORTS))
