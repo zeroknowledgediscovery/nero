@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build/reuse three deep atlases and render a single six-panel figure.
+"""Randomly sample and compute three deep atlases and render a single six-panel figure.
 
 Rows: IID-adjusted enrichment, recurrence. Columns: Gutenberg, GPT-5, arXiv.
 Each cohort has its own observed-support rank space; not a differential atlas.
@@ -8,6 +8,8 @@ import argparse
 import csv
 import json
 import os
+import hashlib
+import random
 from pathlib import Path
 import tempfile
 import numpy as np
@@ -17,27 +19,26 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import Normalize
 from matplotlib.cm import ScalarMappable
 from matplotlib.patches import Circle
-from deep_atlas import build
+from deep_atlas import build, normalize
 from deep_atlas_bc import striking_iid_cmap
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-MANIFEST = HERE.parent / "english_polar_cohort15_manifest.json"
 COHORTS = [("gutenberg", "Gutenberg"), ("gpt5", "GPT-5"), ("arxiv", "arXiv")]
 DEFAULT_TABLE = Path.home() / "Dropbox/ZED/Research/recogai_new/nero/nero-data/table_data"
 LEGACY_TABLE = Path("/ZED/Research/recogai_new/nero/nero-data/table_data")
 
-def load_cohort(data, depth, bins, window):
-    """Validate complete cached sector tables before use."""
+def load_cohort(data, depth, bins, window, n_files):
+    """Validate freshly computed sector tables before rendering."""
     meta = json.loads((data / "summary.json").read_text())
     if meta["depth"] != depth or meta["max_sectors"] != bins:
-        raise ValueError(f"{data}: cached depth/bins differ; choose a fresh --data-root")
+        raise ValueError(f"{data}: computed depth/bins differ")
     n = meta.get("window")
     if n is None:
         windows = {d["normalized_window"] for d in meta["documents"]}
         n = next(iter(windows)) if len(windows) == 1 else None
-    if n != window or len(meta["documents"]) != 5:
-        raise ValueError(f"{data}: expected five documents with window {window}")
+    if n != window or len(meta["documents"]) != n_files:
+        raise ValueError(f"{data}: expected {n_files} documents with window {window}")
     rings = {}
     for path in sorted(data.glob("sectors_*.csv")):
         with path.open(newline="") as f:
@@ -52,7 +53,7 @@ def load_cohort(data, depth, bins, window):
         B = len(rows)
         if B != min(bins, int(rows[0]["union_size"])) or any(int(r["sectors"]) != B for r in rows) or [int(r["sector"]) for r in rows] != list(range(1, B + 1)):
             raise ValueError(f"{data}: inconsistent sectors at depth {k}")
-        if sum(int(r["occurrences"]) for r in rows) != 5 * (window - k + 1):
+        if sum(int(r["occurrences"]) for r in rows) != n_files * (window - k + 1):
             raise ValueError(f"{data}: incorrect occurrence total at depth {k}")
         sizes[k] = B
         values[0, k, :B] = [float(r["iid"]) for r in rows]
@@ -63,56 +64,63 @@ def load_cohort(data, depth, bins, window):
     values[0, 1, :sizes[1]] = 0.0
     return values, sizes
 
-def source_paths(manifest, cohort, table_data):
-    # Prefer the explicit root, then known local Dropbox layouts. Never
-    # search the entire filesystem or silently substitute different texts.
-    candidates = [table_data.expanduser(), DEFAULT_TABLE,
-                  REPO.parent / "recogai_new/nero/nero-data/table_data",
-                  REPO / "nero-data/table_data", LEGACY_TABLE]
+def corpus_files(args, cohort):
+    """Discover source files in one corpus root, without a fixed manifest."""
+    patterns = {"gutenberg": "Guten_index*.txt",
+                "arxiv": "PAPERS_*.txt",
+                "gpt5": "gpt_five*.txt"}
+    relatives = {"gutenberg": "gutenberg/human_generated_text",
+                 "arxiv": "arxiv_entropy/papers"}
+    explicit = getattr(args, cohort + "_dir")
+    roots = [args.table_data.expanduser(), DEFAULT_TABLE,
+             REPO.parent / "recogai_new/nero/nero-data/table_data",
+             REPO / "nero-data/table_data", LEGACY_TABLE]
+    if explicit is not None:
+        candidates = [explicit.expanduser()]
+    elif cohort == "gpt5":
+        candidates = [REPO / "api_data_collection/generated_txt/api_gpt5.0"]
+    else:
+        candidates = [root / relatives[cohort] for root in roots]
     candidates = list(dict.fromkeys(candidates))
-    paths = []
-    relative = []
-    for doc in manifest["documents"]:
-        if doc["cohort"] != cohort:
-            continue
-        p = Path(doc["path"])
-        if cohort == "gpt5":
-            paths.append(REPO / p)
-        else:
-            parts = p.parts
-            relative.append(Path(*parts[parts.index("table_data") + 1:]))
-    if cohort != "gpt5":
-        for root in candidates:
-            trial = [root / p for p in relative]
-            if all(p.is_file() for p in trial):
-                paths = trial
-                print(f"Using source directory {root}", flush=True)
-                break
-        else:
-            raise FileNotFoundError("Could not locate all five source texts. Set --table-data to the actual local table_data folder. Checked:\n" + "\n".join(map(str,candidates)) + "\nRequired relative paths:\n" + "\n".join(map(str,relative)))
-    if len(paths) != 5:
-        raise ValueError(f"{cohort}: expected five manifest entries")
-    missing = [str(p) for p in paths if not p.is_file()]
-    if missing:
-        raise FileNotFoundError("Missing source texts; set --table-data to your local table_data folder:\n" + "\n".join(missing))
-    return paths
+    for directory in candidates:
+        files = sorted({p.resolve() for p in directory.glob(patterns[cohort]) if p.is_file()})
+        if files:
+            print(f"{cohort}: discovered {len(files)} files in {directory}", flush=True)
+            return files, directory
+    raise FileNotFoundError(f"{cohort}: no {patterns[cohort]} files found; checked: " + ", ".join(map(str,candidates)))
 
-def ensure_cohort(args, manifest, cohort):
-    data = args.data_root / f"deep_{cohort}"
-    if (data / "summary.json").is_file():
-        print(f"Reusing {data}", flush=True)
-        return load_cohort(data, args.depth, args.bins, args.window)
-    if data.exists():
-        raise FileExistsError(f"{data} exists without summary.json; choose a fresh --data-root")
-    paths = source_paths(manifest, cohort, args.table_data)
-    print(f"Computing {cohort} from five texts", flush=True)
-    args.data_root.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix=f".{cohort}-", dir=args.data_root) as tmp:
-        work = Path(tmp) / "data"
-        build(paths, work, args.depth, args.bins, args.window)
-        result = load_cohort(work, args.depth, args.bins, args.window)
-        work.rename(data)
-    return result
+def sample_cohort(args, cohort, rng):
+    files, directory = corpus_files(args, cohort)
+    # A random permutation followed by eligibility filtering yields a uniform
+    # sample without replacement among files with enough normalized characters.
+    rng.shuffle(files)
+    selected, rejected = [], []
+    for p in files:
+        try:
+            text = normalize(p.read_text(encoding="utf-8", errors="replace"))
+        except OSError as e:
+            rejected.append({"path": str(p), "reason": str(e)})
+            continue
+        if len(text) < args.window:
+            rejected.append({"path": str(p), "reason": "short", "normalized_length": len(text)})
+            continue
+        window = text[:args.window]
+        selected.append({"path": str(p), "normalized_length": len(text),
+                         "window_sha256": hashlib.sha256(window.encode("ascii")).hexdigest()})
+        print(f"  selected {len(selected)}/{args.n_files}: {p.name}", flush=True)
+        if len(selected) == args.n_files:
+            break
+    if len(selected) != args.n_files:
+        raise ValueError(f"{cohort}: only {len(selected)} eligible files among {len(files)}; requested {args.n_files}. Reduce --n-files or --window, or supply a larger corpus.")
+    return {"source_dir": str(directory), "candidate_count": len(files),
+            "selected": selected, "rejected_during_sampling": rejected}
+
+def compute_cohort(args, run, cohort, selection):
+    data = run / f"deep_{cohort}"
+    paths = [Path(d["path"]) for d in selection["selected"]]
+    print(f"Computing {cohort}: {len(paths)} files, depth {args.depth}", flush=True)
+    build(paths, data, args.depth, args.bins, args.window)
+    return load_cohort(data, args.depth, args.bins, args.window, args.n_files)
 
 def render(cohorts, args):
     R = np.log(args.depth + 1)
@@ -168,8 +176,11 @@ def render(cohorts, args):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--table-data",type=Path,default=Path(os.environ.get("NERO_TABLE_DATA",str(DEFAULT_TABLE))),help="Local folder containing gutenberg/ and arxiv_entropy/")
-    p.add_argument("--manifest",type=Path,default=MANIFEST)
-    p.add_argument("--data-root",type=Path,default=HERE)
+    p.add_argument("--gutenberg-dir",type=Path,help="Override Gutenberg text directory")
+    p.add_argument("--gpt5-dir",type=Path,help="Override GPT-5 text directory")
+    p.add_argument("--arxiv-dir",type=Path,help="Override arXiv text directory")
+    p.add_argument("--n-files","--n",type=int,default=5,help="Random eligible files per cohort")
+    p.add_argument("--data-root",type=Path,default=HERE/"runs",help="Parent for a new unique run directory (never reused)")
     p.add_argument("--out",type=Path,default=HERE/"output"/"deep100_composite.png")
     p.add_argument("--depth",type=int,default=100)
     p.add_argument("--bins",type=int,default=512)
@@ -183,11 +194,23 @@ def main():
     modes.add_argument("--regular-grid",dest="stochastic",action="store_false")
     p.set_defaults(stochastic=True)
     a=p.parse_args()
-    if not 1<=a.depth<=a.window or a.bins<1 or a.pixels<100 or a.dpi<1 or not np.isfinite(a.iid_limit) or a.iid_limit<=0:
+    if a.seed<0 or a.n_files<1 or not 1<=a.depth<=a.window or a.bins<1 or a.pixels<100 or a.dpi<1 or not np.isfinite(a.iid_limit) or a.iid_limit<=0:
         p.error("invalid depth, window, bins, pixels, dpi or IID limit")
-    manifest=json.loads(a.manifest.read_text())
-    cohorts=[(label,ensure_cohort(a,manifest,key)) for key,label in COHORTS]
+    # Independent deterministic random stream per cohort. All selections are
+    # completed before computation, so missing inputs fail early.
+    streams = np.random.SeedSequence(a.seed).spawn(len(COHORTS))
+    selections = {key: sample_cohort(a, key, random.Random(int(stream.generate_state(1)[0])))
+                  for (key, _), stream in zip(COHORTS, streams)}
+    a.data_root.mkdir(parents=True, exist_ok=True)
+    run = Path(tempfile.mkdtemp(prefix=f"n{a.n_files}_L{a.depth}_seed{a.seed}_", dir=a.data_root))
+    manifest = {"seed": a.seed, "n_files": a.n_files, "depth": a.depth,
+                "bins": a.bins, "window": a.window, "selection": "random without replacement among readable eligible files",
+                "cohorts": selections}
+    (run / "selection.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    print(f"Fresh run directory: {run}", flush=True)
+    cohorts = [(label, compute_cohort(a, run, key, selections[key])) for key,label in COHORTS]
     render(cohorts,a)
+    print(f"Selection and sector statistics: {run}", flush=True)
 
 if __name__=="__main__":
     main()
