@@ -1,0 +1,68 @@
+{
+  "books": [
+    {
+      "normalized_sha256": "5034c8f41f309a21a45867a387d1ddb92b77ea935deec27c20f3cf745e79ed80",
+      "pg": 479,
+      "q_count": 293,
+      "source": "/home/ishanu/Dropbox/ZED/Research/recogai_new/nero/nero-data/table_data/gutenberg/human_generated_text/Guten_index479.txt",
+      "source_sha256": "21952d97d3915740128d84ae7bca466a31b2616c7e5aed7fa4a0dbc7f127b814",
+      "symbols": 299962,
+      "title": "Little Lord Fauntleroy"
+    },
+    {
+      "normalized_sha256": "e7d3fad2d2c4980cd57db3323c17212005b4bf2f42aed881c25ab2e6e54f4737",
+      "pg": 3702,
+      "q_count": 529,
+      "source": "/home/ishanu/Dropbox/ZED/Research/recogai_new/nero/nero-data/table_data/gutenberg/human_generated_text/Guten_index3702.txt",
+      "source_sha256": "f4d1852c8d3a5ee43e4032ac341cf5404b4622d8200b1a88a6b1fb842f6733ba",
+      "symbols": 804187,
+      "title": "Foul Play"
+    },
+    {
+      "normalized_sha256": "6b51ce584a17d3ff049824d3852145cf55da2fe2ede61b9c5299287d498737c6",
+      "pg": 3999,
+      "q_count": 159,
+      "source": "/home/ishanu/Dropbox/ZED/Research/recogai_new/nero/nero-data/table_data/gutenberg/human_generated_text/Guten_index3999.txt",
+      "source_sha256": "6016e4cd52fc7f40b004e090f6b38c79c08beb66970db5a14e36681229ed3760",
+      "symbols": 245131,
+      "title": "An Attic Philosopher in Paris"
+    },
+    {
+      "normalized_sha256": "0543b698f44f8830ee6412eb9710d251e60bf4126efee22b045a17536bb5c19c",
+      "pg": 2193,
+      "q_count": 244,
+      "source": "/home/ishanu/Dropbox/ZED/Research/recogai_new/nero/nero-data/table_data/gutenberg/human_generated_text/Guten_index2193.txt",
+      "source_sha256": "bb8eb8b8ff3f098a2ef955bc1be36e6d3eb84f961a64568a3228fcd01ca3e088",
+      "symbols": 259664,
+      "title": "A Ward of the Golden Gate"
+    },
+    {
+      "normalized_sha256": "82c3d9b93053287b0bfb9ffb8702f37fb5d5846ff72a9be9864e081dea24b951",
+      "pg": 4431,
+      "q_count": 104,
+      "source": "/home/ishanu/Dropbox/ZED/Research/recogai_new/nero/nero-data/table_data/gutenberg/human_generated_text/Guten_index4431.txt",
+      "source_sha256": "787bf22c67760c5da8f9641ba080863e3c6f8dcec9e997117e3fea7ef2601fe0",
+      "symbols": 148797,
+      "title": "Evan Harrington, Volume 5"
+    }
+  ],
+  "flags": [
+    "-w",
+    "16",
+    "-d",
+    "200000",
+    "-M",
+    "40",
+    "-x",
+    "0",
+    "-R",
+    "1",
+    "--shared-counts"
+  ],
+  "letter_shuffle": "globally permute letters; spaces fixed",
+  "normalization_sha256": "5f2a0cae8744c555b1828be76640144881470b6635fcdab0b81a8cc7a00d9913",
+  "replicates": 5,
+  "runner_sha256": "7f21107174cbaf5e0484524094dba2811398d102990a874df0bc774dc6a2042a",
+  "seed": 20261214,
+  "symbols": 0
+}

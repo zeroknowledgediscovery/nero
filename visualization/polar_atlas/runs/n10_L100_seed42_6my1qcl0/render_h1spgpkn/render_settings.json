@@ -1,0 +1,12 @@
+{
+  "seed": 42,
+  "depth": 100,
+  "frequency_depth": 10,
+  "pixels": 1600,
+  "stochastic": true,
+  "frequency_limit": 0.25,
+  "iid_limit": 0.45,
+  "frequency_cmap": "Spectral",
+  "iid_cmap": "jet",
+  "recurrence_cmap": "jet"
+}

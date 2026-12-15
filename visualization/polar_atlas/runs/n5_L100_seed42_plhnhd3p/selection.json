@@ -1,0 +1,112 @@
+{
+  "seed": 42,
+  "n_files": 5,
+  "depth": 100,
+  "bins": 512,
+  "window": 80000,
+  "selection": "random without replacement among readable eligible files",
+  "cohorts": {
+    "gutenberg": {
+      "source_dir": "/home/ishanu/Dropbox/ZED/Research/recogai_new/nero/nero-data/table_data/gutenberg/human_generated_text",
+      "candidate_count": 4796,
+      "selected": [
+        {
+          "path": "/home/ishanu/Dropbox/ZED/Research/recogai_new/nero/nero-data/table_data/gutenberg/human_generated_text/Guten_index1652.txt",
+          "normalized_length": 283943,
+          "window_sha256": "7b2dc7642aa281974ace764eff065382a6f5a84d433516892b4fb63b839e275e"
+        },
+        {
+          "path": "/home/ishanu/Dropbox/ZED/Research/recogai_new/nero/nero-data/table_data/gutenberg/human_generated_text/Guten_index4396.txt",
+          "normalized_length": 245709,
+          "window_sha256": "b1ce442b19feb95ddf610f5175550bb74c3298f1c2e0d22b9909cc8ce44a963a"
+        },
+        {
+          "path": "/home/ishanu/Dropbox/ZED/Research/recogai_new/nero/nero-data/table_data/gutenberg/human_generated_text/Guten_index2044.txt",
+          "normalized_length": 989251,
+          "window_sha256": "b193fd948b5b68836b73e06a2324995c0cd327afe94d612cf28067964cf1ffaf"
+        },
+        {
+          "path": "/home/ishanu/Dropbox/ZED/Research/recogai_new/nero/nero-data/table_data/gutenberg/human_generated_text/Guten_index85.txt",
+          "normalized_length": 342186,
+          "window_sha256": "4220d183df8a10cb81a9126e8a58deaee4ec92565812996a81bcbfa9268db185"
+        },
+        {
+          "path": "/home/ishanu/Dropbox/ZED/Research/recogai_new/nero/nero-data/table_data/gutenberg/human_generated_text/Guten_index984.txt",
+          "normalized_length": 124353,
+          "window_sha256": "c924271c94cdf706d21ab7d7f59cfcc58f3ae4fc48feadc54bdcbf00cfddbf5a"
+        }
+      ],
+      "rejected_during_sampling": []
+    },
+    "gpt5": {
+      "source_dir": "/home/ishanu/Dropbox/ZED/Research/nero/api_data_collection/generated_txt/api_gpt5.0",
+      "candidate_count": 219,
+      "selected": [
+        {
+          "path": "/home/ishanu/Dropbox/ZED/Research/nero/api_data_collection/generated_txt/api_gpt5.0/gpt_five139.txt",
+          "normalized_length": 144999,
+          "window_sha256": "1c58e83eeffb8499ca940a1da07a4d9945ad6b25e0b6488345324529df8f7cd2"
+        },
+        {
+          "path": "/home/ishanu/Dropbox/ZED/Research/nero/api_data_collection/generated_txt/api_gpt5.0/gpt_five62.txt",
+          "normalized_length": 145817,
+          "window_sha256": "7d73a20dddcbadd64ea48aa68e5ed0faa39d0f8e7eb9f6d55f4be71c9176de6e"
+        },
+        {
+          "path": "/home/ishanu/Dropbox/ZED/Research/nero/api_data_collection/generated_txt/api_gpt5.0/gpt_five159.txt",
+          "normalized_length": 167396,
+          "window_sha256": "303181c05a6e9e5e4f4b5d57f3ff663c1efdb77040b58d05fdd38c3e57520376"
+        },
+        {
+          "path": "/home/ishanu/Dropbox/ZED/Research/nero/api_data_collection/generated_txt/api_gpt5.0/gpt_five88.txt",
+          "normalized_length": 176550,
+          "window_sha256": "d0578f10a89ca4852f5a352717e21145e47ae83f9cde591db063c9a853b168bd"
+        },
+        {
+          "path": "/home/ishanu/Dropbox/ZED/Research/nero/api_data_collection/generated_txt/api_gpt5.0/gpt_five34.txt",
+          "normalized_length": 149192,
+          "window_sha256": "4c525ceb7f7f9abcfdec30c99846cc2f41a664a850c7b516faae02bac9175e54"
+        }
+      ],
+      "rejected_during_sampling": []
+    },
+    "arxiv": {
+      "source_dir": "/home/ishanu/Dropbox/ZED/Research/recogai_new/nero/nero-data/table_data/arxiv_entropy/papers",
+      "candidate_count": 50,
+      "selected": [
+        {
+          "path": "/home/ishanu/Dropbox/ZED/Research/recogai_new/nero/nero-data/table_data/arxiv_entropy/papers/PAPERS_2007.09395v1.txt",
+          "normalized_length": 101746,
+          "window_sha256": "672552967965ec6fee5513a21860840fc04badb91df01f1ab6cc1b47b1634e3a"
+        },
+        {
+          "path": "/home/ishanu/Dropbox/ZED/Research/recogai_new/nero/nero-data/table_data/arxiv_entropy/papers/PAPERS_2101.05480v2.txt",
+          "normalized_length": 94665,
+          "window_sha256": "7cb2af7c4686068de92b5db5ddda0c35ca6079ea9da323e027b43273f828c729"
+        },
+        {
+          "path": "/home/ishanu/Dropbox/ZED/Research/recogai_new/nero/nero-data/table_data/arxiv_entropy/papers/PAPERS_2409.17381v1.txt",
+          "normalized_length": 130084,
+          "window_sha256": "de3975862864fc8064cabde129e71d32497c454d9ae421f93c45cd3e4fb277ac"
+        },
+        {
+          "path": "/home/ishanu/Dropbox/ZED/Research/recogai_new/nero/nero-data/table_data/arxiv_entropy/papers/PAPERS_0710.4057v1.txt",
+          "normalized_length": 509869,
+          "window_sha256": "20825ee43e9fd20f2ebcea79dd53e9071e6428cbab8e0185487832d37d5b8e0f"
+        },
+        {
+          "path": "/home/ishanu/Dropbox/ZED/Research/recogai_new/nero/nero-data/table_data/arxiv_entropy/papers/PAPERS_1902.07357v1.txt",
+          "normalized_length": 97098,
+          "window_sha256": "e3835242148f063186eb7b265991caec8b26e4bfa6f0bb475c1e20d6de033785"
+        }
+      ],
+      "rejected_during_sampling": [
+        {
+          "path": "/home/ishanu/Dropbox/ZED/Research/recogai_new/nero/nero-data/table_data/arxiv_entropy/papers/PAPERS_1905.07463v3.txt",
+          "reason": "short",
+          "normalized_length": 78953
+        }
+      ]
+    }
+  }
+}

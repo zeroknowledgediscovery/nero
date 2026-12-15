@@ -1,0 +1,26 @@
+{
+  "alphabet": "abcdefghijklmnopqrstuvwxyz ",
+  "binary_git_blob": "e263ad98841dfd38d263c5659f9b4770bb4c8ff7",
+  "binary_sha256": "a3f88009ce53cd26691c4701f5d788f56bce5a502f1446e7155c51f177bff4e3",
+  "books": [
+    479,
+    3702,
+    3999,
+    2193,
+    4431
+  ],
+  "checks_sha256": "04df8358826780ecd1c014acc3e937ce43769b7dfa0c09695469bd7447dfb68f",
+  "cutoffs": [
+    20
+  ],
+  "data_format": "numeric symbolic, one integer per line",
+  "epsilon": 1e-06,
+  "max_depth": 200000,
+  "omega_sync": "empty",
+  "runner_sha256": "7401ad9da63eee538c974ea5056bcac7427b494a630ab36540b9745d411fe1d3",
+  "scores_sha256": "162199b8cf0ed1bc558a31e218abd9b50d7d6d00285df226e1367dd1107d828c",
+  "source": "/home/ishanu/Dropbox/ZED/Research/nero/entropy_calibration/word_letter_shuffle/runs/five_books",
+  "sync_depth": 19683,
+  "sync_tolerance": 0.001,
+  "threads": 1
+}

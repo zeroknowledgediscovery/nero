@@ -1,0 +1,21 @@
+Usage: entropy -f <datafile> -c <configfile> 
+or: entropy -c <configfile> <datafile> 
+or: entropy -c configfile [commandline options] datafile
+
+Cmdline Args.(param. may be set in <configfile>. Type man entropy or see manual for details):
+  -h [ --help ]               print help message.
+  -c [ --configfile ] arg     config file
+  -f [ --datafile ] arg       data file
+  -x [ --datalen ] arg        length max for input sequence
+  -T [ --datatype ] arg       data type: continous or symbolic
+  -D [ --datadir ] arg        data direction: row or column
+  -P [ --partition ] arg      partition
+  -u [ --use_derivative ] arg use derivative [false]
+  -e [ --epsilon ] arg        merging resolution [0.000001]
+  -m [ --min-occurrence ] arg min. # of occurrences of string [10]
+  -d [ --max-depth ] arg      summation depth [100000]
+  -v [ --verbose ] arg        print sync. string, phi matrix
+  -V [ --version ]            print version number
+
+Configfile parameters: #DATA_TYPE, #EPS, #MINIMUM_NO_OF_OCC, #DATA_DIR, #PARTITION, #DATA_LENGTH, #OMEGA_SYNC, #MIN_DEV_SYNC_SEARCH_, #SYN_PREF_LENGTH_, #MAX_DEPTH (See man entry and manual for details)
+

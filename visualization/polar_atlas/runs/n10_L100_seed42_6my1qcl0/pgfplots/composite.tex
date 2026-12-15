@@ -1,0 +1,169 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\begin{document}
+\begin{tikzpicture}
+\node[font=\small\bfseries,rotate=90] at (0.24,18.15500) {Gutenberg};
+\begin{axis}[hide axis,scale only axis,clip=false,enlargelimits=false,anchor=south west,at={(0.80000cm,16.33000cm)},width=3.65cm,height=3.65cm,xmin=-1,xmax=1,ymin=-1,ymax=1]
+\addplot graphics[xmin=-1,xmax=1,ymin=-1,ymax=1] {field_0_0.png};
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.28906483*cos(x)},{0.28906483*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.74722174*cos(x)},{0.74722174*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({1.00000000*cos(x)},{1.00000000*sin(x)});
+\node[anchor=north west,font=\small\bfseries,inner sep=1pt] at (rel axis cs:0,1) {A};
+\end{axis}
+\begin{axis}[hide axis,scale only axis,clip=false,enlargelimits=false,anchor=south west,at={(5.23000cm,16.33000cm)},width=3.65cm,height=3.65cm,xmin=-1,xmax=1,ymin=-1,ymax=1]
+\addplot graphics[xmin=-1,xmax=1,ymin=-1,ymax=1] {field_0_1.png};
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.15019048*cos(x)},{0.15019048*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.38823677*cos(x)},{0.38823677*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.51957371*cos(x)},{0.51957371*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.70596131*cos(x)},{0.70596131*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.85194430*cos(x)},{0.85194430*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.93837925*cos(x)},{0.93837925*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({1.00000000*cos(x)},{1.00000000*sin(x)});
+\node[anchor=north west,font=\small\bfseries,inner sep=1pt] at (rel axis cs:0,1) {B};
+\end{axis}
+\begin{axis}[hide axis,scale only axis,clip=false,enlargelimits=false,anchor=south west,at={(9.66000cm,16.33000cm)},width=3.65cm,height=3.65cm,xmin=-1,xmax=1,ymin=-1,ymax=1]
+\addplot graphics[xmin=-1,xmax=1,ymin=-1,ymax=1] {field_0_2.png};
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.15019048*cos(x)},{0.15019048*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.38823677*cos(x)},{0.38823677*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.51957371*cos(x)},{0.51957371*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.70596131*cos(x)},{0.70596131*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.85194430*cos(x)},{0.85194430*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.93837925*cos(x)},{0.93837925*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({1.00000000*cos(x)},{1.00000000*sin(x)});
+\node[anchor=north west,font=\small\bfseries,inner sep=1pt] at (rel axis cs:0,1) {C};
+\end{axis}
+\node[font=\small\bfseries,rotate=90] at (0.24,14.33500) {GPT-5};
+\begin{axis}[hide axis,scale only axis,clip=false,enlargelimits=false,anchor=south west,at={(0.80000cm,12.51000cm)},width=3.65cm,height=3.65cm,xmin=-1,xmax=1,ymin=-1,ymax=1]
+\addplot graphics[xmin=-1,xmax=1,ymin=-1,ymax=1] {field_1_0.png};
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.28906483*cos(x)},{0.28906483*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.74722174*cos(x)},{0.74722174*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({1.00000000*cos(x)},{1.00000000*sin(x)});
+\node[anchor=north west,font=\small\bfseries,inner sep=1pt] at (rel axis cs:0,1) {D};
+\end{axis}
+\begin{axis}[hide axis,scale only axis,clip=false,enlargelimits=false,anchor=south west,at={(5.23000cm,12.51000cm)},width=3.65cm,height=3.65cm,xmin=-1,xmax=1,ymin=-1,ymax=1]
+\addplot graphics[xmin=-1,xmax=1,ymin=-1,ymax=1] {field_1_1.png};
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.15019048*cos(x)},{0.15019048*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.38823677*cos(x)},{0.38823677*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.51957371*cos(x)},{0.51957371*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.70596131*cos(x)},{0.70596131*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.85194430*cos(x)},{0.85194430*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.93837925*cos(x)},{0.93837925*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({1.00000000*cos(x)},{1.00000000*sin(x)});
+\node[anchor=north west,font=\small\bfseries,inner sep=1pt] at (rel axis cs:0,1) {E};
+\end{axis}
+\begin{axis}[hide axis,scale only axis,clip=false,enlargelimits=false,anchor=south west,at={(9.66000cm,12.51000cm)},width=3.65cm,height=3.65cm,xmin=-1,xmax=1,ymin=-1,ymax=1]
+\addplot graphics[xmin=-1,xmax=1,ymin=-1,ymax=1] {field_1_2.png};
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.15019048*cos(x)},{0.15019048*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.38823677*cos(x)},{0.38823677*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.51957371*cos(x)},{0.51957371*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.70596131*cos(x)},{0.70596131*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.85194430*cos(x)},{0.85194430*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.93837925*cos(x)},{0.93837925*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({1.00000000*cos(x)},{1.00000000*sin(x)});
+\node[anchor=north west,font=\small\bfseries,inner sep=1pt] at (rel axis cs:0,1) {F};
+\end{axis}
+\node[font=\small\bfseries,rotate=90] at (0.24,10.51500) {arXiv};
+\begin{axis}[hide axis,scale only axis,clip=false,enlargelimits=false,anchor=south west,at={(0.80000cm,8.69000cm)},width=3.65cm,height=3.65cm,xmin=-1,xmax=1,ymin=-1,ymax=1]
+\addplot graphics[xmin=-1,xmax=1,ymin=-1,ymax=1] {field_2_0.png};
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.28906483*cos(x)},{0.28906483*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.74722174*cos(x)},{0.74722174*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({1.00000000*cos(x)},{1.00000000*sin(x)});
+\node[anchor=north west,font=\small\bfseries,inner sep=1pt] at (rel axis cs:0,1) {G};
+\end{axis}
+\begin{axis}[hide axis,scale only axis,clip=false,enlargelimits=false,anchor=south west,at={(5.23000cm,8.69000cm)},width=3.65cm,height=3.65cm,xmin=-1,xmax=1,ymin=-1,ymax=1]
+\addplot graphics[xmin=-1,xmax=1,ymin=-1,ymax=1] {field_2_1.png};
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.15019048*cos(x)},{0.15019048*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.38823677*cos(x)},{0.38823677*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.51957371*cos(x)},{0.51957371*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.70596131*cos(x)},{0.70596131*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.85194430*cos(x)},{0.85194430*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.93837925*cos(x)},{0.93837925*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({1.00000000*cos(x)},{1.00000000*sin(x)});
+\node[anchor=north west,font=\small\bfseries,inner sep=1pt] at (rel axis cs:0,1) {H};
+\end{axis}
+\begin{axis}[hide axis,scale only axis,clip=false,enlargelimits=false,anchor=south west,at={(9.66000cm,8.69000cm)},width=3.65cm,height=3.65cm,xmin=-1,xmax=1,ymin=-1,ymax=1]
+\addplot graphics[xmin=-1,xmax=1,ymin=-1,ymax=1] {field_2_2.png};
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.15019048*cos(x)},{0.15019048*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.38823677*cos(x)},{0.38823677*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.51957371*cos(x)},{0.51957371*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.70596131*cos(x)},{0.70596131*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.85194430*cos(x)},{0.85194430*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.93837925*cos(x)},{0.93837925*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({1.00000000*cos(x)},{1.00000000*sin(x)});
+\node[anchor=north west,font=\small\bfseries,inner sep=1pt] at (rel axis cs:0,1) {I};
+\end{axis}
+\node[font=\small\bfseries,rotate=90] at (0.24,6.69500) {US public domain};
+\begin{axis}[hide axis,scale only axis,clip=false,enlargelimits=false,anchor=south west,at={(0.80000cm,4.87000cm)},width=3.65cm,height=3.65cm,xmin=-1,xmax=1,ymin=-1,ymax=1]
+\addplot graphics[xmin=-1,xmax=1,ymin=-1,ymax=1] {field_3_0.png};
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.28906483*cos(x)},{0.28906483*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.74722174*cos(x)},{0.74722174*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({1.00000000*cos(x)},{1.00000000*sin(x)});
+\node[anchor=north west,font=\small\bfseries,inner sep=1pt] at (rel axis cs:0,1) {J};
+\end{axis}
+\begin{axis}[hide axis,scale only axis,clip=false,enlargelimits=false,anchor=south west,at={(5.23000cm,4.87000cm)},width=3.65cm,height=3.65cm,xmin=-1,xmax=1,ymin=-1,ymax=1]
+\addplot graphics[xmin=-1,xmax=1,ymin=-1,ymax=1] {field_3_1.png};
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.15019048*cos(x)},{0.15019048*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.38823677*cos(x)},{0.38823677*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.51957371*cos(x)},{0.51957371*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.70596131*cos(x)},{0.70596131*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.85194430*cos(x)},{0.85194430*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.93837925*cos(x)},{0.93837925*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({1.00000000*cos(x)},{1.00000000*sin(x)});
+\node[anchor=north west,font=\small\bfseries,inner sep=1pt] at (rel axis cs:0,1) {K};
+\end{axis}
+\begin{axis}[hide axis,scale only axis,clip=false,enlargelimits=false,anchor=south west,at={(9.66000cm,4.87000cm)},width=3.65cm,height=3.65cm,xmin=-1,xmax=1,ymin=-1,ymax=1]
+\addplot graphics[xmin=-1,xmax=1,ymin=-1,ymax=1] {field_3_2.png};
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.15019048*cos(x)},{0.15019048*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.38823677*cos(x)},{0.38823677*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.51957371*cos(x)},{0.51957371*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.70596131*cos(x)},{0.70596131*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.85194430*cos(x)},{0.85194430*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.93837925*cos(x)},{0.93837925*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({1.00000000*cos(x)},{1.00000000*sin(x)});
+\node[anchor=north west,font=\small\bfseries,inner sep=1pt] at (rel axis cs:0,1) {L};
+\end{axis}
+\node[font=\small\bfseries,rotate=90] at (0.24,2.87500) {Gemini 2.5 Pro};
+\begin{axis}[hide axis,scale only axis,clip=false,enlargelimits=false,anchor=south west,at={(0.80000cm,1.05000cm)},width=3.65cm,height=3.65cm,xmin=-1,xmax=1,ymin=-1,ymax=1]
+\addplot graphics[xmin=-1,xmax=1,ymin=-1,ymax=1] {field_4_0.png};
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.28906483*cos(x)},{0.28906483*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.74722174*cos(x)},{0.74722174*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({1.00000000*cos(x)},{1.00000000*sin(x)});
+\node[anchor=north west,font=\small\bfseries,inner sep=1pt] at (rel axis cs:0,1) {M};
+\end{axis}
+\begin{axis}[hide axis,scale only axis,clip=false,enlargelimits=false,anchor=south west,at={(5.23000cm,1.05000cm)},width=3.65cm,height=3.65cm,xmin=-1,xmax=1,ymin=-1,ymax=1]
+\addplot graphics[xmin=-1,xmax=1,ymin=-1,ymax=1] {field_4_1.png};
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.15019048*cos(x)},{0.15019048*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.38823677*cos(x)},{0.38823677*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.51957371*cos(x)},{0.51957371*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.70596131*cos(x)},{0.70596131*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.85194430*cos(x)},{0.85194430*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.93837925*cos(x)},{0.93837925*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({1.00000000*cos(x)},{1.00000000*sin(x)});
+\node[anchor=north west,font=\small\bfseries,inner sep=1pt] at (rel axis cs:0,1) {N};
+\end{axis}
+\begin{axis}[hide axis,scale only axis,clip=false,enlargelimits=false,anchor=south west,at={(9.66000cm,1.05000cm)},width=3.65cm,height=3.65cm,xmin=-1,xmax=1,ymin=-1,ymax=1]
+\addplot graphics[xmin=-1,xmax=1,ymin=-1,ymax=1] {field_4_2.png};
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.15019048*cos(x)},{0.15019048*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.38823677*cos(x)},{0.38823677*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.51957371*cos(x)},{0.51957371*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.70596131*cos(x)},{0.70596131*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.85194430*cos(x)},{0.85194430*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({0.93837925*cos(x)},{0.93837925*sin(x)});
+\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({1.00000000*cos(x)},{1.00000000*sin(x)});
+\node[anchor=north west,font=\small\bfseries,inner sep=1pt] at (rel axis cs:0,1) {O};
+\end{axis}
+\node[font=\scriptsize\bfseries,align=center] at (2.62500,20.32000) {Frequency enrichment\\{\scriptsize $L=10$}};
+\begin{axis}[scale only axis,anchor=south west,axis x line*=bottom,axis y line=none,ytick=\empty,enlargelimits=false,at={(0.80000cm,.65cm)},width=3.65cm,height=.16cm,xmin=-0.25,xmax=0.25,ymin=0,ymax=1,xtick={-0.25,0,0.25},tick label style={font=\tiny},xticklabel style={rotate=0},tick align=outside,major tick length=1.5pt,xlabel={bits/character},xlabel style={font=\scriptsize,yshift=1pt}]
+\addplot graphics[xmin=-0.25,xmax=0.25,ymin=0,ymax=1] {scale_0.png};
+\end{axis}
+\node[font=\scriptsize\bfseries,align=center] at (7.05500,20.32000) {IID-adjusted enrichment\\{\scriptsize $L=100$}};
+\begin{axis}[scale only axis,anchor=south west,axis x line*=bottom,axis y line=none,ytick=\empty,enlargelimits=false,at={(5.23000cm,.65cm)},width=3.65cm,height=.16cm,xmin=-0.45,xmax=0.45,ymin=0,ymax=1,xtick={-0.45,0,0.45},tick label style={font=\tiny},xticklabel style={rotate=0},tick align=outside,major tick length=1.5pt,xlabel={bits/character},xlabel style={font=\scriptsize,yshift=1pt}]
+\addplot graphics[xmin=-0.45,xmax=0.45,ymin=0,ymax=1] {scale_1.png};
+\end{axis}
+\node[font=\scriptsize\bfseries,align=center] at (11.48500,20.32000) {Sequence recurrence\\{\scriptsize $L=100$}};
+\begin{axis}[scale only axis,anchor=south west,axis x line*=bottom,axis y line=none,ytick=\empty,enlargelimits=false,at={(9.66000cm,.65cm)},width=3.65cm,height=.16cm,xmin=0,xmax=5,ymin=0,ymax=1,xtick={0,2,5},xticklabels={100\%,1\%,$\leq$0.001\%},tick label style={font=\tiny},xticklabel style={rotate=0},tick align=outside,major tick length=1.5pt,xlabel={Recurring occurrences},xlabel style={font=\scriptsize,yshift=1pt}]
+\addplot graphics[xmin=0,xmax=5,ymin=0,ymax=1] {scale_2.png};
+\end{axis}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,36 @@
+{
+  "anchor": "q",
+  "blocks": [
+    16,
+    4,
+    1
+  ],
+  "depth_budget": 200000,
+  "manifest": [
+    {
+      "anchor_count": 293,
+      "anchor_within_16_of_sentence_end": 0.2354948805460751,
+      "anchor_within_1_of_sentence_end": 0.0,
+      "anchor_within_2_of_sentence_end": 0.0,
+      "anchor_within_32_of_sentence_end": 0.3924914675767918,
+      "anchor_within_4_of_sentence_end": 0.0,
+      "anchor_within_64_of_sentence_end": 0.6382252559726962,
+      "anchor_within_8_of_sentence_end": 0.06484641638225255,
+      "document": "00_Guten_index479",
+      "mean_sentence_symbols": 88.64823670053795,
+      "normalized_sha256": "5034c8f41f309a21a45867a387d1ddb92b77ea935deec27c20f3cf745e79ed80",
+      "sentences": 3346,
+      "source": "/home/ishanu/Dropbox/ZED/Research/recogai_new/nero/nero-data/table_data/gutenberg/human_generated_text/Guten_index479.txt",
+      "source_sha256": "21952d97d3915740128d84ae7bca466a31b2616c7e5aed7fa4a0dbc7f127b814",
+      "symbols": 299962
+    }
+  ],
+  "max_cutoff": 40,
+  "max_symbols": 0,
+  "min_symbols": 80000,
+  "normalizer_sha256": "5f2a0cae8744c555b1828be76640144881470b6635fcdab0b81a8cc7a00d9913",
+  "replicates": 12,
+  "runner_sha256": "0c2166703291a11feb83e4a980a1d0fe55bc9a536af3f2b4ce6980befe4b4c11",
+  "seed": 20261213,
+  "shared_counts": true
+}
