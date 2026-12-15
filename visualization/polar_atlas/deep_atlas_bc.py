@@ -15,16 +15,17 @@ from matplotlib.patches import Circle
 from deep_atlas import build
 
 def striking_iid_cmap():
-    # Keep zero visibly occupied, not white like the exterior.
-    cmap=LinearSegmentedColormap.from_list("iid_striking",[
-        (0.00,"#053061"),(.12,"#2166ac"),(.24,"#4393c3"),
-        (.38,"#92c5de"),(.49,"#d1e5f0"),(.50,"#d4d4d4"),
-        (.51,"#fddbc7"),(.62,"#f4a582"),(.76,"#d6604d"),
-        (.88,"#b2182b"),(1.00,"#67001f")],N=513)
+    # Violet = IID depletion; orange = IID enrichment.
+    # A narrow gray center makes small signed deep-block values visible.
+    cmap=LinearSegmentedColormap.from_list("iid_violet_orange",[
+        (0.00,"#3b075f"),(.15,"#6515ac"),(.32,"#8843e8"),
+        (.43,"#b497f4"),(.50,"#d4d4d4"),
+        (.57,"#ffc061"),(.68,"#ff8800"),(.85,"#e24c00"),
+        (1.00,"#9c2600")],N=513)
     cmap.set_bad("#f2d8a7")
     return cmap
 
-def render_bc(data,out,pixels=1600,seed=42,stochastic=False,iid_limit=.55,cohort=None):
+def render_bc(data,out,pixels=1600,seed=42,stochastic=False,iid_limit=.25,cohort=None):
     rings={}
     for path in sorted(data.glob("sectors_*.csv")):
         with path.open(newline="") as f:
@@ -88,7 +89,7 @@ def main():
     p.add_argument("--pixels",type=int,default=1600)
     p.add_argument("--stochastic",action="store_true")
     p.add_argument("--seed",type=int,default=42)
-    p.add_argument("--iid-limit",type=float,default=.55)
+    p.add_argument("--iid-limit",type=float,default=.25)
     p.add_argument("--cohort",help="Optional display name")
     a=p.parse_args()
     if not 1<=a.depth<=a.window or a.bins<1 or a.pixels<100 or not np.isfinite(a.iid_limit) or a.iid_limit<=0:
