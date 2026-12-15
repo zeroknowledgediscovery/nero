@@ -24,7 +24,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 MANIFEST = HERE.parent / "english_polar_cohort15_manifest.json"
 COHORTS = [("gutenberg", "Gutenberg"), ("gpt5", "GPT-5"), ("arxiv", "arXiv")]
-DEFAULT_TABLE = Path("/ZED/Research/recogai_new/nero/nero-data/table_data")
+DEFAULT_TABLE = Path.home() / "Dropbox/ZED/Research/recogai_new/nero/nero-data/table_data"
+LEGACY_TABLE = Path("/ZED/Research/recogai_new/nero/nero-data/table_data")
 
 def load_cohort(data, depth, bins, window):
     """Validate complete cached sector tables before use."""
@@ -63,7 +64,14 @@ def load_cohort(data, depth, bins, window):
     return values, sizes
 
 def source_paths(manifest, cohort, table_data):
+    # Prefer the explicit root, then known local Dropbox layouts. Never
+    # search the entire filesystem or silently substitute different texts.
+    candidates = [table_data.expanduser(), DEFAULT_TABLE,
+                  REPO.parent / "recogai_new/nero/nero-data/table_data",
+                  REPO / "nero-data/table_data", LEGACY_TABLE]
+    candidates = list(dict.fromkeys(candidates))
     paths = []
+    relative = []
     for doc in manifest["documents"]:
         if doc["cohort"] != cohort:
             continue
@@ -72,7 +80,16 @@ def source_paths(manifest, cohort, table_data):
             paths.append(REPO / p)
         else:
             parts = p.parts
-            paths.append(table_data.joinpath(*parts[parts.index("table_data") + 1:]))
+            relative.append(Path(*parts[parts.index("table_data") + 1:]))
+    if cohort != "gpt5":
+        for root in candidates:
+            trial = [root / p for p in relative]
+            if all(p.is_file() for p in trial):
+                paths = trial
+                print(f"Using source directory {root}", flush=True)
+                break
+        else:
+            raise FileNotFoundError("Could not locate all five source texts. Set --table-data to the actual local table_data folder. Checked:\n" + "\n".join(map(str,candidates)) + "\nRequired relative paths:\n" + "\n".join(map(str,relative)))
     if len(paths) != 5:
         raise ValueError(f"{cohort}: expected five manifest entries")
     missing = [str(p) for p in paths if not p.is_file()]
