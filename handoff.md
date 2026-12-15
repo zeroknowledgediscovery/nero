@@ -1,5 +1,25 @@
 # NERO handoff
 
+## Translation status audit — direct native generation complete, scoring pending (2026-12-15)
+
+Author asks whether latest translation run provides required results. Inspected actual Dropbox lower_tail/runs/ folders. Existing replacement_v1/translation_q02_shared_local complete: both report and report_common contain pairs.csv, pair_summary.csv, repeatability.csv, translation_theme_pairs.csv, translation_theme_summary.csv. Common-pair Q02 results for seeds 20261212/13: published FR n55/53 of65 median ratio .914704/.922448, English-minus-target mean .114741 (95% bootstrap interval .019331,.211551)/.078452 (-.029105,.188630); published DE n17/17 of19 ratio .727191/.673880, mean .328190 (.253417,.406695)/.355875 (.232241,.479131); all Argos FR n263/266 of322 ratio 1.126949/1.117110, mean -.094877 (-.134811,-.052858)/-.091149 (-.130969,-.050847); all Argos DE n313/310 of322 ratio .886576/.892195, mean .110325 (.083458,.137700)/.108873 (.082467,.135669). Separate source-human/AI medians and ratios already recorded below. Theme-matched target human-minus-model Q02 effects: GPT4o FR .397556/.383985 and DE .227960/.230027, bootstrap intervals positive in both repetitions; GPT5 DE .099705/.093427, intervals positive both; GPT5 FR .087797/.100110 intervals include zero; GPT4 estimates positive but intervals include zero. This is enough for existing paired translation comparisons, with French published/Argos differing in direction and German reduction replicated. No pooling of seeds as independent. Independent per-cutoff translation_q02_per_cutoff_local currently only protocol.json and 12 checkpoint JSONs visible out of 2912 intended document-seed jobs; no scores/report yet (Dropbox may lag local). Treat as optional sensitivity, not necessary to redo shared run for initial assessment.
+
+Native runs/native_fr_de_v1: 100 French and 100 German direct-generation .txt files and 100 corresponding .json files per language, exact IDs match all selected.csv rows with no missing or extra IDs, 100 attempt folders per language. generation_protocol.json confirms pinned gpt-5.1-2025-11-13, SDK 2.54.0, max output 48000, attempts 2, 60000 normalized-symbol target; sampled FR metadata completed, actual model matches and normalized length 87449. Byte-size ranges FR 72368–167230, DE 67694–146681; not independent normalized-length/hash verification of every file. Human original-language provenance remains provisional. No native_manifest.csv, five_arm_manifest.csv or scoring/report directory visible at audit. Thus generation file inventory complete, but final five-arm entropy results not yet available. Next run existing manifest stage for hash/length/duplicate checks and combined matched-length scoring, not more generation. From checkout root:
+
+```bash
+B=entropy_calibration/lower_tail
+S="$B/native_languages.py"
+R="$B/runs/native_fr_de_v1"
+T="$B/runs/replacement_v1"
+python3 "$S" manifest --translation-manifest "$T/manifests_variable/translation.csv" --translation-texts "$T/recovered/translation_data/texts"
+M="$R/five_arm_manifest.csv"
+OUT="$R/five_arm_shared"
+python3 "$B/run.py" "$M" --out "$OUT" --mode shared --jobs 8 --seeds 20261212 20261213 && python3 "$S" --out "$OUT/report" summarize "$OUT/scores.csv" --manifest "$M"
+```
+
+Expect 400 native rows plus 1456 historical translation sides =1856 rows per seed, 3712 total; this harmonizes 60k windows, historical published 80k comparison retained separately. No new experiments or code changes performed here; no manuscript edits. Keep author-approved compact classifier scope unchanged.
+
+
 ## Author decision — final scope of classifier results (2026-12-15)
 
 Classifier analysis is complete for the planned manuscript. Retain the previously completed pooled repeated group-disjoint CV results and add only the raw all-letter NERO classifier's GPT-5-held-out result as the targeted cross-generator experiment. No additional generator holdouts, human-corpus holdouts, classifier ablation campaigns, or further CV runs are requested or submission prerequisites. This decision supersedes all earlier recommendations to expand classifier generalization experiments, including the remaining-five-generator LOGO command and the earlier proposed cross-domain validation gates.
@@ -253,7 +273,7 @@ The shared-window archive has 8,167 scored documents; 7,978 meet the 26-letter c
 
 After the command exits successfully, check `coverage.json`, `auc.csv`, and `test_predictions.csv`. In `auc.csv`, compare `notebook012_all_letters`, `notebook012_q`, `all_letter_profiles`, `aggregates_ranks`, `historical_trained`, and `binoculars` first on `common_binoculars`, then on the GPT-5 common-cohort rows. Report cohort sizes and AUCs on the identical held-out documents; do not compare the 228-profile trial to the archive-wide Binoculars AUC. Keep run artifacts local unless explicitly asked to publish.
 
-**Current state (2026-12-15):** Author-approved [lower-envelope theory](#synchronization-and-the-lower-envelope-of-entropy-rate-estimates--authoritative-2026-12-15) is the authoritative theoretical rationale. All-letter shared-window archive, repeated grouped CV and paired translation runs completed; native human French/German corpus prepared (200 provisional works); direct-language generation pilot pending at last verified state. Q02 is a candidate replacement, not yet the active manuscript protocol. The active manuscript remains `tex/main2.tex`; exact window choices remain in Supplementary Methods. **Work from the [Active NMI submission TODO](#active-nmi-submission-todo--authoritative-2026-12-13) below, as updated.** Dated entries are historical snapshots and are superseded where explicitly indicated.
+**Current state (2026-12-15):** Author-approved [lower-envelope theory](#synchronization-and-the-lower-envelope-of-entropy-rate-estimates--authoritative-2026-12-15) is the authoritative theoretical rationale. All-letter shared-window archive, repeated grouped CV and paired translation runs completed; native human French/German corpus prepared (200 provisional works); direct GPT-5.1 generation files complete (200), five-arm scoring pending at last verified state. Q02 is a candidate replacement, not yet the active manuscript protocol. The active manuscript remains `tex/main2.tex`; exact window choices remain in Supplementary Methods. **Work from the [Active NMI submission TODO](#active-nmi-submission-todo--authoritative-2026-12-13) below, as updated.** Dated entries are historical snapshots and are superseded where explicitly indicated.
 
 ## Active NMI submission TODO — authoritative (2026-12-13)
 
