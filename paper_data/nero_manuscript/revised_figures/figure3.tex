@@ -1,0 +1,32 @@
+\documentclass[tikz,border=1.5mm]{standalone}
+\input{style.tex}
+\pgfplotsset{aucaxis/.style={paper,xmin=.5,xmax=1.03,xtick={.5,.6,.7,.8,.9,1},xmajorgrids,xlabel={AUC},y dir=reverse,yticklabel style={font=\fontsize{8.8}{9.5}\selectfont\bfseries}},ci/.style={only marks,mark size=2.6pt,error bars/.cd,x dir=both,x explicit,error mark=none,error bar style={line width=1.25pt},/pgfplots/.cd}}
+\newcommand{\pointauc}[1]{\addplot[only marks,ink,mark=*,mark size=2.5pt,point meta=x,nodes near coords={\pgfmathprintnumber[fixed,precision=4,zerofill]{\pgfplotspointmeta}},nodes near coords style={font=\footnotesize\bfseries,anchor=south east,xshift=-2pt,yshift=2pt,text=ink}] table[x=auc,y=x,col sep=comma]{#1};}
+\newcommand{\aucpoints}[1]{\addplot[ink,mark=none,forget plot,ci] table[x=auc,y=x,x error minus expr=\thisrow{auc}-\thisrow{low},x error plus expr=\thisrow{high}-\thisrow{auc},col sep=comma]{#1};\pointauc{#1}}
+\begin{document}
+\begin{tikzpicture}
+\heading{0}{11.0}{a}{Pooled classification}
+\heading{9.15}{11.0}{b}{GPT-5 excluded from training}
+\begin{axis}[aucaxis,at={(3.25cm,6.65cm)},width=5.25cm,height=3.7cm,ymin=-.65,ymax=3.65,ytick={0,...,3},yticklabels={Q02,Raw NERO,Full NERO,Binoculars},clip=false]
+\IfFileExists{data/pooled_ci.csv}{\aucpoints{data/pooled_ci.csv}}{\pointauc{data/pooled.csv}}
+\end{axis}
+\begin{axis}[aucaxis,at={(12.15cm,6.65cm)},width=5.55cm,height=3.7cm,ymin=-.65,ymax=1.65,ytick={0,1},yticklabels={Raw NERO,Binoculars},clip=false]
+\aucpoints{data/logo.csv}
+\end{axis}
+\heading{0}{5.4}{c}{Human and AI prose after translation}
+\heading{9.15}{5.4}{d}{French--German concordance}
+\begin{axis}[paper,at={(1.25cm,0cm)},width=7.25cm,height=4.05cm,xmin=-.53,xmax=1.53,ymin=0,ymax=1.6,ytick={0,.4,.8,1.2,1.6},xtick={0,1},xticklabels={French,German},ylabel={Q02 (bits per character)},ymajorgrids,xmajorgrids=false,legend style={at={(.5,1.03)},anchor=south,legend columns=3,font=\fontsize{7.6}{8.3}\selectfont\bfseries,/tikz/every even column/.append style={column sep=3pt}}]
+\addplot[ybar,area legend,bar shift=0pt,bar width=17pt,fill=tealsoft,draw=teal,line width=.9pt,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={ink,line width=1pt}] table[x expr=\thisrow{x}-.23,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{data/published.csv};
+\addlegendentry{Published human}
+\addplot[ybar,area legend,bar shift=0pt,bar width=17pt,fill=teal,draw=teal,line width=.9pt,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={ink,line width=1pt}] table[x=x,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{data/human_mt.csv};
+\addlegendentry{Human + MT}
+\addplot[ybar,area legend,bar shift=0pt,bar width=17pt,fill=orange,draw=orange,line width=.9pt,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={ink,line width=1pt}] table[x expr=\thisrow{x}+.23,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{data/ai_mt.csv};
+\addlegendentry{AI + MT}
+\end{axis}
+\begin{axis}[paper,at={(10.4cm,0cm)},width=7.3cm,height=4.05cm,xmin=-.55,xmax=2.55,ymin=0,ymax=.8,ytick={0,.2,.4,.6,.8},xtick={0,1,2},xticklabels={Human,AI,All},ylabel={Pearson $r$ of translation ratios},ymajorgrids]
+\addplot[only marks,mark=*,mark size=3pt,teal,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={line width=1.3pt}] table[x=x,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{data/corr_human.csv};
+\addplot[only marks,mark=*,mark size=3pt,orange,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={line width=1.3pt}] table[x=x,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{data/corr_ai.csv};
+\addplot[only marks,mark=*,mark size=3pt,ink,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={line width=1.3pt}] table[x=x,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{data/corr_all.csv};
+\end{axis}
+\end{tikzpicture}
+\end{document}

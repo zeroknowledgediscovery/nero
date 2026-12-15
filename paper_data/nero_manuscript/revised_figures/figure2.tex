@@ -1,0 +1,22 @@
+\documentclass[tikz,border=1.5mm]{standalone}
+\input{style.tex}
+\begin{document}
+\begin{tikzpicture}
+\heading{0}{14.0}{a}{Pooled archive distributions}
+\heading{8.3}{14.0}{b}{Source-specific estimates}
+\begin{axis}[paper,at={(1.1cm,6.35cm)},width=6.15cm,height=6.85cm,xmin=0,xmax=2.5,ymin=0,ymax=24,xtick={0,.5,1,1.5,2,2.5},ytick={0,5,10,15,20},xlabel={Q02 (bits per character)},ylabel={Documents per 0.1-bit bin (\%)},ymajorgrids,legend style={at={(.97,.97)},anchor=north east}]
+\addplot[teal,fill=tealsoft,fill opacity=.3,line width=1.15pt,const plot] table[x=x,y=human,col sep=comma]{data/hist.csv} \closedcycle;\addlegendentry{Human ($n=5{,}193$)}
+\addplot[ink!80,fill=ink!30,fill opacity=.3,line width=1.15pt,const plot] table[x=x,y=ai,col sep=comma]{data/hist.csv} \closedcycle;\addlegendentry{AI ($n=2{,}785$)}
+\end{axis}
+\begin{axis}[paper,at={(11.75cm,6.35cm)},width=5.45cm,height=6.85cm,xmin=.2,xmax=2.4,xtick={.5,1,1.5,2},ymin=-.55,ymax=11.55,y dir=reverse,ytick={0,...,11},yticklabels={{Gutenberg (4544)},{Gutenberg earlier (1)},{arXiv (566)},{US PD (82)},{GPT-3.5 (98)},{GPT-4 earlier (41)},{GPT-4 API (50)},{GPT-4o earlier (98)},{GPT-4o API (307)},{Claude 4 (974)},{Gemini 2.5 (998)},{GPT-5 (219)}},yticklabel style={font=\fontsize{7.6}{8.3}\selectfont\bfseries\boldmath},xlabel={Q02 (bits per character)},xmajorgrids]
+\hi{teal}{data/archive_human.csv}\hi{orange}{data/archive_ai.csv}
+\draw[slate!85,densely dashed] (axis cs:.2,3.5)--(axis cs:2.4,3.5);
+\end{axis}
+\heading{0}{5.02}{c}{Balanced English passages}
+\begin{axis}[paper,at={(1.1cm,.6cm)},width=16.1cm,height=3.65cm,xmin=-.5,xmax=7.5,ymin=.4,ymax=1.85,ytick={.5,.75,1,1.25,1.5,1.75},xtick={0,...,7},xticklabels={{Gutenberg\\fiction},{Gutenberg\\nonfiction},{arXiv},{GPT-4},{GPT-4o},{Claude 4},{Gemini 2.5},{GPT-5}},xticklabel style={align=center,font=\fontsize{8}{9}\selectfont\bfseries\boldmath},ylabel={Q02 (bits per character)},ymajorgrids]
+\vi{teal}{data/pilot_human.csv}\vi{orange}{data/pilot_ai.csv}
+\draw[slate!75,densely dashed] (axis cs:2.5,.4)--(axis cs:2.5,1.85);
+\node[anchor=north east,font=\footnotesize\bfseries,text=ink] at (rel axis cs:.98,.96) {30 texts per group};
+\end{axis}
+\end{tikzpicture}
+\end{document}
