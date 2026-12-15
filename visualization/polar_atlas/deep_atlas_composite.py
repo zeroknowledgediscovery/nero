@@ -186,7 +186,7 @@ def main():
     p.add_argument("--bins",type=int,default=512)
     p.add_argument("--window",type=int,default=80000)
     p.add_argument("--pixels",type=int,default=1600)
-    p.add_argument("--iid-limit",type=float,default=.55)
+    p.add_argument("--iid-limit",type=float,default=.25,help="Shared violet-orange IID color limit (bits/character)")
     p.add_argument("--dpi",type=int,default=300)
     p.add_argument("--seed",type=int,default=42)
     modes=p.add_mutually_exclusive_group()
