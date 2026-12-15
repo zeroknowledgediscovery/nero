@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Randomly sample and compute five deep atlases and render a vertical fifteen-panel PDF.
 
-Rows: Gutenberg, GPT-5, arXiv, US public-domain; columns: IID-adjusted enrichment and recurrence.
+Rows: Gutenberg, GPT-5, arXiv, US public-domain, Gemini; columns: frequency, IID enrichment, recurrence.
 Each cohort has its own observed-support rank space; not a differential atlas.
 """
 import argparse
@@ -139,11 +139,15 @@ def main():
     p.add_argument("--data-root",type=Path,default=HERE/"runs",help="Parent for a new unique run directory (never reused)")
     p.add_argument("--out",type=Path,default=HERE/"output"/"deep100_composite.pdf")
     p.add_argument("--depth",type=int,default=100)
-    p.add_argument("--frequency-depth",type=int,default=50)
+    p.add_argument("--frequency-depth",type=int,default=10)
     p.add_argument("--bins",type=int,default=512)
     p.add_argument("--window",type=int,default=80000)
     p.add_argument("--pixels",type=int,default=1600)
-    p.add_argument("--iid-limit",type=float,default=.25,help="Shared violet-orange IID color limit (bits/character)")
+    p.add_argument("--iid-limit",type=float,default=.45,help="Shared IID color limit (bits/character)")
+    p.add_argument("--frequency-limit",type=float,default=.25)
+    p.add_argument("--frequency-cmap",default="RdBu_r")
+    p.add_argument("--iid-cmap",default="PuOr_r")
+    p.add_argument("--recurrence-cmap",default="viridis_r")
     p.add_argument("--seed",type=int,default=42)
     modes=p.add_mutually_exclusive_group()
     modes.add_argument("--stochastic",dest="stochastic",action="store_true")
@@ -152,6 +156,7 @@ def main():
     a=p.parse_args()
     if a.seed<0 or a.n_files<1 or not 1<=a.depth<=a.window or a.bins<1 or a.pixels<100 or not np.isfinite(a.iid_limit) or a.iid_limit<=0:
         p.error("invalid depth, window, bins, pixels or IID limit")
+    if not np.isfinite(a.frequency_limit) or a.frequency_limit <= 0: p.error("--frequency-limit must be positive")
     if a.frequency_depth < 1: p.error("--frequency-depth must be positive")
     if a.out.suffix.lower() != ".pdf": p.error("--out must be a PDF path")
     # Independent deterministic random stream per cohort. All selections are
