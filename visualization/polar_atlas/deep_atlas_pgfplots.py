@@ -47,7 +47,7 @@ def render_pgfplots(cohorts, args, run):
         y = (len(cohorts)-1-j)*pitch + 1.05
         tex.append(r"\node[font=\small\bfseries,rotate=90] at (0.24,"+f"{y+size/2:.5f}"+r") {"+name+r"};")
         for i in range(2):
-            xx = x0+i*4.12
+            xx = x0+i*4.43
             label = chr(65+2*j+i)
             tex.append(r"\begin{axis}[hide axis,scale only axis,clip=false,enlargelimits=false,anchor=south west,"+
                        f"at={{({xx:.5f}cm,{y:.5f}cm)}},width={size}cm,height={size}cm,xmin=-1,xmax=1,ymin=-1,ymax=1]")
@@ -59,7 +59,7 @@ def render_pgfplots(cohorts, args, run):
             tex.append(r"\end{axis}")
     top = (len(cohorts)-1)*pitch + 1.05 + size
     for i,title in enumerate(["IID-adjusted enrichment","Sequence recurrence"]):
-        xx=x0+i*4.12
+        xx=x0+i*4.43
         tex.append(r"\node[font=\small\bfseries,align=center] at ("+f"{xx+size/2:.5f},{top+.22:.5f}"+r") {"+title+"};")
         # Shared horizontal color scales, same limits for every cohort.
         if i==0:
