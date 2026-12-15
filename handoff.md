@@ -1,5 +1,26 @@
 # NERO handoff
 
+## Next execution: translation all-estimator comparison (2026-12-14)
+
+Author directs translation rerun with Q02 and other NERO estimators following completed classifier CV. CV output path explicitly confirmed: entropy_calibration/lower_tail/runs/replacement_v1/archive_variable_shared_cv_nb012/ (Dropbox /ZED/Research/nero/ same relative path); preserve cv_summary.csv, cv_fold_auc.csv, cv_pooled_auc.csv, cv_oof_predictions.csv, coverage.json, protocol.json, feature_manifest.csv. CV handoff commit 221e3dffc7d70c89872d2815ca15e852e9f9934a.
+
+Verified synced manifests_variable/translation.csv has 1456 rows (728 pairs), recovered historical bodies, 60k Argos and 80k published, identical anchor on both sides (q for French, v for German). No translation all-letter run directory visible in replacement_v1 as of audit; no new estimates computed here. Historical published FR 62/65 higher ratio 1.468, DE 19/19 lower .859; machine FR 306/322 higher 1.580, DE 319/322 lower .854. Do not treat these as Q02 results.
+
+Run shared first for rapid assessment, two seeds 20261212/20261213; then independent-per-cutoff same seeds as definitive historical crop-stream comparison. All five NERO aggregates are emitted in a single run (min, Q02, Q05, all-letter median, fixed), alongside gzip/XZ. Q02 is the mean of two smallest letter medians; all 26 positive finite medians required. Shared max 75,712 calls, per-cutoff max 3,104,192, both across two seeds; checkpoints resume identical settings. Keep separate output directories, preserve 1456 exact manifest IDs and raw hashes. report.py commit 1217fa6d4c932de725ca75cf29928a0062deb9b9 adds --manifest audit for exact per-seed coverage, pair identity and raw hashes, duplicate guard, --common-nero for identical complete pairs across all methods and both sides, median first/second values, and complete four-side matched theme comparisons for each language. Default report retains method-specific denominators, both reports needed. Code committed, not locally execution-tested. No manuscript edits. Commands from synced root:
+
+```bash
+B=entropy_calibration/lower_tail
+R="$B/runs/replacement_v1"
+M="$R/manifests_variable/translation.csv"
+OUT="$R/translation_q02_shared"
+python3 "$B/run.py" "$M" --out "$OUT" --mode shared --jobs 8 --seeds 20261212 20261213
+python3 "$B/report.py" "$OUT/scores.csv" --manifest "$M" --out "$OUT/report"
+python3 "$B/report.py" "$OUT/scores.csv" --manifest "$M" --common-nero --out "$OUT/report_common"
+```
+
+Repeat with OUT=$R/translation_q02_per_cutoff and --mode per-cutoff. Review errors.csv and both report directories' pair_summary.csv, pairs.csv and translation_theme_summary.csv; compare published and machine translation, source families, and same-theme human/model gaps, separate seeds. Fixed-anchor rerun is a new estimate on regenerated profiles, compare to historical fixed-anchor as separate reference. Same direction under Q02 is evidence of robustness to anchor selection, not proof of true language entropy ordering. Check actual paired validity (strict all-letter medians can be absent); do not discard pairs silently. Preserve historical figure and manuscript until results reviewed.
+
+
 ## Repeated group-disjoint all-letter classifier CV completed (2026-12-14, 21:19 EST)
 
 Author executed commit 7b7eb43821f1af4946349d7146443d2e6c1b3e0e locally and supplied all 60 fold AUCs. Independently read synced Dropbox archive_variable_shared_cv_nb012/{coverage.json,protocol.json,cv_summary.csv,cv_pooled_auc.csv}; confirms 7978 strict documents (5193 human,2785 AI), 6191 connected groups, 7604 common Binoculars (5056 human,2548 AI). Five stratified group-disjoint folds x seeds 42,43,44; fixed LightGBM 400 trees, depth 5, leaves 15, learning rate .04, L2 5, min child 30, row/column sampling .85, LightGBM 4.7.0, sklearn 1.9.0, numpy 2.5.3. Same shared crop protocol, all 26 letters/41 cutoffs; no direct cohort/length/support/compression/Binoculars inputs; group/raw/crop duplicate connected components used by CV code. All 15 folds complete. Mean ± sample SD across folds (all NERO): aggregates+ranks (61) .893464443 ± .006162388; all-letter raw profiles (1153, including aggregates/ranks/medians) .998981190 ± .000243054; NB012 q only (213) .856347399 ± .007660374; NB012 all letters (5599) .999514183 ± .000235432 (range .999170588–.999911790), better than raw profiles in all 15 folds. Mean seed-specific pooled OOF AUCs respectively .893243298/.998977770/.856168289/.999516013. Full classifier OOF per seed .999506102/.999553120/.999488816. Fold SD descriptive, not independent-sample CI.
