@@ -1,0 +1,12 @@
+\documentclass[tikz,border=2mm]{standalone}
+\input{style.tex}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[paper,width=8.1cm,height=4.9cm,xmin=.4,xmax=1.5,xtick={.5,.75,1,1.25,1.5},ymin=-.65,ymax=5.65,y dir=reverse,ytick={0,...,5},yticklabels={{GPT-4: romance (7)},{GPT-4: speculative (5)},{GPT-4o: romance (24)},{GPT-4o: speculative (24)},{GPT-5: romance (24)},{GPT-5: speculative (24)}},xlabel={Q02 (bits/character)},grid=none,xmajorgrids,legend style={at={(.5,1.04)},anchor=south,legend columns=2}]
+\topicpoints{human}{-.15}{topic_human.csv}\addlegendentry{Gutenberg}
+\topicpoints{ai}{.15}{topic_ai.csv}\addlegendentry{AI}
+\draw[gray!55,densely dashed] (axis cs:.4,1.5)--(axis cs:1.5,1.5);
+\draw[gray!55,densely dashed] (axis cs:.4,3.5)--(axis cs:1.5,3.5);
+\end{axis}
+\end{tikzpicture}
+\end{document}
