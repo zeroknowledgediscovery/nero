@@ -1,5 +1,20 @@
 # NERO handoff
 
+## All-letter classifier rerun and grouped CV (2026-12-14)
+
+Author asks to reproduce Omega's reported .9991 all-letter Notebook 012 AUC (reported .9984 raw profiles, .8842 ranks, .8451 q-only, .9676 Binoculars on 3803 common test IDs; GPT-5 .9969 vs .6912). These are chat-reported, NOT verified results: commit 456ab556f92819e7e0f50043c6b2cf2c09a9c267 and current handoff explicitly describe only a successful 228-profile end-to-end check, not full evaluation. Expected trained output folder is absent from synced Dropbox and auc.csv is absent from GitHub. Shared raw run (8167 scores and checkpoints) exists in Dropbox. Do not cite >99% AUC until full predictions, coverage and metrics are generated and inspected. No classifier execution performed in this session; GitHub/Dropbox connectors are not a mounted compute checkout.
+
+Added opt-in repeated stratified group CV to lower_tail/train_all_letters.py in commit 7b7eb43821f1af4946349d7146443d2e6c1b3e0e. Reuses strict verified profile loading and fixed LightGBM hyperparameters; connects groups by frozen group ID and identical raw/crop hashes (transitively); keeps source/cohort/length/comparator fields out of model features. Historical trained predictions excluded from CV because they are not fold-specific. Binoculars unchanged, used only on common cases. Three default seeds 42,43,44; five folds recommended; each seed has separate OOF predictions (not pooled across seeds). Outputs cv_fold_auc.csv, cv_pooled_auc.csv, cv_summary.csv, cv_oof_predictions.csv, feature_manifest.csv, coverage.json, protocol.json. Code committed, not smoke-tested in Python or run on full data. No manuscript changes. First reproduce frozen holdout with existing command, then from synced checkout run:
+
+```bash
+B=entropy_calibration/lower_tail
+R="$B/runs/replacement_v1"
+python3 "$B/train_all_letters.py" "$R/archive_variable_shared" --manifest "$R/manifests_variable/archive.csv" --out "$R/archive_variable_shared_cv_nb012" --jobs 8 --notebook-features --cv-folds 5 --cv-seeds 42,43,44 --cv-models aggregates_ranks,all_letter_profiles,notebook012_q,notebook012_all_letters
+```
+
+Inspect common Binoculars and GPT-5 rows, fold variability, same-80k sensitivity, and provenance exclusions. High internal CV would not establish generalization to unseen generators or matched topics; audit near-duplicates, source/pipeline confounding and leave-one-generator-out separately. Never regenerate NERO or Binoculars for this classifier rerun.
+
+
 ## Next analysis: French/German translation robustness with Q02 (2026-12-14)
 
 Keep the manuscript and figures unchanged until the full all-letter classifier and translation comparison are available. Preserve the generator-specific Binoculars discussion: on the same held-out human references, Binoculars/fixed-Q/Q02 AUCs were 0.691/0.704/0.546 for GPT-5 (109 model texts) and 0.996/0.774/0.850 for Gemini 2.5 Pro (500 model texts), with 2,529 human texts per comparison. The exploratory GPT-5 ratio result is not a prespecified benchmark.
