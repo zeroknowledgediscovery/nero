@@ -4,10 +4,18 @@ import shutil
 import subprocess
 import numpy as np
 import matplotlib.pyplot as plt
-from matplotlib.colors import Normalize
+from matplotlib.colors import Normalize, ListedColormap, to_rgba
 from matplotlib.image import imsave
 from deep_atlas_bc import striking_iid_cmap
-from atlas_style import atlas_cmap
+from atlas_style import NEUTRAL, MISSING
+
+def diverging(name):
+    colors = plt.get_cmap(name)(np.linspace(0,1,513))
+    x = np.linspace(-1,1,513)
+    w = np.maximum(0,1-np.abs(x)/.20)[:,None]
+    cmap = ListedColormap(colors*(1-w)+np.array(to_rgba(NEUTRAL))*w)
+    cmap.set_bad(MISSING)
+    return cmap
 
 def render_pgfplots(cohorts, args, run):
     """Use the same seeded pixel coordinates in every panel; only fields are raster."""
@@ -27,8 +35,8 @@ def render_pgfplots(cohorts, args, run):
     inside = rad < R
     radius = rad
     del X,Y,rad
-    cmaps = [atlas_cmap(),striking_iid_cmap(),plt.get_cmap("viridis_r")]
-    norms = [Normalize(-.25,.25,clip=True),Normalize(-args.iid_limit,args.iid_limit,clip=True),Normalize(0,5,clip=True)]
+    cmaps = [diverging(args.frequency_cmap),diverging(args.iid_cmap),plt.get_cmap(args.recurrence_cmap)]
+    norms = [Normalize(-args.frequency_limit,args.frequency_limit,clip=True),Normalize(-args.iid_limit,args.iid_limit,clip=True),Normalize(0,5,clip=True)]
     for j,(_, (values,sizes)) in enumerate(cohorts):
         for i in range(3):
             depth = np.clip(np.floor(np.exp(radius*np.log(limits[i]+1))).astype(np.int32),1,limits[i])
@@ -57,13 +65,13 @@ def render_pgfplots(cohorts, args, run):
             tex.append(r"\addplot graphics[xmin=-1,xmax=1,ymin=-1,ymax=1] {"+f"field_{j}_{i}.png"+"};")
             for k in sorted(set(d for d in [1,5,10,25,50,75,100,limits[i]] if d<=limits[i])):
                 q = np.log(k+1)/np.log(limits[i]+1)
-                tex.append(r"\addplot[gray,opacity=.55,line width=.18pt,no marks,domain=0:360,samples=121] ({"+f"{q:.8f}"+r"*cos(x)},{"+f"{q:.8f}"+r"*sin(x)});")
+                tex.append(r"\addplot[gray,opacity=.30,line width=.15pt,no marks,domain=0:360,samples=121] ({"+f"{q:.8f}"+r"*cos(x)},{"+f"{q:.8f}"+r"*sin(x)});")
             tex.append(r"\node[anchor=north west,font=\small\bfseries,inner sep=1pt] at (rel axis cs:0,1) {"+label+"};")
             tex.append(r"\end{axis}")
     top = (len(cohorts)-1)*pitch + 1.05 + size
     for i,title in enumerate(["Frequency enrichment","IID-adjusted enrichment","Sequence recurrence"]):
         xx=x0+i*4.43
-        tex.append(r"\node[font=\small\bfseries,align=center] at ("+f"{xx+size/2:.5f},{top+.22:.5f}"+r") {"+title+ r" ($L="+str(limits[i])+"$)};")
+        tex.append(r"\node[font=\scriptsize\bfseries,align=center] at ("+f"{xx+size/2:.5f},{top+.34:.5f}"+r") {"+title+ r"\\{\scriptsize $L="+str(limits[i])+"$}};")
         # Shared horizontal color scales, same limits for every cohort.
         if i<2:
             lo,hi=norms[i].vmin,norms[i].vmax
