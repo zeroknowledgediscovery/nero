@@ -65,9 +65,70 @@ def discover(a):
     save_json(a.out/"catalog_protocol.json",dict(catalog_sha256=sha(cat),seed=a.seed,candidates=a.candidates))
     print("Candidates",collections.Counter(r["lang"] for r in result),dst)
     print("Review each retained work: approved=yes, original_language=fr/de, evidence, theme in target language, unique work_id.")
+def screen(a):
+    """Provisional catalog-based screening, not independent bibliography verification."""
+    review=a.out/"review.csv";cat=a.catalog or a.out/"pg_catalog.csv"
+    rows=read_csv(review);catalog=read_csv(cat)
+    existing={r["pg"] for r in rows}
+    extra=[]
+    for r in catalog:
+        if r["Text#"] in existing or r["Type"].lower()!="text" or r["Language"].strip() not in LANGS:continue
+        extra.append(dict(lang=r["Language"].strip(),pg=r["Text#"],title=r["Title"],author=r["Authors"],
+            subjects=r["Subjects"]+"; "+r.get("Bookshelves",""),
+            source_url="https://www.gutenberg.org/ebooks/"+r["Text#"],
+            approved="",original_language="",evidence="",theme="",work_id="",notes=""))
+    random.Random(a.seed).shuffle(extra)
+    # Retain the initial randomized order, then use reproducibly shuffled reserves.
+    def workkey(r):
+        author="; ".join(x.strip() for x in r["author"].split(";") if "[" not in x)
+        title=r["title"].split("\n")[0].casefold()
+        title=re.sub(r"(?:\s*[-—,:;.]\s*|\s+)(?:tome|vol(?:ume)?\.?|band|teil|livre|partie|buch)\s*[\divxlcdm]+\b.*$","",title,flags=re.I)
+        title=re.sub(r"\s*\(?\d+\s*/\s*\d+\)?\s*$","",title)
+        title=re.sub(r"[^a-z0-9à-öø-ÿ]+"," ",title).strip()
+        return digest((r["lang"]+"|"+author.casefold()+"|"+title).encode())[:24]
+    def theme(r):
+        s=r["subjects"].lower()
+        themes=[
+            (r"science.fiction|fantasy|speculative|supernatural|ghost", "aventure fantastique et événements extraordinaires", "phantastische Abenteuer und außergewöhnliche Ereignisse"),
+            (r"detective|mystery|crime|murder", "enquête, mystère et secrets", "Ermittlung, Geheimnisse und Verbrechen"),
+            (r"historical|history|war,|war --", "destins individuels dans un contexte historique", "menschliche Schicksale in einem historischen Umfeld"),
+            (r"romance|love stories|man.woman relationships", "relations amoureuses et dilemmes personnels", "Liebe und persönliche Konflikte"),
+            (r"adventure|sea stories|shipwreck", "voyage, aventure et obstacles imprévus", "Reise, Abenteuer und unerwartete Hindernisse"),
+            (r"family|parenthood|domestic", "vie familiale et tensions entre générations", "Familienleben und Konflikte zwischen Generationen"),
+            (r"humou?r|satire", "comédie de mœurs et satire sociale", "Gesellschaftskomödie und Satire")]
+        for pat,fr,de in themes:
+            if re.search(pat,s):return fr if r["lang"]=="fr" else de
+        return "vie quotidienne, relations humaines et conflits sociaux" if r["lang"]=="fr" else "Alltagsleben, menschliche Beziehungen und gesellschaftliche Konflikte"
+    dst=a.out/"review_auto.csv"
+    if dst.exists():raise FileExistsError("review_auto.csv exists; preserve it or use a new output location")
+    out=[];seen=set()
+    for r in rows+extra:
+        if r["approved"].strip() and not truth(r["approved"]):continue # respect manual exclusions
+        if truth(r["approved"]):
+            k=r["work_id"]
+            if not k or k in seen:raise ValueError("duplicate or missing manual work_id")
+            seen.add(k);out.append(r);continue
+        lang=r["lang"];s=r["subjects"]
+        if not r["author"].strip() or re.search(r"\[(?:translator|editor|compiler|adapter)\]|translation|translated|traduction|übersetzung",r["author"]+" "+s,re.I):continue
+        pat=(r"\b(?:French fiction|Short stories, French|French-Canadian fiction|Swiss fiction \(French\))" if lang=="fr" else
+            r"\b(?:German fiction|Short stories, German|Austrian fiction|Swiss fiction \(German\))")
+        if not re.search(pat,s,re.I):continue
+        if re.search(r"erotic fiction|sexuality & erotica|poetry|language -- readers|children & young adult",s,re.I):continue
+        k=workkey(r)
+        if k in seen:continue
+        seen.add(k)
+        r=dict(r,approved="provisional",original_language=lang,work_id=k,theme=theme(r),
+            evidence="Provisional inference from language-specific fiction subject and absence of translation credits; "+r["source_url"],
+            notes="AUTO_SCREEN: original composition not independently verified; broad catalog theme")
+        out.append(r)
+    write_csv(dst,out)
+    save_json(a.out/"screen_protocol.json",dict(review_sha256=sha(review),catalog_sha256=sha(cat),seed=a.seed,policy="catalog-provisional-v1"))
+    print("Screened candidate counts",collections.Counter(r["lang"] for r in out),dst)
+    print("Use prepare --review",dst,"--allow-provisional for a provisional experiment; verify selected works before manuscript use.")
+
 def prepare(a):
     review=a.review or a.out/"review.csv"
-    rows=read_csv(review);approved=[r for r in rows if truth(r["approved"])]
+    rows=read_csv(review);approved=[r for r in rows if truth(r["approved"]) or (a.allow_provisional and r["approved"]=="provisional")]
     if any(r["lang"] not in LANGS or r["original_language"].strip()!=r["lang"] or
         not r["evidence"].strip() or not r["theme"].strip() or not r["work_id"].strip()
         or not r["pg"].isdigit() for r in approved):
@@ -77,7 +138,7 @@ def prepare(a):
     for lang in LANGS:
         if sum(r["lang"]==lang for r in approved)<a.n:
             raise ValueError(f"need at least {a.n} provenance-approved {lang} candidates (plus short-book reserves)")
-    freeze(a.out/"prepare_protocol.json",dict(review_sha256=sha(review),n=a.n,window=WINDOW))
+    freeze(a.out/"prepare_protocol.json",dict(review_sha256=sha(review),n=a.n,window=WINDOW,allow_provisional=a.allow_provisional))
     selected=[];audit=[];seen_hash=set()
     for lang in LANGS:
         count=0
@@ -263,7 +324,8 @@ def main():
     p.add_argument("--out",type=Path,default=BASE)
     sp=p.add_subparsers(dest="stage",required=True)
     d=sp.add_parser("discover");d.add_argument("--catalog",type=Path);d.add_argument("--candidates",type=int,default=350);d.add_argument("--seed",type=int,default=20261215)
-    d=sp.add_parser("prepare");d.add_argument("--review",type=Path);d.add_argument("--n",type=int,default=100);d.add_argument("--mirror-root",type=Path)
+    d=sp.add_parser("screen");d.add_argument("--catalog",type=Path);d.add_argument("--seed",type=int,default=20261215)
+    d=sp.add_parser("prepare");d.add_argument("--allow-provisional",action="store_true");d.add_argument("--review",type=Path);d.add_argument("--n",type=int,default=100);d.add_argument("--mirror-root",type=Path)
     d=sp.add_parser("generate");d.add_argument("--model",required=True);d.add_argument("--reasoning",default="");d.add_argument("--max-tokens",type=int,default=48000);d.add_argument("--attempts",type=int,default=2);d.add_argument("--limit",type=int,default=0);d.add_argument("--jobs",type=int,default=4)
     d=sp.add_parser("manifest");d.add_argument("--translation-manifest",type=Path);d.add_argument("--translation-texts",type=Path)
     d=sp.add_parser("summarize");d.add_argument("scores",type=Path);d.add_argument("--manifest",type=Path,required=True)
