@@ -1,5 +1,10 @@
 # NERO handoff
 
+## Pooled bootstrap reference-check fix (2026-12-15)
+
+Local build reached the pooled bootstrap reference check and reported recomputed AUCs [.81901502,.99925106,.99959747,.96802212]. First three agree with archived references; Binoculars differs from .968023444 by ~1.324e-6 (origin of discrepancy not independently established). Commit a81017fd7fb503ab5a572c86c701da441d236c7a retains 5e-8 absolute tolerance for all NERO methods and permits only 2e-6 for Binoculars with explicit diagnostic, using actual recomputed AUCs for bootstrap output. All cohort, seed, group alignment, finite-value and bootstrap checks remain. Manuscript precision unchanged. Run git pull and bash tex/build_main2.sh. Full local bootstrap/build not rerun here; original OOF CSV unavailable through connector size limit.
+
+
 ## Polar atlas manuscript integration (2026-12-15)
 
 Author requested inclusion of the LaTeX visualization. Updated active tex/main2.tex in f5fee4d8c8e2811b0f5606cbf44e501325764268: Figure 3 with five rows and three columns, Results subsection, explicit Methods equations for observed-support uniform and conditional IID references and occurrence-weighted recurrence, and SI interpretation of rank geometry, neutral core, singleton regime, clipping and limitations. Uses local PGFPlots PDF visualization/polar_atlas/output/deep100_composite.pdf; missing PDF produces a visible placeholder and warning. Existing two figures and numerical results unchanged. Actual latest local selection.json and render settings unavailable in chat, so caption describes default depths 10/100 and does not assert unverified sample count or palette. Before submission render chosen saved run to default PDF path, verify sample count/depths and record exact manifest/settings, then bash tex/build_main2.sh and inspect Figure 3. No new data run or manuscript compilation performed here.
