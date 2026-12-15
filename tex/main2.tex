@@ -117,6 +117,9 @@ On 7,604 documents scored by both NERO and Binoculars \citep{Hans2024}, the scal
 
 To assess transfer to a generator absent during training, we removed every GPT-5 document from the training folds and evaluated the raw profile classifier on GPT-5 outputs and human texts in the corresponding held-out folds. On the 5,275 common documents, including 219 GPT-5 outputs, the AUC was 0.740 (95\% CI, 0.712--0.767), compared with 0.698 (0.670--0.728) for Binoculars (Fig.~\ref{fig:rates}d). With GPT-5 represented in the training folds, the raw profile AUC on those same evaluation documents was 0.9974. The contrast between the scalar and profile results establishes that texts with similar estimated information rates can remain distinguishable through the organization of their predictive reconstructions.
 
+\subsection{Multiscale organization of observed symbolic repertoires}
+To visualize sequence organization independently of the scalar rate and reconstruction classifier, we constructed polar atlases of overlapping character words from five collections (Fig.~\ref{fig:atlas}). The three fields distinguish nonuniform occupancy of the observed repertoire, enrichment relative to an independent-character reference, and recurrence of complete words. The radial coordinate resolves word length logarithmically, while angular position orders the observed words lexicographically within each length. These representations expose different aspects of finite-sample sequence structure: frequency enrichment approaches neutrality when most observed words occur once, whereas IID-relative enrichment can remain nonzero because the independent reference assigns unequal probabilities to those words. Recurrence directly identifies the regime in which repeated words remain observable. The atlases are descriptive views of sampled corpora rather than matched-coordinate comparisons or estimates of the asymptotic entropy rate.
+
 \subsection{Information-rate signatures across languages}
 Translation offers a paired view of alternative linguistic realizations of the same narrative. We assembled published editions of 65 English works in French and 19 in German, and applied one machine translation procedure to 322 English passages, comprising 78 Gutenberg works and 244 outputs from five model families. We compared the resulting human-origin and AI-origin passages with a common representation and aggregation procedure.
 
@@ -129,6 +132,16 @@ The two target languages differ in the direction of the overall translation shif
 \caption{\textbf{Information rate and predictive structure in human and machine-generated prose.}
 (a) Q02 distributions in 0.1-bit bins for 5,193 human and 2,785 AI documents. (b) Source-specific medians, interquartile ranges (thick) and 5th--95th percentiles (thin); earlier collections are marked ``old'' (earlier Gutenberg, $n=1$). (c) Mean pooled out-of-fold AUCs for scalar Q02, raw and full NERO classifiers and Binoculars on 7,604 common documents. (d) Raw NERO and Binoculars on 5,275 human/GPT-5 documents, with GPT-5 entirely excluded from NERO training. (e) Published human translations and machine translations (MT) of human and AI prose; bar heights average repetition-specific medians. (f) Pearson correlation of French-to-English and German-to-English Q02 ratios for the same sources, averaged over repetitions. Where shown in c--f, intervals are 95\% percentile bootstrap confidence intervals, resampling connected groups for AUCs and source pairs for multilingual estimates, jointly over repetitions. Teal denotes human-origin prose, charcoal AI-origin prose and black pooled results or method comparisons.}
 \label{fig:rates}
+\end{figure}
+
+\begin{figure}[!p]\centering
+\IfFileExists{../visualization/polar_atlas/output/deep100_composite.pdf}{%
+\includegraphics[width=\linewidth,height=.78\textheight,keepaspectratio]{../visualization/polar_atlas/output/deep100_composite.pdf}}{%
+\PackageWarningNoLine{NERO}{Polar atlas PDF missing; generate before submission}%
+\fbox{\parbox[c][.45\textheight][c]{.85\linewidth}{\centering Polar atlas PDF pending local rendering}}}
+\caption{\textbf{Multiscale symbolic repertoires of human and machine-generated text.}
+Rows show Gutenberg, GPT-5, arXiv, US public-domain prose and Gemini~2.5 Pro, respectively. Columns show (left) log frequency enrichment relative to uniform mass over observed distinct words, (middle) log enrichment relative to a document-specific independent-character reference averaged across documents, and (right) the fraction of occurrences belonging to words observed at least twice in the pooled sample. Enrichments are expressed in bits per character; recurrence is displayed logarithmically with a lower display floor of $10^{-5}$. Each annulus represents one word length, with logarithmic radial spacing and clockwise sectors defined by lexicographic rank within the observed repertoire. The left column resolves lengths 1--10 and the other columns lengths 1--100 under the default rendering protocol. Color scales are shared within columns. Angular ranks are defined separately for each corpus and length; corresponding angles need not represent the same words. See Methods and Supplementary Information for sampling and finite-sample interpretation.}
+\label{fig:atlas}
 \end{figure}
 
 \section{Discussion}
@@ -272,6 +285,25 @@ For machine translation we took the union of the fixed-length fiction and theme-
 
 The five-arm experiment uses the same normalized passage length for published translations, machine-translated human and AI passages, native human texts, and direct model generation. The native corpora each contain 100 selected Gutenberg works in French and German and 100 theme-conditioned original narratives generated directly in each target language using GPT-5.1 (Supplementary Information). For each pair, a shared pseudorandom relative-position draw selects the two passages. Both repetitions use the all-letter Q02 protocol. We calculate medians by population and repetition, then average the two medians. Within-work target-to-English ratios are computed before taking the median across works.
 
+\subsection{Multiscale symbolic repertoire visualization}
+For each of five corpora, we sample an equal number of eligible documents without replacement using independent seeded random permutations. Eligibility requires at least 80,000 characters after lowercasing, mapping whitespace to spaces, removing characters outside the 27-symbol English alphabet and collapsing consecutive spaces. The first 80,000 normalized characters of each selected document are retained. All overlapping words of length $k$ are counted within documents, without crossing document boundaries. Let $D$ be the number of documents, $N$ the common passage length, $c_k(w)$ the pooled occurrence count and $\mathcal W_k$ the observed union of distinct words, of size $M_k$. Lexicographically ordered words with zero-based rank $i$ are assigned to sector $\lfloor i B_k/M_k\rfloor$, where $B_k=\min(512,M_k)$. For sector $S$ define
+\[
+ P_k(S)=\frac{\sum_{w\in S}c_k(w)}{D(N-k+1)},\qquad
+ U_k(S)=\frac{|S|}{M_k}.
+\]
+With empirical character frequencies $p_d(a)$ in document $d$, the independent-symbol reference is
+\[
+ Q_k(S)=\frac1D\sum_{d=1}^D
+ \frac{\sum_{w\in S}\prod_{j=1}^k p_d(w_j)}
+ {\sum_{w\in\mathcal W_k}\prod_{j=1}^k p_d(w_j)}.
+\]
+The two enrichment fields are $k^{-1}\log_2(P_k/U_k)$ and $k^{-1}\log_2(P_k/Q_k)$. The recurrence field is
+\[
+ R_k(S)=\frac{\sum_{w\in S}c_k(w)\mathbf1_{\{c_k(w)>1\}}}
+ {\sum_{w\in S}c_k(w)}.
+\]
+Exact observed-word counts are obtained by sorting bounded suffixes and grouping common prefixes at each length; IID masses are evaluated in the log domain. Annuli span radii $\ln k$ to $\ln(k+1)$, with equal angular sectors clockwise from the top. The renderer reads archived sector tables and embeds raster fields in PGFPlots with vector annotations and shared column scales. Sampling identities, window hashes and parameters are recorded in the run manifest.
+
 \subsection{Statistical analysis}
 Empirical quantiles use linear interpolation. All multilingual comparisons use pairs for which both sides yield valid scores for the common estimators. For the cross-language concordance, the same English source is identified by work and source-text hash, with valid scores on all four sides. Pearson correlations of the French-to-English and German-to-English ratios are computed separately in each repetition and averaged. Bootstrap confidence intervals use 2,000 resamples of the original units with replacement. For translation medians and differences we resample source pairs within language and translation arm; for cross-language correlations we resample source texts. The same resampled units are used across repetitions, retaining the original availability masks. For the held-out GPT-5 comparison, we resample connected document groups jointly across all methods and repetitions. Intervals are the 2.5th and 97.5th percentiles of the resampled statistics and condition on the fitted models and observed score profiles.
 
@@ -403,6 +435,13 @@ the lower envelope, not a theoretically unique optimal quantile.
 Known-rate calibration and sensitivity to sample length and context
 support are needed to establish the extent to which the population
 ordering carries over to empirical NERO estimates.
+
+\subsection*{Interpretation of the multiscale polar atlas}
+The angular coordinate is a rank within the observed support, not a fixed coordinate on the full $27^k$ word space. Consequently neither successive annuli nor different corpora define a common prefix hierarchy. The uniform reference is conditional on observed distinct words, not on all possible words. The IID reference is likewise conditioned on the pooled observed support separately for each document before averaging. At length one, all characters with positive empirical mass belong to that support, so $P_1=Q_1$ exactly; the neutral IID core is an occupied disk, not missing data.
+
+If every observed word at a given length occurs once, $P_k(S)=U_k(S)$ and $R_k(S)=0$ for every sector. IID enrichment need not vanish in this regime because the reference masses depend on character composition and the selected support. Thus deep-ring enrichment alone does not establish long-range dependence. Division by word length also attenuates enrichment values, and sector aggregation can conceal variation between individual words. Recurrence includes overlapping occurrences and repetitions within or across documents; it is not a count of independent events. The display floor for recurrence is solely a color-mapping convention, not a pseudocount. Color saturation does not alter the archived statistics.
+
+The atlas is an exploratory, equal-size corpus visualization. Genre, formatting, sampling variability and finite passage length can affect its fields; it does not provide a hypothesis test of authorship or a separate validation of Q02. The sampling and rendering programs are in \texttt{visualization/polar\_atlas/}; saved sector tables can be rendered with alternative palettes without recounting words.
 
 \subsection*{Passage selection and profile aggregation}
 For the primary archive analysis, a contiguous pseudorandom window of up to 80,000 normalized symbols was selected per document (seed 20261211); shorter usable documents were evaluated in full. The search depth was 200,000, with all 41 cutoffs evaluated for all 26 letters on the same selected sequence. Of the original 8,357 eligible records, 183 raw texts were unavailable and seven normalized to empty strings; 8,167 were scored. Among these, 7,978 had positive finite summaries for all 26 letters, with 189 incomplete profiles. Restricting to 80,000-symbol passages gave 7,132 strict documents, including 4,453 human and 2,679 AI texts; the Q02 AUC was 0.845. The 846 shorter strict documents gave AUC 0.734. The balanced analysis of 240 documents used standardized 80,000-symbol passages. The 50-text English diagnostic used 80,000-symbol prefixes. We retain fixed-letter and alternative lower-tail estimates for comparison.
