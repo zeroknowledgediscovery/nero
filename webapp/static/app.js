@@ -1,6 +1,7 @@
 "use strict";
 const $ = id => document.getElementById(id);
 let selected = null, busy = false, result = null, ready = false;
+let maxUploadBytes = 40 * 1024 * 1024;
 const fmt = new Intl.NumberFormat("en-US");
 const LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
 
@@ -21,9 +22,15 @@ function updateButton() {
 async function checkStatus() {
   try {
     const response = await fetch("/api/status", {cache: "no-store"});
+    if (response.status === 401) { window.location.assign("/login"); return; }
     if (!response.ok) throw new Error("Unavailable");
     const info = await response.json();
     ready = info.binary_ready;
+    $("logout").hidden = !info.auth_required;
+    if (Number.isFinite(info.max_pdf_bytes) && info.max_pdf_bytes > 0) {
+      maxUploadBytes = info.max_pdf_bytes;
+      $("upload-limit").textContent = "PDF · up to " + (maxUploadBytes / 1048576) + " MiB";
+    }
     $("status-dot").className = "dot " + (info.binary_ready ? (info.decision_ready ? "ready" : "warn") : "offline");
     $("status-text").textContent = !info.binary_ready ? "Estimator unavailable" :
       typeof info.decision_ready !== "boolean" ? "Outdated server · restart required" :
@@ -42,8 +49,8 @@ function selectFile(file) {
   if (!/\.pdf$/i.test(file.name) && file.type !== "application/pdf") {
     showNotice("Please choose a PDF document.", true); return;
   }
-  if (file.size > 40 * 1024 * 1024) {
-    showNotice("This file exceeds 40 MiB.", true); return;
+  if (file.size > maxUploadBytes) {
+    showNotice("This file exceeds " + (maxUploadBytes / 1048576) + " MiB.", true); return;
   }
   selected = file;
   result = null;
@@ -140,12 +147,16 @@ function render(r) {
 
 $("analyze").addEventListener("click", async () => {
   if (!selected || busy || !ready) return;
+  if (selected.size > maxUploadBytes) {
+    showNotice("This file exceeds " + (maxUploadBytes / 1048576) + " MiB.", true); return;
+  }
   busy = true; result = null; updateButton();
   $("output").hidden = $("download").hidden = true; $("empty").hidden = false;
   showNotice("Extracting the PDF and evaluating 26 reconstruction profiles. This may take a few seconds.");
   const form = new FormData(); form.append("file", selected);
   try {
     const res = await fetch("/api/analyze", {method: "POST", body: form, cache: "no-store"});
+    if (res.status === 401) { window.location.assign("/login"); return; }
     const payload = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(typeof payload.detail === "string" ? payload.detail : "Analysis failed.");
     result = payload;

@@ -16,6 +16,8 @@ git pull
 bash webapp/start.sh
 ```
 
+For password-protected Google Cloud deployment, see [CLOUD_RUN.md](CLOUD_RUN.md).
+
 Open **http://127.0.0.1:8000**. The script makes a virtual environment, installs dependencies, and, only if absent, builds and calibrates the deployment model from the existing scored checkpoints. **No NERO training-corpus recomputation or external text/model API is needed.** Initial model fitting may take a few minutes. Run subsequent launches with the same command.
 
 ### Where the training data live
@@ -72,7 +74,7 @@ bash webapp/start.sh
 
 Hard-refresh the browser (Ctrl+Shift+R) and analyze the PDF again. In another
 terminal, `curl http://127.0.0.1:8000/api/status` should show
-`"app_version":"1.1.1"` (or later) and `"decision_ready":true`.
+`"app_version":"1.2.0"` (or later) and `"decision_ready":true`.
 If it reports false, check that both `models/full_profile_99sp.txt` and
 `models/full_profile_99sp.json` exist under webapp/ and match. If either file is
 missing or invalid, move the incomplete pair out of the models directory and
@@ -101,15 +103,17 @@ curl http://127.0.0.1:8000/api/status
 - `PORT`: launch port (default 8000).
 - `NERO_BINARY`: path to the original executable (same frozen hash required).
 - `NERO_MODEL`: path to the native model text file (JSON sidecar required).
+- `NERO_MAX_PDF_MIB`: per-file upload limit (local default 40, Cloud Run 30).
 - `NERO_LETTER_TIMEOUT`: per-letter timeout in seconds (default 120).
 - Limits: 40 MiB PDF, 1,000 pages, 10 million extracted characters, one concurrent analysis per server process. Use a trusted reverse proxy with request-body limits, timeouts, and authentication before exposing the app beyond localhost.
 
-Uploaded PDFs are read by the server, not sent to a third party. The application does not save PDFs or extracted text; the normalized crop and binary outputs are in a temporary directory removed on completion/failure. Only run on a trusted Linux server, and keep PyMuPDF current for untrusted PDF parsing. The native executable is Linux x86-64; use a compatible Linux environment on other platforms. A local server is the default, not a public deployed site.
+Uploaded PDFs are read by the server, not sent to external model APIs. The application does not save PDFs or extracted text; the normalized crop and binary outputs are in a temporary directory removed on completion/failure. Only run on a trusted Linux server, and keep PyMuPDF current for untrusted PDF parsing. The native executable is Linux x86-64; use a compatible Linux environment on other platforms. A local server is the default; for Cloud Run the authenticated service processes PDFs on Google Cloud, not on the client.
 
 Run smoke tests:
 
 ```bash
 cd webapp
+.venv/bin/python -m pip install -r requirements-dev.txt
 .venv/bin/python -m unittest discover -s tests -v
 ```
 

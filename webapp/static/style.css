@@ -28,3 +28,5 @@ footer{display:flex;gap:16px;justify-content:space-between;align-items:center;ma
 .decision-calibration>div{display:flex;flex-direction:column}.decision-calibration span{font-size:11px;color:var(--mute)}
 .decision-calibration strong{font-size:15px;font-variant-numeric:tabular-nums}
 @media(max-width:480px){.decision{padding:13px}.decision-top{flex-wrap:wrap}.decision-calibration{grid-template-columns:repeat(2,minmax(0,1fr))}.decision-calibration strong{font-size:13px}.metric strong{font-size:30px}}
+
+.header-actions{display:flex;align-items:center;justify-content:flex-end;gap:18px}.header-actions form{margin:0}.header-actions button{white-space:nowrap}@media(max-width:480px){.header-actions{gap:8px}.header-actions button{font-size:11px}}
