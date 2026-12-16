@@ -1,5 +1,9 @@
 # NERO handoff
 
+## Classifier settings table (2026-12-16)
+
+- tex/main2.tex 824610e2494d2393057144b78b5fd5fdb27940f5 moves LightGBM parameters and seeds to Supplementary Table S3 (tab:classifier), referenced in main Methods. Grouping and evaluation remain in Methods. Multilingual and letter tables now S4 and S5. Checked the compiled reference and table on page 24 of the 27-page cached preview. No analysis changes. Remaining release checks below.
+
 ## NMI abstract, literature and classifier reporting (2026-12-16)
 
 - tex/main2.tex 5ae2d453f961c2284b3b69344423f821bebd3439 and tex/main2.bib 6f04aae9ec56a83ef17877854119037d32f307e1. Abstract 140 words. Both supervised profile classifiers exceeded 0.999 pooled AUC vs archived zero-shot Binoculars 0.968 on the same 7,604 documents. Exact AUCs 0.9993 and 0.9996 and GPT-5 transfer comparison remain in Results. Closing insight concerns differences in predictive contexts at similar rates. Added Mitchell, Zanotto, Dugan, Xia and Ke references.
