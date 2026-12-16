@@ -1,5 +1,12 @@
 # NERO handoff
 
+## Clarify synchronization before the lower-envelope argument (2026-12-16)
+
+- Author identified the undefined “synchronization contexts” and lower-envelope argument in the abstract as premature, and requested a succinct, substantive account of NERO beyond substring-frequency statistics. Targeted revision only; author considers the overall framing close. Active `tex/main2.tex` updated in commit `c55c9b1cf53f97c60eeeab0e42e7465c3a2743ce` on main (blob `1d3fc3b6632efb8bc2ff17374ab20074a0837fd5`).
+- Abstract now defines the predictive state as information from the past needed to predict what follows, describes recurring strings as candidate synchronization strings, exploration of continuations, grouping by similar next-symbol distributions and occurrence-weighted mean entropy; motivates the lower estimates by unresolved uncertainty and explicitly defines Q02 as the mean of the two lowest among 26 starting letters.
+- Introduction expands the mechanism using English q→u as an intuitive example of local constraint (not a claim of complete state synchronization), contrasts pooling variable-length histories by local predictive behavior with substring histograms and fixed-order n-gram tables, and explains stationary population conditional entropy and the nonnegative unresolved-information term before introducing the finite-sample Q02 regularization. Distinguishes one-step distribution pooling from identification of full predictive states. Results opening now restates Q02 in plain language. Theory, detailed Methods, numerical results, figures and claims otherwise unchanged. No analysis rerun.
+- Recompiled 25-page preview with same local OT1 font fallback (committed source uses T1) and unchanged archived polar atlas; no unresolved refs, oversized floats, or overfull boxes. Main figure floats move to pages 5 and 8, S1 stays on page 20; all numbering retained. Library review PDF `NERO_manuscript_synchronization_revised.pdf` (libfile_0c375497fc28819198dbf4159c8efcdc). Normal lab build remains `bash tex/build_main2.sh`.
+
 ## Integrated empirical and supplementary figures (2026-12-16)
 
 - User approved the dense seven-panel empirical preview and requested incorporation into the manuscript, a comparably compact synthetic figure in SI, and CSV-backed PGFPlots for every figure except the Python polar atlas. The manuscript integration is commit `ed64ceb8d8853985059d7133c93dc12a0c4c751c` on main (parent `b98639ba21761ef4bf650b3c9ccb1a6abf346cb2`); compare verified 17 expected changed files, no deletions.
