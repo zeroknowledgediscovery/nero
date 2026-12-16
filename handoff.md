@@ -1,5 +1,11 @@
 # NERO handoff
 
+## Inline PGFPlots with the existing iftikzX switch (2026-12-16)
+
+- Commit ba23bfdd9998492e9997c674f074594534330dc2 follows the lab convention found in tex/figures.tex, tex/preamble.tex and tex/main.tex. Preserved concurrent pooled_ci.csv addition 8c2df10a. All three pictures and their macros are in tex/main2.tex. The switch is at lines 13–21, Figure 1 at 135–199, Figure 2 at 233 and S1 at 659. No separate generated figure TeX. The Python generator writes 15 field PNGs and three gradients only. The 18 checked-in inputs under tex/Figures/Atlas/ were recovered from the archived atlas with column 1 limited to lengths 1–10. The other columns retain 1–100. Original sector tables were unavailable locally.
+- Default \tikzXtrue. Run bash tex/build_main2.sh from the root. External PDFs are tex/Figures/External/nero-fig1.pdf, nero-fig2.pdf and nero-figS1.pdf. Uncomment \tikzXfalse for cached builds and compile from tex without shell escape. The PDFs are bundled in the downloadable archive, generated locally on a fresh git checkout. Use bash visualization/polar_atlas/figure1.sh /path/to/run only for replacing the polar fields from a saved depth-100 run. The archive README covers refresh and reuse.
+- Tested new and render-only paths on small test inputs, matched all 18 assets. Verified externalization, cache reuse, and cached PDF-only compilation without shell escape on 26-page review copy using Latin Modern locally. Rebuilt Figure 2 after the concurrent CSV commit and confirmed PGFPlots read pooled_ci.csv. Saved NERO_inline_PGFPlots.pdf (libfile_dc79810e8dc88191924dfcf7d2fc90be), NERO_inline_sources.zip (libfile_f0e76c1249d48191b00c84c1788cb1bb).
+
 ## Figure 1 frequency zoom and column headings (2026-12-16)
 
 - Commit bd56d3b66bcf849a0d85b9fc9c1b2faa24670852 on main. Archived atlas used length 50 in column 1 and had colliding titles. The figure1.sh wrapper explicitly fixes the manuscript display at 10/100/100 with column-specific normalized logarithmic radii, both enrichment limits ±0.25, and two lines of vector labels in deep_atlas_pgfplots.py. Updated deep_atlas_composite.py, README and tex/main2.tex (Results, caption, figure sizing and Methods). The Python default already supported frequency depth 10. Older cached PDFs must be rendered again.
