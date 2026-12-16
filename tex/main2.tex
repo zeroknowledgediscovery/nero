@@ -77,6 +77,12 @@
 \author{Charles Ross Schmidt and Ishanu Chattopadhyay\\University of Kentucky\\Correspondence: \texttt{ishanu\_ch@uky.edu}}
 \date{}
 \newcommand{\genrepoint}[4]{\addplot[only marks,mark=#2,mark size=2pt,#1,mark options={solid,draw=#1,fill=#1},error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={line width=1.1pt}] table[x=x,y=median,y error minus expr=\thisrow{median}-\thisrow{p25},y error plus expr=\thisrow{p75}-\thisrow{median},col sep=comma]{\topicdata/genre_#3.csv};\addlegendentry{#4}}
+
+
+\setstretch{0.9}
+
+
+
 \begin{document}
 \maketitle
 %\doublespacing
