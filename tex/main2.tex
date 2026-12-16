@@ -116,7 +116,7 @@ The entropy rate quantifies the uncertainty that remains when the predictive inf
 \subsection{Multiscale organization of observed symbolic repertoires}
 What distinguishes the sequential organization of human and machine-generated prose across scales? Figure~\ref{fig:atlas} maps overlapping character words from three human collections (Gutenberg, arXiv and US public-domain texts) and two model families (GPT-5 and Gemini~2.5 Pro). Each corpus is represented by three complementary fields: enrichment relative to uniform mass over observed distinct words, enrichment relative to an independent-character reference, and the fraction of occurrences belonging to repeated words.
 
-Word length increases logarithmically from the center of each disk, while angular position orders the observed repertoire lexicographically. The frequency field resolves lengths 1--10 and the IID-relative and recurrence fields extend to length 100 under the default rendering protocol. The fields use common color scales within columns; the angular ranks are computed separately at each length and for each corpus.
+Word length increases logarithmically from the center of each disk, while angular position orders the observed repertoire lexicographically. The frequency enrichment panels expand lengths 1--10 to fill each disk. The IID-adjusted enrichment and recurrence panels show lengths 1--100. The fields use common color scales within columns; the angular ranks are computed separately at each length and for each corpus.
 
 The three fields distinguish different aspects of sequence organization. Frequency enrichment approaches neutrality as the observed repertoire becomes dominated by singleton words. IID-relative enrichment can persist in this regime because the independent reference assigns unequal probabilities to those words. Recurrence identifies the scales at which repeated contexts remain observable. These maps motivate a distinction between the distribution of observed words and the predictive organization of their continuations. We next quantify entropy rates and ask whether similar scalar rates imply similar predictive organization.
 
@@ -124,11 +124,11 @@ The three fields distinguish different aspects of sequence organization. Frequen
 \centering
 \captionsetup{font=footnotesize,skip=4pt}
 \IfFileExists{../visualization/polar_atlas/output/deep100_composite.pdf}{%
-\includegraphics[width=\linewidth,height=.93\textheight,keepaspectratio]{../visualization/polar_atlas/output/deep100_composite.pdf}}{%
+\includegraphics[width=\linewidth,height=.87\textheight,keepaspectratio]{../visualization/polar_atlas/output/deep100_composite.pdf}}{%
 \PackageWarningNoLine{NERO}{Polar atlas PDF missing; generate before submission}%
 \fbox{\parbox[c][.45\textheight][c]{.85\linewidth}{\centering Polar atlas PDF pending local rendering}}}
 \caption{\textbf{Multiscale symbolic repertoires of human and machine-generated prose.}
-Columns show uniform-relative and IID-relative enrichment (bits per character), and recurrence (log scale). Radius encodes word length logarithmically; angle encodes lexicographic rank within each observed repertoire. See Methods for definitions.}
+Frequency enrichment relative to uniform sampling (left) spans 1--10 characters. IID-adjusted enrichment (center) and sequence recurrence (right) span 1--100. Radius increases logarithmically within each column. Angle gives lexicographic rank within each observed repertoire. Enrichment is in bits per character and recurrence uses a logarithmic scale.}
 \label{fig:atlas}
 \end{figure}
 
@@ -417,7 +417,7 @@ The two enrichment fields are $k^{-1}\log_2(P_k/U_k)$ and $k^{-1}\log_2(P_k/Q_k)
  R_k(S)=\frac{\sum_{w\in S}c_k(w)\mathbf1_{\{c_k(w)>1\}}}
  {\sum_{w\in S}c_k(w)}.
 \]
-Exact observed-word counts are obtained by sorting bounded suffixes and grouping common prefixes at each length; IID masses are evaluated in the log domain. Annuli span radii $\ln k$ to $\ln(k+1)$, with equal angular sectors clockwise from the top. The renderer reads archived sector tables and embeds raster fields in PGFPlots with vector annotations and shared column scales. Sampling identities, window hashes and parameters are recorded in the run manifest.
+Exact observed-word counts are obtained by sorting bounded suffixes and grouping common prefixes at each length; IID masses are evaluated in the log domain. For a column displaying lengths up to $L$, the annulus for length $k$ spans normalized radii $\ln k/\ln(L+1)$ to $\ln(k+1)/\ln(L+1)$, with equal angular sectors clockwise from the top. We use $L=10$ for frequency enrichment and $L=100$ for the other two columns. The renderer reads archived sector tables and embeds raster fields in PGFPlots with vector annotations and shared column scales. Sampling identities, window hashes and parameters are recorded in the run manifest.
 
 \subsection{Statistical analysis}
 Empirical quantiles use linear interpolation. All multilingual comparisons use pairs for which both sides yield valid scores for the common estimators. For the cross-language concordance, the same English source is identified by work and source-text hash, with valid scores on all four sides. Pearson correlations of the French-to-English and German-to-English ratios are computed separately in each repetition and averaged. Bootstrap confidence intervals use 2,000 resamples of the original units with replacement. For translation medians and differences we resample source pairs within language and translation arm; for cross-language correlations we resample source texts. The same resampled units are used across repetitions, retaining the original availability masks. For the held-out GPT-5 comparison, we resample connected document groups jointly across all methods and repetitions. Intervals are the 2.5th and 97.5th percentiles of the resampled statistics and condition on the fitted models and observed score profiles.

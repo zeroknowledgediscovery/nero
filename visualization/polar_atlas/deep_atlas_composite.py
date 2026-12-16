@@ -140,7 +140,7 @@ def main():
     p.add_argument("--render-only",type=Path,help="Existing run directory; validate saved CSVs and render without corpus access")
     p.add_argument("--out",type=Path,default=HERE/"output"/"deep100_composite.pdf")
     p.add_argument("--depth",type=int,default=100)
-    p.add_argument("--frequency-depth",type=int,default=10)
+    p.add_argument("--frequency-depth",type=int,default=10, help="Maximum length filling the first disk, independent of saved run settings (default 10)")
     p.add_argument("--bins",type=int,default=512)
     p.add_argument("--window",type=int,default=80000)
     p.add_argument("--pixels",type=int,default=1600)
@@ -164,6 +164,8 @@ def main():
         p.error("invalid depth, window, bins, pixels or IID limit")
     if not np.isfinite(a.frequency_limit) or a.frequency_limit <= 0: p.error("--frequency-limit must be positive")
     if a.frequency_depth < 1: p.error("--frequency-depth must be positive")
+    a.frequency_depth = min(a.frequency_depth, a.depth)
+    print(f"Displayed lengths: frequency 1–{a.frequency_depth}, IID and recurrence 1–{a.depth}", flush=True)
     if a.out.suffix.lower() != ".pdf": p.error("--out must be a PDF path")
     if a.render_only is not None:
         cohorts = [(label, load_cohort(source / f"deep_{key}", a.depth, a.bins, a.window, a.n_files)) for key,label in COHORTS]

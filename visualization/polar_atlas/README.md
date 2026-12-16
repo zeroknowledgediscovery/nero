@@ -1,6 +1,6 @@
 # Exploratory polar atlases
 
-This folder is separate from the manuscript. The previously committed sector statistics are intentionally retained one directory above to avoid duplicating data or breaking earlier paths.
+The five-cohort composite below supplies manuscript Figure 1. The previously committed sector statistics are intentionally retained one directory above to avoid duplicating data or breaking earlier paths.
 
 From the repository root:
 
@@ -21,18 +21,12 @@ Run the lightweight geometry/color checks:
 python3 visualization/polar_atlas/test_atlas_style.py
 ```
 
-## Four-cohort deep composite (depth 100, portrait PDF)
+## Manuscript Figure 1
 
-From the repository root:
+From the repository root, run `bash visualization/polar_atlas/figure1.sh /path/to/run` to use an existing depth-100 directory containing selection.json and the five deep_* folders. This preserves the sample and reads the saved statistics. Run the same command without a directory for a fresh sample of 10 eligible documents per cohort (seed 42, 80,000 normalized characters, 512 sectors). A fresh sample depends on the available files. Run `bash tex/build_main2.sh` after rendering.
 
-```sh
-python3 visualization/polar_atlas/deep_atlas_composite.py --n-files 5 --seed 42
-```
+The first column displays lengths 1–10 across the full radius. The second and third display 1–100. Each column uses r=log(k+1)/log(L+1) for the outer edge of length k. Gray denotes neutral enrichment. Display depth does not change the sector tables. Column headings and ranges occupy separate lines.
 
-Every invocation discovers existing Gutenberg, GPT-5, arXiv and recovered US public-domain texts, randomly samples the requested number per cohort without replacement, and computes all four sets of sector statistics from scratch. No prior sector tables or fixed document manifest are required. Eligible files must have at least 80,000 normalized characters by default; the first 80,000 are used. Same seed and unchanged eligible corpus reproduce the selection. Files that are too short or unreadable are skipped. There is no arXiv date filter.
+The Python entry point is deep_atlas_composite.py. For custom inputs use --gutenberg-dir, --gpt5-dir, --arxiv-dir, --uspd-dir or --gemini-dir. The wrapper sets both enrichment limits to ±0.25 bits/character and fixes the palettes for the manuscript. Custom renders can use --render-only RUN, --frequency-depth, --iid-limit and --out. For the manuscript keep the caption, Methods and displayed depth ranges consistent.
 
-GPT-5 files are discovered under api_data_collection/generated_txt/api_gpt5.0/. Local Dropbox roots are detected automatically; override with --table-data or NERO_TABLE_DATA if needed. US-PD defaults to entropy_calibration/lower_tail/runs/replacement_v1/recovered/uspd/ (verified recovered corpus); override with --uspd-dir or NERO_USPD_DIR. Individual other corpus roots: --gutenberg-dir, --gpt5-dir, --arxiv-dir. Filename patterns are Guten_index*.txt, gpt_five*.txt, PAPERS_*.txt and *.txt in the dedicated US-PD root.
-
-Each invocation writes a unique directory under runs/ with selection.json (source paths, normalized-window SHA-256 hashes, seed, parameters), four freshly computed sets of sector CSVs and summaries, and a pgfplots/ folder containing eight field images, two palette gradients, composite.tex and compiled composite.pdf. The default figure is output/deep100_composite.pdf (overwritten on successful runs); use --out to retain distinct PDFs. Existing cached cohorts are neither read nor modified. To recompile the TeX without rerunning statistics, enter the generated pgfplots folder and run pdflatex -interaction=nonstopmode -halt-on-error composite.tex.
-
-Requires numpy, matplotlib, pdflatex, PGFPlots and standalone. The portrait figure has four cohort rows and two metric columns, A–H panel labels, no overall title. PGFPlots places the CSV-derived high-resolution raster fields via addplot graphics; labels, colorbar ticks and radial guides are vector elements. This hybrid avoids hundreds of thousands of TeX sector paths; it is not a fully vector rendering or a direct CSV-to-TeX patch plot. Default 1600 x 1600 raster pixels per panel (change --pixels), shared violet–gray–orange IID scale ±0.25 bits/character, shared logarithmic recurrence scale, stratified stochastic pixel coordinates (seed 42; --regular-grid disables jitter). Each cohort retains its own observed-union ranks; angular differences are not matched sequence contrasts. For finer IID contrast use --iid-limit 0.15; use 0.55 for less clipping. The underlying IID computation uses document-pair prefix arrays and may require substantial memory at large --n-files.
+Dependencies are Python 3, NumPy, Matplotlib, pdfLaTeX, PGFPlots and standalone. The renderer writes output/deep100_composite.pdf, replacing the previous figure on successful compilation. Each run or render directory retains a pgfplots/ subdirectory with composite.tex, field images, color scales and PDF. Only the field and gradient images are rasterized. Text and guide rings are vector elements.
