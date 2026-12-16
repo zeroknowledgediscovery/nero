@@ -1,5 +1,9 @@
 # NERO handoff
 
+## Abstract closing statement (2026-12-16)
+
+- Updated only the abstract in `tex/main2.tex` ([commit `89c91b40`](https://github.com/zeroknowledgediscovery/nero/commit/89c91b4029e1b1c81b7d1f4caa0a633076b331bb)). Removed the earlier sentence about overlap in entropy rates and added the author-approved closing: “Thus, fluent machine-generated prose can conceal a slower-growing repertoire of typical sequences and a distinct predictive organization.” The abstract is 141 whitespace-counted words (148 splitting hyphenated terms). Numerical findings and all text outside the abstract are unchanged. No analyses were run. PDF was not rebuilt.
+
 ## Abstract insight (2026-12-16)
 
 - tex/main2.tex 2ff1a5faf87d50c1424623ca876b70069a24dadb removes the remaining GPT-5 sentence from the 140-word abstract. Added the relationship between typical sequence growth and distinct dependencies at a common entropy rate. Retained the pooled comparison and all model-specific results in the body. Checked compiled abstract in the 27-page preview. No changes to analyses or outstanding release checks.
