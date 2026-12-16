@@ -1,5 +1,11 @@
 # NERO handoff
 
+## Entropy-rate terminology, source assumptions and timing (2026-12-16)
+
+- Commit 091bd81700f7ae1663889c25a004bb369827ef83 on main updates tex/main2.tex and adds entropy_calibration/runtime/{benchmark_runtime.py,runtime.csv}. The title is now “Entropy rate and predictive structure of human and machine-generated prose”. Use entropy rate throughout. Abstract uses the agreed one-sentence description of efficient predictive reconstruction from stationary ergodic symbolic sources without assuming independence or finite Markov order. Methods specifies a finite alphabet, models prose as stationary ergodic, separates observed Markov order from finite predictive states, and describes support, predictive sufficiency and weighting. SI clarifies limits of fixed-budget consistency. No changes to prior corpus estimates.
+- Timed the repository bin/nero_new (blob 909b4cf980cb1bce6de768896e537a2b26d2466f) on the first 80,000 normalized symbols of api_data_collection/generated_txt/api_gpt5.0/gpt_five0.txt, source blob f389c2ce9d31e1d20003612742686699bffbf7a8, normalized SHA256 07778a7e0da0f4176daa93321406f83f4d8208946f628b8410edf7b367e80905. Five repeats, single OpenMP thread, AMD EPYC 9V74, Python 3.12.16. Median q sweep 3.842 s separate to 0.112 s shared counts, 34.4x ratio of unrounded medians. All 41 values matched exactly. Shared all-letter Q02 median runtime 3.15 s. Speedup specific to this passage and q sweep. From repo root run python3 entropy_calibration/runtime/benchmark_runtime.py (writes runtime.csv in working directory).
+- Review copy NERO_entropy_rate_revised.pdf (libfile_1cb08645b5ec8191b7c2ea8c3789178a) compiled with T1 Latin Modern locally, original repository font setup preserved. 26 pages, timing section p26, no unresolved references or overfull boxes. Reused existing atlas. Normal build bash tex/build_main2.sh.
+
 ## Headline-first scientific framing (2026-12-16)
 
 - Author clarified previous revision was too algorithmic/defensive: use a single headline statement of what NERO does in the abstract and devote its remainder to results and the key scientific finding; do not explain Q02 or synchronization mechanics there. Supersedes preceding abstract/intro wording. Active `tex/main2.tex` updated on main, commit `d6947f0b4b2f9e6227685d4dbc55cb055ba9ba35` (blob `1f677895a757d6713d65863a843981cfd3a41697`).
