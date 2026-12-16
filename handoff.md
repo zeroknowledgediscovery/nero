@@ -1,5 +1,9 @@
 # NERO handoff
 
+## Deployed NERO PDF web app (2026-12-16)
+
+- Author reports Cloud Run deployment at https://nero-gp7m2nymma-ue.a.run.app/ (project `pkcsaas-01`, region `us-east1`, service `nero`). The public README, webapp README, Cloud Run instructions and active manuscript Data and code availability section now reference this URL; access credentials are distributed separately at the author's direction. The app reports Q02, the full-profile score and a decision at the held-out calibration target of 99% human specificity. The live service was not independently verified in this chat, and the manuscript PDF has not been rebuilt. No numerical results, model training, figures or analysis changed.
+
 ## GPT-5 comparison phrasing (2026-12-16)
 
 - Author-directed sentence refinement in `tex/main2.tex` ([commit `a34d7a16`](https://github.com/zeroknowledgediscovery/nero/commit/a34d7a16260515110af08fa751193ed7e0e59a37)): “The gap is smallest for GPT-5, suggesting that entropy rate alone may not guarantee strong discrimination.” No other manuscript changes, new analyses or PDF rebuild.

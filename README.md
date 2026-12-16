@@ -18,6 +18,12 @@ The **core entropy-rate estimator is provided as a compiled binary**, and all pa
 
 https://zeroknowledgediscovery.github.io/nero/
 
+## Online PDF analysis
+
+[Launch the NERO web app](https://nero-gp7m2nymma-ue.a.run.app/) (password-protected; contact the corresponding author for access).
+
+Upload a text-bearing English PDF to obtain the Q02 entropy-rate estimate, the trained 5,599-feature full-profile classifier score, and a human-versus-AI prediction at a cutoff targeting 99% specificity on held-out human calibration documents. This operating point is empirical, not a guarantee of authorship or specificity on new documents. See the [web app documentation](webapp/README.md) for the inference protocol and local deployment instructions.
+
 
 
 ---

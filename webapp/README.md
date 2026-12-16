@@ -1,5 +1,7 @@
 # NERO PDF web app
 
+**Hosted app:** [Open NERO PDF analysis](https://nero-gp7m2nymma-ue.a.run.app/). The Cloud Run service is password-protected; contact the corresponding author for access.
+
 Upload a text-bearing English PDF and obtain:
 
 - **Q02**: the manuscript's strict 26-letter, 2nd-percentile entropy-rate estimate (bits per normalized character).

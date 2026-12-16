@@ -1,5 +1,7 @@
 # NERO on Google Cloud Run
 
+**Current deployed service:** [https://nero-gp7m2nymma-ue.a.run.app/](https://nero-gp7m2nymma-ue.a.run.app/). Access is password-protected; the password is distributed separately from this public repository.
+
 Deploy from the NERO checkout on the machine that has already run the PDF app
 (or has access to the original frozen paper archive). This follows the DTAG /
 ZeBRA deployment pattern: public HTTPS entry point, **application-level
