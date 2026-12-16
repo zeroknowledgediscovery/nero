@@ -26,6 +26,7 @@ async function checkStatus() {
     ready = info.binary_ready;
     $("status-dot").className = "dot " + (info.binary_ready ? (info.decision_ready ? "ready" : "warn") : "offline");
     $("status-text").textContent = !info.binary_ready ? "Estimator unavailable" :
+      typeof info.decision_ready !== "boolean" ? "Outdated server · restart required" :
       info.decision_ready ? "99%-specificity classifier ready" : info.classifier_ready ? "Calibration not built" : "Q02 ready · model not built";
   } catch {
     ready = false;
@@ -86,9 +87,11 @@ function render(r) {
     "Higher scores favor the machine-generated class. This uncalibrated score is not proof of authorship." :
     (r.classifier_status === "incomplete_profile" ? "Incomplete all-letter reconstruction; scores withheld." :
     "No deployment model is available. Q02 is computed using the frozen estimator.");
-  const decided = r.decision_status === "scored" && r.calibration;
+  const decided = r.decision_status === "scored" &&
+    ["Human", "AI-generated"].includes(r.decision) && r.calibration &&
+    [r.calibration.threshold, r.calibration.specificity, r.calibration.sensitivity].every(Number.isFinite);
   $("decision-box").className = "decision " + (decided ? (r.decision === "AI-generated" ? "decision-ai" : "decision-human") : "decision-unavailable");
-  $("decision-label").textContent = decided ? (r.decision === "AI-generated" ? "AI-generated" : "Human") : "Unavailable";
+  $("decision-label").textContent = decided ? r.decision : "Decision unavailable";
   $("decision-calibration").hidden = !decided;
   if (decided) {
     const cal = r.calibration;
@@ -98,9 +101,14 @@ function render(r) {
     $("decision-info").textContent = "AI if score > cutoff. Calibrated on " + fmt.format(cal.n_human) +
       " held-out human and " + fmt.format(cal.n_ai) + " AI documents; not a guarantee for an individual PDF.";
   } else {
-    $("decision-info").textContent = r.decision_status === "incomplete_profile" ?
-      "All 26 letter estimates are required for a decision." :
-      "Build the calibrated deployment model to enable a 99%-specificity decision.";
+    const reasons = {
+      incomplete_profile: "All 26 letter estimates are required for a decision.",
+      model_unavailable: "Classifier not built. Stop the server and run bash webapp/start.sh.",
+      calibration_unavailable: "The loaded classifier is uncalibrated. Stop the server, unset NERO_MODEL if set, and run bash webapp/start.sh to load the 99%-specificity model.",
+      scored: "The server returned incomplete decision data. Restart after updating the repository."
+    };
+    $("decision-info").textContent = reasons[r.decision_status] ||
+      "The running server is outdated: stop it, run git pull and bash webapp/start.sh, then reload and analyze again.";
   }
   $("pages").textContent = fmt.format(r.pages);
   $("length").textContent = fmt.format(r.normalized_length);
@@ -137,7 +145,7 @@ $("analyze").addEventListener("click", async () => {
   showNotice("Extracting the PDF and evaluating 26 reconstruction profiles. This may take a few seconds.");
   const form = new FormData(); form.append("file", selected);
   try {
-    const res = await fetch("/api/analyze", {method: "POST", body: form});
+    const res = await fetch("/api/analyze", {method: "POST", body: form, cache: "no-store"});
     const payload = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(typeof payload.detail === "string" ? payload.detail : "Analysis failed.");
     result = payload;

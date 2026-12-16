@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Estimate entropy rate and predictive organization from PDF text with NERO.">
   <title>NERO · PDF analysis</title>
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/style.css?v=1.1.1">
 </head>
 <body>
   <header class="top">
@@ -46,8 +46,8 @@
         <div id="output" hidden>
           <div class="decision" id="decision-box">
             <div class="decision-top"><span>Predicted authorship</span><span class="decision-target">99% specificity target</span></div>
-            <strong id="decision-label">—</strong>
-            <p id="decision-info"></p>
+            <strong id="decision-label">Decision not loaded</strong>
+            <p id="decision-info">If this message persists after analysis, restart the server and refresh the page.</p>
             <div id="decision-calibration" class="decision-calibration" hidden>
               <div><span>Score cutoff</span><strong id="decision-threshold">—</strong></div>
               <div><span>Calibration specificity</span><strong id="decision-specificity">—</strong></div>
@@ -69,6 +69,6 @@
     </section>
     <footer><span>PDF text is processed on this server; files are not retained by the app.</span><a href="https://github.com/zeroknowledgediscovery/nero" target="_blank" rel="noopener noreferrer">NERO repository ↗</a></footer>
   </main>
-  <script src="/static/app.js" defer></script>
+  <script src="/static/app.js?v=1.1.1" defer></script>
 </body>
 </html>

@@ -20,8 +20,18 @@ BINARY = Path(os.getenv("NERO_BINARY", str(ROOT / "bin" / "nero_new")))
 MODEL = Path(os.getenv("NERO_MODEL", str(DEFAULT_MODEL)))
 TIMEOUT = int(os.getenv("NERO_LETTER_TIMEOUT", "120"))
 SLOT = threading.BoundedSemaphore(1)
-app = FastAPI(title="NERO PDF analysis", version="1.1")
+APP_VERSION = "1.1.1"
+app = FastAPI(title="NERO PDF analysis", version=APP_VERSION)
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
+
+
+@app.middleware("http")
+async def no_stale_webapp_responses(request, call_next):
+    # The HTML, assets and result schema must be updated together.
+    response = await call_next(request)
+    if request.url.path == "/" or request.url.path.startswith(("/static/", "/api/")):
+        response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @lru_cache(maxsize=1)
@@ -43,7 +53,7 @@ def readiness():
     except Exception:
         # No fallback classifier or fabricated probabilities.
         pass
-    return {"binary_ready": binary_ok, "classifier_ready": model_ok,
+    return {"app_version": APP_VERSION, "binary_ready": binary_ok, "classifier_ready": model_ok,
             "decision_ready": decision_ok, "feature_count": FEATURE_COUNT}
 
 

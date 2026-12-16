@@ -59,6 +59,27 @@ The positive class is AI-generated. Sort the continuous scores of the held-out h
 
 No threshold is transferred from a different fitted model or guessed when calibration is missing. The builder does not retrain on the held-out fold after setting the threshold.
 
+### If the decision is missing
+
+Stop **the existing server** with Ctrl+C before updating; a running Uvicorn
+process does not reload Python code just because Git files changed.
+
+```bash
+git pull
+unset NERO_MODEL  # use the default calibrated model
+bash webapp/start.sh
+```
+
+Hard-refresh the browser (Ctrl+Shift+R) and analyze the PDF again. In another
+terminal, `curl http://127.0.0.1:8000/api/status` should show
+`"app_version":"1.1.1"` (or later) and `"decision_ready":true`.
+If it reports false, check that both `models/full_profile_99sp.txt` and
+`models/full_profile_99sp.json` exist under webapp/ and match. If either file is
+missing or invalid, move the incomplete pair out of the models directory and
+restart to build a fresh pair from the archive. An older custom model has no
+valid 99%-specificity threshold. Browser assets are versioned and new server
+responses disable caching to prevent a stale page from hiding the decision.
+
 ## Exact inference protocol
 
 1. Extract text using PyMuPDF `page.get_text()`, joined by newlines, matching the historical arXiv archive recovery convention. No OCR or layout inference is added. Headers, footnotes and references that are present in the extracted text are retained.
