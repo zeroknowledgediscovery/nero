@@ -1,5 +1,10 @@
 # NERO handoff
 
+## NMI abstract, literature and classifier reporting (2026-12-16)
+
+- tex/main2.tex 5ae2d453f961c2284b3b69344423f821bebd3439 and tex/main2.bib 6f04aae9ec56a83ef17877854119037d32f307e1. Abstract 140 words. Both supervised profile classifiers exceeded 0.999 pooled AUC vs archived zero-shot Binoculars 0.968 on the same 7,604 documents. Exact AUCs 0.9993 and 0.9996 and GPT-5 transfer comparison remain in Results. Closing insight concerns differences in predictive contexts at similar rates. Added Mitchell, Zanotto, Dugan, Xia and Ke references.
+- Checked entropy_calibration/lower_tail/{train_all_letters.py,logo.py,notebook012_features.py} and pooled CI CSV. Documented common vs raw vs expanded features, LightGBM parameters and fixed model seed 42 vs split seeds 42/43/44, grouped evaluation and pooled bootstrap. No refitting or changes to data or figures. Checked 27-page cached-figure local preview with Latin Modern and 40 bibliography items, no unresolved references or overfull boxes. Outstanding submission preparation includes generation provenance and release availability audit.
+
 ## Numerical checks and shared reference in translation ratios (2026-12-16)
 
 - Commit 18e6de14dac866d4520da790ac40b73e0e8aa97f in tex/main2.tex. Corrected published French translation ordering (1.046 below 1.068, German 0.859 above 0.853), clarified direct composition on complete pairs, labeled the GPT-5 archive (219), fixed-length chronology (214) and balanced (30) medians, clarified the dated subset and Eq. 3, removed unused output complexity rate terminology and fixed Fig. 2 math comma spacing. Unchanged main human vs AI machine-translation contrasts 0.307 and 0.101.
