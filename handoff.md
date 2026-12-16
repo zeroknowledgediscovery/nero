@@ -1,5 +1,9 @@
 # NERO handoff
 
+## Abstract insight (2026-12-16)
+
+- tex/main2.tex 2ff1a5faf87d50c1424623ca876b70069a24dadb removes the remaining GPT-5 sentence from the 140-word abstract. Added the relationship between typical sequence growth and distinct dependencies at a common entropy rate. Retained the pooled comparison and all model-specific results in the body. Checked compiled abstract in the 27-page preview. No changes to analyses or outstanding release checks.
+
 ## Classifier settings table (2026-12-16)
 
 - tex/main2.tex 824610e2494d2393057144b78b5fd5fdb27940f5 moves LightGBM parameters and seeds to Supplementary Table S3 (tab:classifier), referenced in main Methods. Grouping and evaluation remain in Methods. Multilingual and letter tables now S4 and S5. Checked the compiled reference and table on page 24 of the 27-page cached preview. No analysis changes. Remaining release checks below.
