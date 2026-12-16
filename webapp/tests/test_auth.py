@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from auth import Auth, COOKIE, TTL
 
-PASSWORD = "a-test-password-at-least-16"
+PASSWORD = "x"  # One-character test verifies that short passwords are accepted.
 SECRET = "test-session-secret-only-" + "xyz" * 16
 
 
@@ -14,7 +14,8 @@ class AuthTokenTests(unittest.TestCase):
         with patch.dict(os.environ, {}, clear=True):
             self.assertIsNone(Auth.from_env())
         for options in ({"K_SERVICE": "nero"}, {"NERO_REQUIRE_AUTH": "1"},
-                        {"NERO_PASSWORD": PASSWORD}, {"NERO_SESSION_SECRET": SECRET}):
+                        {"NERO_PASSWORD": PASSWORD}, {"NERO_SESSION_SECRET": SECRET},
+                        {"K_SERVICE": "nero", "NERO_PASSWORD": "", "NERO_SESSION_SECRET": SECRET}):
             with patch.dict(os.environ, options, clear=True):
                 with self.assertRaises(RuntimeError):
                     Auth.from_env()

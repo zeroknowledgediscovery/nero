@@ -27,8 +27,8 @@ class Auth:
         required = os.environ.get("NERO_REQUIRE_AUTH", "0") == "1" or bool(os.environ.get("K_SERVICE"))
         if not required and not password and not secret:
             return None
-        if not 16 <= len(password) <= 1024 or len(secret.encode()) < 32:
-            raise RuntimeError("Set NERO_PASSWORD (16–1024 characters) and NERO_SESSION_SECRET (at least 32 bytes).")
+        if not 1 <= len(password) <= 1024 or len(secret.encode()) < 32:
+            raise RuntimeError("Set NERO_PASSWORD (nonempty, up to 1024 characters) and NERO_SESSION_SECRET (at least 32 bytes).")
         # Bind sessions to both secrets so changing either invalidates old cookies.
         key = hmac.digest(secret.encode(), b"nero-password-v1\x00" + password.encode(), "sha256")
         return cls(password.encode(), key, required or os.environ.get("NERO_SECURE_COOKIE") == "1")

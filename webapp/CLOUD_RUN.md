@@ -31,7 +31,7 @@ unset NERO_MODEL   # use the default calibrated classifier
 bash webapp/deploy_cloudrun.sh
 ```
 
-The first deployment asks for a new **NERO-specific** password (16+ characters)
+The first deployment asks for a new **NERO-specific** password (any nonempty password, up to 1024 characters)
 twice without echoing it, and generates a separate random session-signing
 secret. Both go to Secret Manager through stdin; neither is committed, included
 in the build context, or passed as a command-line value. On subsequent runs the
@@ -76,7 +76,7 @@ value, then rerun the deployment script to pin the updated version. Existing
 sessions become invalid on the new revision.
 
 ```bash
-IFS= read -rs -p 'New NERO password (16+ characters): ' PW; echo
+IFS= read -rs -p 'New NERO password: ' PW; echo
 printf '%s' "$PW" | gcloud secrets versions add nero-password --project pkcsaas-01 --data-file=-
 unset PW
 bash webapp/deploy_cloudrun.sh
@@ -99,7 +99,7 @@ classifier prevent startup. Local localhost use with no passwords configured
 remains unchanged.
 
 This is a shared-password research deployment, not individual identity or an
-enterprise authorization service. A strong unique password is required.
+enterprise authorization service. A strong unique password is recommended, but no minimum complexity or length beyond nonempty input is enforced.
 The app delays invalid logins but does not implement distributed rate limiting,
 individual account revocation or audit logging; limit sharing to trusted
 research users. Use Google IAM/IAP or other managed identity/rate limiting

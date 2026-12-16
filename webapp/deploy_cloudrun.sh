@@ -91,9 +91,9 @@ gcloud services enable run.googleapis.com cloudbuild.googleapis.com \
 # argument or the checkout. Pin enabled numeric versions on each deployment.
 if ! gcloud secrets describe "$PASSWORD_SECRET" --project "$PROJECT" >/dev/null 2>&1; then
   [[ -t 0 ]] || { echo "Create $PASSWORD_SECRET interactively first." >&2; exit 2; }
-  IFS= read -rs -p "New NERO password (16+ characters): " PW; echo
+  IFS= read -rs -p "New NERO password: " PW; echo
   IFS= read -rs -p "Confirm NERO password: " CONFIRM; echo
-  [[ "${#PW}" -ge 16 && "${#PW}" -le 1024 && "$PW" == "$CONFIRM" ]] || { unset PW CONFIRM; echo "Passwords must match and contain 16–1024 characters." >&2; exit 2; }
+  [[ "${#PW}" -ge 1 && "${#PW}" -le 1024 && "$PW" == "$CONFIRM" ]] || { unset PW CONFIRM; echo "Passwords must be nonempty, match, and fit within 1024 characters." >&2; exit 2; }
   printf '%s' "$PW" | gcloud secrets create "$PASSWORD_SECRET" --project "$PROJECT" --replication-policy automatic --data-file=-
   unset PW CONFIRM
 fi
