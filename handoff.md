@@ -1,5 +1,11 @@
 # NERO handoff
 
+## Approved abstract conclusion (2026-12-16)
+
+- Commit 1246d4fed7e7f7684d3a0c2b7e271c298f210b1d changes only the last sentence of the abstract in tex/main2.tex. The author approved this wording verbatim. “Even as contemporary language models approach human entropy rates, NERO reveals persistent differences in predictive structure that enable near-perfect discrimination between human and machine-generated prose across the pooled corpus.”
+- Near-perfect discrimination refers to pooled grouped cross-validation (AUC 0.9996). The abstract separately retains the held-out GPT-5 result (0.740). No changes to the analyses, figures or other text.
+- Verified the exact sentence and both AUCs on page 1 of the 26-page Latin Modern preview NERO_abstract_revised.pdf (libfile_b2165618c2688191b41f246f448c7438). No unresolved references or oversized floats. The repository font settings are unchanged.
+
 ## Entropy-rate terminology, source assumptions and timing (2026-12-16)
 
 - Commit 091bd81700f7ae1663889c25a004bb369827ef83 on main updates tex/main2.tex and adds entropy_calibration/runtime/{benchmark_runtime.py,runtime.csv}. The title is now “Entropy rate and predictive structure of human and machine-generated prose”. Use entropy rate throughout. Abstract uses the agreed one-sentence description of efficient predictive reconstruction from stationary ergodic symbolic sources without assuming independence or finite Markov order. Methods specifies a finite alphabet, models prose as stationary ergodic, separates observed Markov order from finite predictive states, and describes support, predictive sufficiency and weighting. SI clarifies limits of fixed-budget consistency. No changes to prior corpus estimates.
