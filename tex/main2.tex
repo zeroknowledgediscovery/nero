@@ -471,9 +471,9 @@ For genre comparisons we joined Gutenberg document identifiers to catalog subjec
 \subsection{Classification from reconstruction profiles}
 We trained separate binary classifiers for the raw and expanded representations. Both include 61 common features comprising five rate summaries, four differences between summaries and 52 indicators identifying the letters with the lowest and second-lowest median rates. The raw representation adds the 26 letter medians and the $26\times41$ letter-by-cutoff estimates (1,153 features in total), treating zero and unavailable rates as missing. The expanded representation combines the 61 common features with 213 features per letter describing the cutoff profile, its distribution, changes across thresholds and patterns of zero values (5,599 features in total). We excluded document length, occurrence-support counts, cohort identifiers, compressor scores and Binoculars scores from both representations.
 
-We fitted gradient-boosted decision trees with LightGBM 4.7.0 \citep{Ke2017} using binary log loss, 400 boosting iterations, learning rate 0.04, maximum depth 5, at most 15 leaves per tree, a minimum of 30 samples per leaf and an $L_2$ leaf-weight penalty of 5. At each iteration we sampled 85\% of training rows and 85\% of features. We used deterministic column-wise histogram construction and fixed the classifier seed at 42 for all fits. The score was the predicted probability of machine authorship.
+We fitted gradient-boosted decision trees with LightGBM \citep{Ke2017} to estimate the probability of machine authorship. We used the same classifier settings for both representations and all training folds (Supplementary Table~\ref{tab:classifier}).
 
-We joined documents transitively whenever they shared a group identifier, a raw-text hash or a sampled-passage hash. We repeated stratified five-fold cross-validation with split seeds 42, 43 and 44, keeping each connected group in a single fold. Each document received one out-of-fold prediction per repetition. For the GPT-5 transfer experiment we kept the fold assignments, removed all GPT-5 texts from each training set and evaluated only human and GPT-5 texts in the corresponding test fold.
+We joined documents transitively whenever they shared a group identifier, a raw-text hash or a sampled-passage hash. We ran three repetitions of stratified five-fold cross-validation, keeping each connected group in a single fold. Each document received one out-of-fold prediction per repetition. For the GPT-5 transfer experiment we kept the fold assignments, removed all GPT-5 texts from each training set and evaluated only human and GPT-5 texts in the corresponding test fold.
 
 We computed the area under the receiver operating characteristic curve (AUC) from pooled out-of-fold predictions within each repetition and averaged the three AUCs. For comparisons with Binoculars we restricted evaluation to documents scored by both methods. We negated the scalar NERO estimate and the archived Binoculars score so that higher scores indicated machine authorship.
 
@@ -789,6 +789,31 @@ Total &8,357&7,978\\\bottomrule
 \end{table}
 
 The strict archive contains 6,191 connected document groups. The common Binoculars comparison comprises 5,056 human and 2,548 AI texts. Some archived Binoculars scores lack reference-model or segment-aggregation metadata; we retain the recorded scores. In the archive recovery, 381 arXiv texts were reacquired without historical byte-identity verification. Excluding known reacquired records, the common comparison contains 7,223 documents and yields AUCs of 0.99968 for the full profile model and 0.96890 for Binoculars. This is an evaluation subset of the grouped held-out predictions, not a separate fit. The raw-profile GPT-5 holdout on the full strict evaluation cohort of 5,412 documents gave an AUC of 0.73856; the reported common-cohort result uses the identical 5,275 texts for both methods.
+
+\begin{table}[!htbp]\centering
+\caption{\textbf{Classifier settings and cross-validation design.} The classifier seed was fixed across fits. The split seeds determined the assignment of connected document groups to folds. The GPT-5 transfer experiment retained these assignments and excluded GPT-5 texts from training.}
+\label{tab:classifier}
+\small
+\begin{tabular}{@{}ll@{}}\toprule
+Parameter & Setting\\\midrule
+Classifier & LightGBM 4.7.0, gradient-boosted trees\\
+Objective & Binary log loss\\
+Positive class & Machine-generated text\\
+Boosting iterations & 400\\
+Learning rate & 0.04\\
+Maximum tree depth & 5\\
+Maximum leaves per tree & 15\\
+Minimum samples per leaf & 30\\
+$L_2$ penalty on leaf weights & 5\\
+Row sampling & 85\% per iteration\\
+Feature sampling & 85\% per tree\\
+Histogram construction & Deterministic, column-wise\\
+Classifier seed & 42\\\midrule
+Cross-validation & Stratified, group-disjoint, 5 folds\\
+Repetitions & 3\\
+Split seeds & 42, 43, 44\\\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection*{Harmonized multilingual experiment}
 For machine translation the first 80,000 Unicode characters were extracted from each eligible English source after wrapper removal. The translations and corresponding English passages were normalized before selection. The harmonized experiment uses 60,000 normalized symbols for every arm, with common relative-position draws (seeds 20261212 and 20261213); earlier published-edition analyses used 80,000-symbol windows. The harmonized manifest has 1,856 rows per repetition: 1,456 sides of 728 translation pairs and 400 native-language texts. All 3,712 expected scores were recorded, with 3,268 complete all-letter document-seed profiles.
