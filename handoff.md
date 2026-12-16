@@ -1,5 +1,9 @@
 # NERO handoff
 
+## GPT-5 comparison phrasing (2026-12-16)
+
+- Author-directed sentence refinement in `tex/main2.tex` ([commit `a34d7a16`](https://github.com/zeroknowledgediscovery/nero/commit/a34d7a16260515110af08fa751193ed7e0e59a37)): “The gap is smallest for GPT-5, suggesting that entropy rate alone may not guarantee strong discrimination.” No other manuscript changes, new analyses or PDF rebuild.
+
 ## Approximate synchronization and GPT-5 wording (2026-12-16)
 
 - At the author's direction, revised the theoretical motivation in `tex/main2.tex` ([commit `93f19b71`](https://github.com/zeroknowledgediscovery/nero/commit/93f19b710439fcec0fe639e429c3f89833e72be9)): approximate synchronization of irreducible PFSA, posterior concentration and average improvement under right extensions motivate estimating entropy rates from empirical symbol-generation distributions without reconstructing the automaton. Removed the inaccurate state-identification characterization. Read Huang, Evans and Chattopadhyay, *Learning self-similar processes for complex systems*, Supplementary Text (Dropbox `/grants/ZEDdocs/GenESeSSpapers/nnxSI.pdf`), Sec. IV-B Theorem 12/Corollary 1, IV-C Theorem 13, VI-A Theorem 18/Eqs. 185, 188--189, VIII-A1 Eq. 224. Cited the existing FractalNet reference and the original entropy-rate algorithm (Chattopadhyay and Lipson, arXiv:1401.0711v2), added to `tex/main2.bib` ([commit `ce6d7cea`](https://github.com/zeroknowledgediscovery/nero/commit/ce6d7cea0eb63fb6d050658b8406f3b05942555e)).
