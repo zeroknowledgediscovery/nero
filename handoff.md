@@ -1,5 +1,11 @@
 # NERO handoff
 
+## Headline-first scientific framing (2026-12-16)
+
+- Author clarified previous revision was too algorithmic/defensive: use a single headline statement of what NERO does in the abstract and devote its remainder to results and the key scientific finding; do not explain Q02 or synchronization mechanics there. Supersedes preceding abstract/intro wording. Active `tex/main2.tex` updated on main, commit `d6947f0b4b2f9e6227685d4dbc55cb055ba9ba35` (blob `1f677895a757d6713d65863a843981cfd3a41697`).
+- Abstract now introduces NERO as reconstructing predictive organization directly from observed sequences to estimate their information rate without training a language model, then immediately proceeds to the unchanged numerical findings. Removed algorithmic specifics and lower-envelope/quantile explanations; abstract 217 words. Introduction now retains only high-level synchronization definition, conceptual distinction between predictive organization and substring frequencies, and distinction between entropy rate and predictive dependencies. Detailed reconstruction, Q02 and mathematical justification remain in existing Methods/Supplementary Theory. No change to results, figures, methodology or numerical values.
+- Compiled 25-page preview using local OT1 fallback (tracked source retains T1), existing atlas; no unresolved refs, oversized floats or overfull boxes. Figure 1, 2 and S1 on pages 4, 7 and 20. Library review PDF `NERO_manuscript_headline_revised.pdf` (libfile_37912fdb0bdc8191b3d9bf5ec5e08817). Standard lab build remains `bash tex/build_main2.sh`.
+
 ## Clarify synchronization before the lower-envelope argument (2026-12-16)
 
 - Author identified the undefined “synchronization contexts” and lower-envelope argument in the abstract as premature, and requested a succinct, substantive account of NERO beyond substring-frequency statistics. Targeted revision only; author considers the overall framing close. Active `tex/main2.tex` updated in commit `c55c9b1cf53f97c60eeeab0e42e7465c3a2743ce` on main (blob `1d3fc3b6632efb8bc2ff17374ab20074a0837fd5`).
