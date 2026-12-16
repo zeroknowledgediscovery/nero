@@ -41,6 +41,7 @@
 \usepackage{sansmath}
 \usepgfplotslibrary{fillbetween}
 \newcommand{\figdata}{../paper_data/nero_manuscript/revised_figures/data}
+\newcommand{\topicdata}{\figdata/topic_time}
 \pgfplotsset{paper/.append style={label style={font=\fontsize{9}{9.5}\selectfont\bfseries},tick label style={font=\fontsize{8}{8.4}\selectfont\bfseries},grid style={draw opacity=.23,line width=.5pt},axis line style={line width=.8pt},major tick length=2pt}}
 \pgfplotsset{aucforest/.style={paper,xmin=.48,xmax=1.02,xtick={.5,.75,1},xticklabels={0.5,0.75,1},xmajorgrids,ymajorgrids=false,y dir=reverse,clip=false}}
 \newcommand{\forestpoints}[2]{%
@@ -69,7 +70,7 @@
 %\doublespacing
 \linenumbers
 \begin{abstract}
-Shannon estimated that English carries roughly one bit of information per character out of the nearly five permitted by its alphabet. How closely does fluent machine-generated prose reproduce this information rate, and does a similar rate imply a similar predictive structure? We introduce the Nonparametric, learning-free Entropy-Rate Oracle (NERO), which reconstructs recurring predictive distributions from text without training a language model. A lower-envelope principle motivates combining estimates across candidate synchronization contexts; we use the second percentile of their rates to reduce sensitivity to a single extreme reconstruction. Across 7,978 human and machine-generated texts, median estimates are 1.180 and 0.847 bits per character, respectively. Yet the scalar rates of GPT-5 and literary English overlap substantially. The full reconstruction profiles retain considerably more discriminative information: on 7,604 common documents, grouped cross-validation yields an area under the receiver operating characteristic curve of 0.9996, compared with 0.9680 for Binoculars. A classifier trained without GPT-5 achieves 0.740 on its outputs and human texts, compared with 0.698 for Binoculars. Following a common machine translation procedure, human-origin texts retain higher median rates in both French and German, by 0.307 and 0.101 bits per character, respectively. Translation-induced rate ratios are positively correlated across the two languages. These results distinguish the magnitude of the information rate from the predictive organization of prose, two complementary dimensions of sequential complexity.
+Shannon estimated that English carries roughly one bit of information per character out of the nearly five permitted by its alphabet. How closely does fluent machine-generated prose reproduce this information rate, and does a similar rate imply a similar predictive structure? We introduce the Nonparametric, learning-free Entropy-Rate Oracle (NERO), which reconstructs recurring predictive distributions from text without training a language model. A lower-envelope principle motivates combining estimates across candidate synchronization contexts; we use the second percentile of their rates to reduce sensitivity to a single extreme reconstruction. Across 7,978 human and machine-generated texts, median estimates are 1.180 and 0.847 bits per character, respectively. Yet the scalar rates of GPT-5 and literary English overlap substantially, including in genre-aligned romance and fantasy comparisons. Dated Gutenberg works exhibit little long-term variation in their median rates. The full reconstruction profiles retain considerably more discriminative information: on 7,604 common documents, grouped cross-validation yields an area under the receiver operating characteristic curve of 0.9996, compared with 0.9680 for Binoculars. A classifier trained without GPT-5 achieves 0.740 on its outputs and human texts, compared with 0.698 for Binoculars. Following a common machine translation procedure, human-origin texts retain higher median rates in both French and German, by 0.307 and 0.101 bits per character, respectively. Translation-induced rate ratios are positively correlated across the two languages. These results distinguish the magnitude of the information rate from the predictive organization of prose, two complementary dimensions of sequential complexity.
 \end{abstract}
 
 \section{Introduction}
@@ -139,64 +140,124 @@ Across the 7,978 texts with comparable all-letter reconstructions, comprising 5,
 
 The source-specific distributions show variation across both human collections and model families (Fig.~\ref{fig:rates}b). Gutenberg texts have a median of 1.155, arXiv articles 1.388, and US public-domain texts 1.233 bits per character. The median for GPT-5, 1.120, approaches the Gutenberg median. For the API collections, GPT-4 and GPT-4o yield 0.992 and 0.727, while Claude Sonnet~4 and Gemini~2.5 Pro yield 0.877 and 0.843, respectively. Earlier model samples are displayed separately.
 
+Human writing is heterogeneous even within the Gutenberg collection (Fig.~\ref{fig:rates}c). Across 21 literary genres, median rates range from 0.990 bits per character for juvenile fiction and 0.996 for drama to 1.249 for poetry and 1.293 for war stories; the five broader subject categories have medians from 1.136 for politics, law and economy to 1.279 for language and literary studies. The distributions overlap considerably. In two genre-aligned comparisons with common prompts across four model families, GPT-5 again approaches the literary human estimates (Fig.~\ref{fig:rates}d). The medians for the 105 human romance books and 22 GPT-5 narratives are 1.120 and 1.141; for 70 human fantasy books and 23 GPT-5 narratives they are 1.080 and 1.040, respectively. In both genres the GPT-4o, Claude and Gemini medians are lower than the Gutenberg medians. Exact prompts are shared among the AI outputs; the independently written Gutenberg texts are matched at the level of catalog genre.
+
+In the 319 distinct Gutenberg works with independently corroborated bibliographic dates (1748--1922), estimated rates show little chronological variation (Fig.~\ref{fig:rates}e): the median is 1.138 bits per character, with a Pearson correlation of $-0.034$ between year and Q02 and a Theil--Sen slope of $-0.005$ bits per character per decade. The five-year medians for 477 arXiv texts lie between 1.35 and 1.40 from 2010 onward. Across 2,679 AI outputs indexed by their model-family release dates, the sequence of cohort medians is nonmonotonic, rising overall from 0.481 for GPT-3.5 to 1.122 for GPT-5. Thus the observed variation among model cohorts exceeds the long-term drift in the dated literary sample; the distinct timelines describe different populations and are not a matched longitudinal experiment.
+
 The balanced passage experiment, comprising 30 documents from each of eight groups, reproduces the broad ordering on a common encoding and length (Supplementary Table~\ref{tab:balanced-rates}). The medians for Gutenberg fiction and nonfiction are 1.255 and 1.246, respectively, and the arXiv median is 1.367. The corresponding estimates for GPT-4, GPT-4o, Claude Sonnet~4, Gemini~2.5 Pro and GPT-5 are 1.011, 0.834, 1.003, 0.862 and 1.104. The gap is smallest for GPT-5. In the full archive, its Q02 AUC against Gutenberg is 0.538, illustrating that a single information-rate estimate provides little discrimination between these two populations. Does this convergence extend to the structure of the underlying reconstructions?
 
 \subsection{Predictive structure beyond the scalar rate}
 The lower-tail estimate summarizes a set of synchronization-conditioned reconstructions. Their variation across letters and recurrence cutoffs contains information about how predictive regularities are organized within the sequence. To test how much information is retained in this representation, we trained gradient-boosted decision trees on the raw reconstruction profiles and on a more extensive set of profile-derived features. Neither representation includes source labels, document length, compressor scores or outputs of a pretrained language model.
 
-On 7,604 documents scored by both NERO and Binoculars \citep{Hans2024}, the scalar Q02 AUC was 0.8190. Using the raw 1,153-feature profile representation increased the AUC to 0.9993, and the full 5,599-feature representation reached 0.9996, compared with 0.9680 for Binoculars (Fig.~\ref{fig:rates}c). These are mean pooled out-of-fold AUCs from three repetitions of five-fold group-disjoint cross-validation. Across the full 7,978-document NERO cohort, the full model achieved a mean fold AUC of $0.99951$ (SD $0.00024$).
+On 7,604 documents scored by both NERO and Binoculars \citep{Hans2024}, the scalar Q02 AUC was 0.8190. Using the raw 1,153-feature profile representation increased the AUC to 0.9993, and the full 5,599-feature representation reached 0.9996, compared with 0.9680 for Binoculars (Fig.~\ref{fig:rates}f). These are mean pooled out-of-fold AUCs from three repetitions of five-fold group-disjoint cross-validation. Across the full 7,978-document NERO cohort, the full model achieved a mean fold AUC of $0.99951$ (SD $0.00024$).
 
-To assess transfer to a generator absent during training, we removed every GPT-5 document from the training folds and evaluated the raw profile classifier on GPT-5 outputs and human texts in the corresponding held-out folds. On the 5,275 common documents, including 219 GPT-5 outputs, the AUC was 0.740 (95\% CI, 0.712--0.767), compared with 0.698 (0.670--0.728) for Binoculars (Fig.~\ref{fig:rates}c). With GPT-5 represented in the training folds, the raw profile AUC on those same evaluation documents was 0.9974. The contrast between the scalar and profile results establishes that texts with similar estimated information rates can remain distinguishable through the organization of their predictive reconstructions.
+To assess transfer to a generator absent during training, we removed every GPT-5 document from the training folds and evaluated the raw profile classifier on GPT-5 outputs and human texts in the corresponding held-out folds. On the 5,275 common documents, including 219 GPT-5 outputs, the AUC was 0.740 (95\% CI, 0.712--0.767), compared with 0.698 (0.670--0.728) for Binoculars (Fig.~\ref{fig:rates}f). With GPT-5 represented in the training folds, the raw profile AUC on those same evaluation documents was 0.9974. The contrast between the scalar and profile results establishes that texts with similar estimated information rates can remain distinguishable through the organization of their predictive reconstructions.
 
 \subsection{Information-rate signatures across languages}
 Translation offers a paired view of alternative linguistic realizations of the same narrative. We assembled published editions of 65 English works in French and 19 in German, and applied one machine translation procedure to 322 English passages, comprising 78 Gutenberg works and 244 outputs from five model families. We compared the resulting human-origin and AI-origin passages with a common representation and aggregation procedure.
 
-Machine-translated human prose had a higher median information rate than machine-translated AI prose in both target languages (Fig.~\ref{fig:rates}d). The respective medians in French were 1.375 and 1.068 bits per character; in German they were 0.954 and 0.853. The differences were 0.307 (95\% CI, 0.137--0.399) and 0.101 (0.055--0.167). These estimates average the two repetitions of passage selection. Published translations occupied an intermediate range: their medians of 1.046 in French and 0.859 in German were close to the corresponding machine-translated AI estimates. Within literary themes, translated Gutenberg texts also had higher mean estimates than translated GPT-4o texts in both languages, and than translated GPT-5 texts in German (Supplementary Information).
+Machine-translated human prose had a higher median information rate than machine-translated AI prose in both target languages (Fig.~\ref{fig:rates}g). The respective medians in French were 1.375 and 1.068 bits per character; in German they were 0.954 and 0.853. The differences were 0.307 (95\% CI, 0.137--0.399) and 0.101 (0.055--0.167). These estimates average the two repetitions of passage selection. Published translations occupied an intermediate range: their medians of 1.046 in French and 0.859 in German were close to the corresponding machine-translated AI estimates. Within literary themes, translated Gutenberg texts also had higher mean estimates than translated GPT-4o texts in both languages, and than translated GPT-5 texts in German (Supplementary Information).
 
-The two target languages differ in the direction of the overall translation shift. The median paired French-to-English ratio was 1.116 for machine translations of human prose and 1.122 for translations of AI prose; the corresponding German ratios were 0.836 and 0.921. Despite these different average shifts, the ratios covary across languages when the same source passages are translated into both. Pearson correlations, averaged across passage repetitions, were 0.471 (95\% CI, 0.288--0.646) for human prose and 0.387 (0.251--0.520) for AI prose; across all source texts the correlation was 0.401 (0.279--0.511; Fig.~\ref{fig:rates}e). The ratios share the English reference, and characterize the concordance of the relative translation effects. Published translations and directly composed French and German texts provide additional comparisons (Supplementary Table~\ref{tab:languages}). The direct-composition experiment does not exhibit the same consistent Q02 ordering as the machine-translated populations, distinguishing the effects of composition from those of translation.
+The two target languages differ in the direction of the overall translation shift. The median paired French-to-English ratio was 1.116 for machine translations of human prose and 1.122 for translations of AI prose; the corresponding German ratios were 0.836 and 0.921. Despite these different average shifts, the ratios covary positively across languages for the same source passages (Supplementary Information, cross-language concordance). Published translations and directly composed French and German texts provide additional comparisons (Supplementary Table~\ref{tab:languages}). The direct-composition experiment does not exhibit the same consistent Q02 ordering as the machine-translated populations, distinguishing the effects of composition from those of translation.
 
-\begin{figure}[!htbp]\centering
+\begin{figure}[!p]
+\centering
+\captionsetup{font=footnotesize,skip=4pt}
 \begingroup\sffamily\sansmath
 \begin{tikzpicture}
-\heading{0}{10.52}{a}{Pooled rates}
-\heading{7.0}{10.52}{b}{Source-specific rates}
-\begin{axis}[paper,at={(1.05cm,5.95cm)},width=5.15cm,height=4.25cm,xmin=0,xmax=2.5,ymin=0,ymax=24,xtick={0,1,2},ytick={0,10,20},xlabel={Q02 (bits/char.)},ylabel={Documents (\%)},ymajorgrids,legend style={at={(.98,.98)},anchor=north east,font=\fontsize{7.5}{8}\selectfont\bfseries}]
+
+\heading{0}{15.53}{a}{Pooled Q02 rates}
+\heading{7.25}{15.53}{b}{Source-specific Q02 rates}
+\begin{axis}[paper,at={(1.0cm,12.02cm)},width=5.65cm,height=3.25cm,xmin=0,xmax=2.5,ymin=0,ymax=24,xtick={0,1,2},ytick={0,10,20},ylabel={Documents (\%)},ymajorgrids,legend style={at={(.98,.98)},anchor=north east,font=\fontsize{7.5}{8}\selectfont\bfseries}]
 \addplot[teal,fill=tealsoft,fill opacity=.3,line width=1.15pt,const plot] table[x=x,y=human,col sep=comma]{\figdata/hist.csv} \closedcycle;\addlegendentry{Human ($n=5{,}193$)}
 \addplot[ink!80,fill=ink!30,fill opacity=.3,line width=1.15pt,const plot] table[x=x,y=ai,col sep=comma]{\figdata/hist.csv} \closedcycle;\addlegendentry{AI ($n=2{,}785$)}
 \end{axis}
-\begin{axis}[paper,at={(9.25cm,5.95cm)},width=6.85cm,height=4.25cm,xmin=.2,xmax=2.4,xtick={.5,1,1.5,2},ymin=-.55,ymax=11.55,y dir=reverse,ytick={0,...,11},yticklabels={Gutenberg,{Gutenberg (old)},arXiv,US PD,GPT-3.5,{GPT-4 (old)},GPT-4 API,{GPT-4o (old)},GPT-4o API,Claude 4,Gemini 2.5,GPT-5},yticklabel style={font=\fontsize{7.6}{8}\selectfont\bfseries},xlabel={Q02 (bits/char.)},xmajorgrids]
+\begin{axis}[paper,at={(9.25cm,12.02cm)},width=6.85cm,height=3.25cm,xmin=.2,xmax=2.4,xtick={.5,1,1.5,2},ymin=-.55,ymax=11.55,y dir=reverse,ytick={0,...,11},yticklabels={Gutenberg,{Gutenberg (old)},arXiv,US PD,GPT-3.5,{GPT-4 (old)},GPT-4 API,{GPT-4o (old)},GPT-4o API,Claude 4,Gemini 2.5,GPT-5},yticklabel style={font=\fontsize{7.6}{8}\selectfont\bfseries},xmajorgrids]
 \hi{teal}{\figdata/archive_human.csv}\hi{orange}{\figdata/archive_ai.csv}
 \draw[slate!85,densely dashed] (axis cs:.2,3.5)--(axis cs:2.4,3.5);
 \end{axis}
-\heading{0}{4.65}{c}{Classification}
-\heading{6.25}{4.65}{d}{Translation (Q02)}
-\heading{12.0}{4.65}{e}{Concordance}
-\begin{axis}[aucforest,at={(2.05cm,.65cm)},width=3.00cm,height=3.65cm,ymin=-.5,ymax=7.5,ytick={0,...,7},yticklabels={Pooled,Q02,Raw NERO,Full NERO,Binoculars,{GPT-5 held out},Raw NERO,Binoculars},yticklabel style={font=\fontsize{7.7}{8}\selectfont\bfseries},xlabel={AUC}]
+\heading{0}{11.38}{c}{Gutenberg genres and topics}
+\heading{8.15}{11.38}{d}{Genre-matched rates}
+\begin{axis}[paper,at={(3.03cm,4.25cm)},width=4.05cm,height=6.65cm,
+xmin=.45,xmax=1.8,xtick={.5,1,1.5},ymin=-.55,ymax=25.55,y dir=reverse,
+ytick={0,...,25},yticklabels={War stories,Poetry,Sea stories,Satire,Short stories,Science fiction,Humorous stories,Psychological fiction,Historical fiction,Adventure stories,Western stories,Love stories,Domestic fiction,Fantasy fiction,Detective/mystery,Bildungsromans,Fairy tales,Comedy plays,Tragedies,Drama,Juvenile fiction,Language/literary studies,History/biography,Society/social science,Science/technology,Politics/law/economy},yticklabel style={font=\fontsize{7.1}{7.5}\selectfont\bfseries},
+xlabel={Q02 (bits/char.)},xmajorgrids,ymajorgrids=false,clip=false]
+\draw[slate,densely dashed,line width=.8pt] (axis cs:1.167988,-.55)--(axis cs:1.167988,25.55);
+\draw[slate,densely dashed,line width=.65pt] (axis cs:.45,20.5)--(axis cs:1.8,20.5);
+\hi{teal}{\topicdata/gutenberg_detailed_topics.csv}
+\addplot[only marks,mark=none,draw=none,point meta=explicit,nodes near coords={\pgfmathprintnumber[fixed,precision=0]{\pgfplotspointmeta}},nodes near coords style={anchor=west,font=\fontsize{7}{7.4}\selectfont\bfseries,text=ink,inner sep=0pt}] table[x expr=1.84,y=y,meta=n,col sep=comma]{\topicdata/gutenberg_detailed_topics.csv};
+\node[font=\fontsize{7.2}{7.5}\selectfont\bfseries,anchor=west,inner sep=0pt] at (axis cs:1.84,-.95) {$n$};
+\end{axis}
+\begin{axis}[paper,at={(8.98cm,8.2cm)},width=7.12cm,height=2.28cm,
+xmin=-.52,xmax=1.52,ymin=.4,ymax=1.6,ytick={.4,.8,1.2,1.6},
+xtick={0,1},xticklabels={Romance (105/22),Fantasy (70/23)},
+xticklabel style={font=\fontsize{7.1}{7.6}\selectfont\bfseries},
+ylabel={Q02 (bits/char.)},xmajorgrids=false,ymajorgrids,
+legend style={at={(.5,1.025)},anchor=south,legend columns=5,font=\fontsize{6.8}{7.2}\selectfont\bfseries,column sep=1pt,row sep=1pt}]
+\newcommand{\genrepoint}[4]{\addplot[only marks,mark=#2,mark size=2pt,#1,mark options={solid,draw=#1,fill=#1},error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={line width=1.1pt}] table[x=x,y=median,y error minus expr=\thisrow{median}-\thisrow{p25},y error plus expr=\thisrow{p75}-\thisrow{median},col sep=comma]{\topicdata/genre_#3.csv};\addlegendentry{#4}}
+\genrepoint{teal}{*}{Gutenberg}{Gutenberg}
+\genrepoint{ink!50}{square*}{gpt4o_api}{GPT-4o}
+\genrepoint{ink!65}{triangle*}{gemini}{Gemini}
+\genrepoint{ink!65}{diamond*}{claude}{Claude}
+\genrepoint{ink}{*}{gpt5}{GPT-5}
+\end{axis}
+\heading{8.15}{7.40}{e}{Chronology}
+\begin{axis}[paper,at={(8.97cm,4.25cm)},width=2.52cm,height=2.34cm,
+xmin=1738,xmax=1933,ymin=.2,ymax=1.8,ytick={.2,.6,1,1.4,1.8},
+xtick={1750,1850,1920},xticklabel style={font=\fontsize{7}{7.5}\selectfont\bfseries,/pgf/number format/1000 sep={}},
+xlabel={Publication},xlabel style={font=\fontsize{7.3}{7.7}\selectfont\bfseries},
+title={Gutenberg (319)},title style={font=\fontsize{7.5}{8}\selectfont\bfseries},ymajorgrids]
+\addplot[only marks,teal,mark=*,mark size=.65pt,opacity=.28] table[x=year,y=q02,col sep=comma]{\topicdata/time_gutenberg_points.csv};
+\addplot[name path=glo,draw=none] table[x=x,y=p25,col sep=comma]{\topicdata/time_gutenberg_decade.csv};
+\addplot[name path=ghi,draw=none] table[x=x,y=p75,col sep=comma]{\topicdata/time_gutenberg_decade.csv};
+\addplot[tealsoft,fill opacity=.4,draw=none] fill between[of=glo and ghi];
+\addplot[slate,densely dashed,line width=.8pt] table[x=x,y=median,col sep=comma]{\topicdata/time_gutenberg_sensitivity.csv};
+\addplot[teal,mark=*,mark size=1.4pt,line width=1.2pt] table[x=x,y=median,col sep=comma]{\topicdata/time_gutenberg_decade.csv};
+\end{axis}
+\begin{axis}[paper,at={(11.66cm,4.25cm)},width=2.03cm,height=2.34cm,
+xmin=1989,xmax=2028,ymin=.2,ymax=1.8,ytick={.2,.6,1,1.4,1.8},yticklabels=\empty,
+xtick={1995,2020},xticklabel style={font=\fontsize{7}{7.5}\selectfont\bfseries,/pgf/number format/1000 sep={}},
+xlabel={Submission},xlabel style={font=\fontsize{7.3}{7.7}\selectfont\bfseries},
+title={arXiv (477)},title style={font=\fontsize{7.5}{8}\selectfont\bfseries},ymajorgrids]
+\addplot[name path=alo,draw=none] table[x=x,y=p25,col sep=comma]{\topicdata/time_arxiv.csv};
+\addplot[name path=ahi,draw=none] table[x=x,y=p75,col sep=comma]{\topicdata/time_arxiv.csv};
+\addplot[tealsoft,fill opacity=.4,draw=none] fill between[of=alo and ahi];
+\addplot[teal!80!black,mark=*,mark size=1.4pt,line width=1.2pt] table[x=x,y=median,col sep=comma]{\topicdata/time_arxiv.csv};
+\addplot[only marks,mark=o,teal!80!black,mark size=1.4pt] table[x=x,y=median,col sep=comma]{\topicdata/time_arxiv_sparse.csv};
+\end{axis}
+\begin{axis}[paper,at={(13.86cm,4.25cm)},width=2.24cm,height=2.34cm,
+xmin=2022.68,xmax=2025.9,ymin=.2,ymax=1.8,ytick={.2,.6,1,1.4,1.8},yticklabels=\empty,
+xtick={2023,2024,2025},xticklabel style={font=\fontsize{7}{7.5}\selectfont\bfseries,/pgf/number format/1000 sep={}},
+xlabel={Model release},xlabel style={font=\fontsize{7.3}{7.7}\selectfont\bfseries},
+title={AI (2,679)},title style={font=\fontsize{7.5}{8}\selectfont\bfseries},ymajorgrids]
+\draw[slate,densely dashed] (axis cs:2022.68,1.1380348)--(axis cs:2025.9,1.1380348);
+\addplot[only marks,mark=*,mark size=1.65pt,ink,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={line width=1pt}] table[x=x,y=median,y error minus expr=\thisrow{median}-\thisrow{p25},y error plus expr=\thisrow{p75}-\thisrow{median},col sep=comma]{\topicdata/time_ai.csv};
+\addplot[only marks,mark=o,mark size=1.65pt,ink,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={line width=1pt}] table[x=x,y=median,y error minus expr=\thisrow{median}-\thisrow{p25},y error plus expr=\thisrow{p75}-\thisrow{median},col sep=comma]{\topicdata/time_ai_legacy.csv};
+\node[font=\fontsize{7}{7.4}\selectfont\bfseries,anchor=south east,inner sep=1pt] at (axis cs:2025.84,1.28) {GPT-5};
+\end{axis}
+\heading{0}{3.09}{f}{Classification}
+\heading{8.15}{3.09}{g}{Translation (Q02)}
+\begin{axis}[aucforest,at={(2.12cm,0.25cm)},width=4.62cm,height=2.58cm,ymin=-.5,ymax=7.5,ytick={0,...,7},yticklabels={Pooled,Q02,Raw NERO,Full NERO,Binoculars,{GPT-5 held out},Raw NERO,Binoculars},yticklabel style={font=\fontsize{7.7}{8}\selectfont\bfseries},xlabel={AUC}]
 \draw[slate,densely dashed] (axis cs:.48,4.5)--(axis cs:1.02,4.5);
 \IfFileExists{\figdata/pooled_ci.csv}{\forestci{\figdata/pooled_ci.csv}{1}}{\forestpoints{\figdata/pooled.csv}{1}}
 \forestci{\figdata/logo.csv}{6}
 \end{axis}
-\begin{axis}[paper,at={(7.15cm,.65cm)},width=4.15cm,height=3.65cm,xmin=-.55,xmax=1.55,ymin=0,ymax=1.6,ytick={0,.4,.8,1.2,1.6},xtick={0,1},xticklabels={French,German},ymajorgrids,xmajorgrids=false]
-\addplot[ybar,area legend,bar shift=0pt,bar width=10pt,fill=tealsoft,draw=teal,line width=.9pt,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={ink,line width=1pt}] table[x expr=\thisrow{x}-.26,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{\figdata/published.csv};
-\addplot[ybar,area legend,bar shift=0pt,bar width=10pt,fill=teal,draw=teal,line width=.9pt,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={ink,line width=1pt}] table[x=x,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{\figdata/human_mt.csv};
-\addplot[ybar,area legend,bar shift=0pt,bar width=10pt,fill=orange,draw=orange,line width=.9pt,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={ink,line width=1pt}] table[x expr=\thisrow{x}+.26,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{\figdata/ai_mt.csv};
-\end{axis}
-\begin{axis}[paper,at={(13.05cm,.65cm)},width=3.05cm,height=3.65cm,xmin=-.5,xmax=2.5,ymin=0,ymax=.8,ytick={0,.2,.4,.6,.8},xtick={0,1,2},xticklabels={Human,AI,All},ylabel={Pearson $r$},ymajorgrids]
-\addplot[only marks,mark=*,mark size=3pt,teal,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={line width=1.3pt}] table[x=x,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{\figdata/corr_human.csv};
-\addplot[only marks,mark=*,mark size=3pt,orange,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={line width=1.3pt}] table[x=x,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{\figdata/corr_ai.csv};
-\addplot[only marks,mark=*,mark size=3pt,ink,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={line width=1.3pt}] table[x=x,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{\figdata/corr_all.csv};
+\begin{axis}[paper,at={(8.85cm,0.25cm)},width=7.25cm,height=2.17cm,xmin=-.55,xmax=1.55,ymin=.65,ymax=1.5,ytick={.7,.9,1.1,1.3,1.5},xtick={0,1},xticklabels={French,German},ymajorgrids,xmajorgrids=false,legend style={at={(.5,1.015)},anchor=south,font=\fontsize{7}{7.5}\selectfont\bfseries,legend columns=3}]
+\addplot[only marks,mark=*,mark size=2.4pt,mark options={fill=tealsoft,draw=teal,line width=.9pt},teal,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={ink,line width=1pt}] table[x expr=\thisrow{x}-.26,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{\figdata/published.csv};\addlegendentry{Published human}
+\addplot[only marks,mark=square*,mark size=2.4pt,teal,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={ink,line width=1pt}] table[x=x,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{\figdata/human_mt.csv};\addlegendentry{Human-origin MT}
+\addplot[only marks,mark=triangle*,mark size=2.7pt,ink,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={ink,line width=1pt}] table[x expr=\thisrow{x}+.26,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{\figdata/ai_mt.csv};\addlegendentry{AI-origin MT}
 \end{axis}
 \end{tikzpicture}
 \endgroup
-\caption{\textbf{Information rate and predictive structure in human and machine-generated prose.}
-(a) Q02 distributions (0.1-bit bins; 5,193 human and 2,785 AI texts). (b) Source medians, interquartile ranges (thick) and 5th--95th percentiles (thin); earlier collections are marked old (old Gutenberg, $n=1$). (c) Pooled group-disjoint out-of-fold AUCs ($n=7,604$) and GPT-5-held-out AUCs ($n=5,275$). (d) Q02 (bits per character) for published human translations (light teal), machine-translated human (teal) and machine-translated AI (charcoal); bars average repetition-specific medians. (e) Pearson correlations of paired French-to-English and German-to-English Q02 ratios, averaged over repetitions. Intervals in c--e, where shown, are 95\% percentile bootstrap confidence intervals, resampling connected groups or source pairs jointly over repetitions.}
+\caption{\textbf{Information rates and predictive structure of human and machine-generated prose.}
+(a) Pooled Q02 distributions (bits per normalized character; 0.1-bit bins). (b,c) Source-specific and Gutenberg genre/topic medians, interquartile ranges (thick) and 5th--95th percentiles (thin); dashed reference in c is the metadata-matched Gutenberg median. Old Gutenberg has one observation. (d) Genre-aligned medians and interquartile ranges; counts are Gutenberg books/shared prompts per AI model. (e) Q02 by original publication (319 works; dots and decade medians/interquartile ranges for $n\geq10$; dashed sensitivity curve), arXiv submission (477; five-year bins, last partial) and model first release (2,679; open symbols: earlier collections; dashed Gutenberg median). Time axes are distinct. (f) Pooled and GPT-5-held-out AUCs ($n=7,604$ and $5,275$). (g) Translation medians averaged over repetitions. Intervals in f--g where shown are group-/pair-bootstrap 95\% confidence intervals.}
 \label{fig:rates}
 \end{figure}
 
 \section{Discussion}
 An information rate describes the exponential growth of the typical-sequence repertoire of a stationary ergodic source, whereas its predictive organization describes the dependencies underlying that rate. The polar atlases (Fig.~\ref{fig:atlas}) provide a finite-sample view of the repertoire from which predictive contexts are drawn; the synthetic parity experiments (Supplementary Fig.~\ref{fig:calibration}) isolate the distinction between rate and dependence: separating the symbols participating in a parity constraint leaves the rate unchanged, yet alters the context necessary to recover it. Synchronization provides a route to estimating the common rate from sequences with different patterns of dependence.
 
-For natural language, the lower-envelope principle connects predictive-state reconstruction with scalar rate estimation. The rate estimates across human and model-generated English prose exhibit a population-level difference, with considerable overlap for recent models. For a 27-symbol alphabet, the balanced Gutenberg fiction and nonfiction medians correspond to estimated redundancies of approximately 74\%. These are close to the scale established by Shannon's reader experiments \citep{Shannon1951}, despite using a reconstruction procedure based on recurrences rather than human linguistic knowledge. The typical-repertoire interpretation (Eq.~\ref{eq:ratio}) explains why differences at this scale are meaningful for information carried by sequences. The finite-sample estimates refer to the normalized text and sampled writing conditions, not to semantic diversity or the description length of the generator itself.
+For natural language, the lower-envelope principle connects predictive-state reconstruction with scalar rate estimation. The rate estimates across human and model-generated English prose exhibit a population-level difference, with considerable overlap for recent models. The variation among literary genres is substantial, yet the proximity of GPT-5 to human rates remains visible within romance and fantasy. Chronological stratification provides a complementary view: the dated Gutenberg subset exhibits little secular drift compared with differences among AI model cohorts. Neither comparison removes all variation in source composition or generation conditions. For a 27-symbol alphabet, the balanced Gutenberg fiction and nonfiction medians correspond to estimated redundancies of approximately 74\%. These are close to the scale established by Shannon's reader experiments \citep{Shannon1951}, despite using a reconstruction procedure based on recurrences rather than human linguistic knowledge. The typical-repertoire interpretation (Eq.~\ref{eq:ratio}) explains why differences at this scale are meaningful for information carried by sequences. The finite-sample estimates refer to the normalized text and sampled writing conditions, not to semantic diversity or the description length of the generator itself.
 
 A central finding is the additional information retained by the reconstruction profiles. The near-complete separation of human and model outputs in the pooled classifier evaluation is achieved without a trained language model as an input. The targeted GPT-5 transfer experiment identifies predictive distinctions even when this model is absent from training. The scalar Q02 estimate and the full profile play different roles: one summarizes the amount of predictive uncertainty, while the other retains the dependence of the reconstruction on the contexts and occurrence thresholds used to resolve that uncertainty. Similarity in the former is not equivalent to similarity in the latter.
 
@@ -322,6 +383,8 @@ Text was lowercased, reduced to the letters a--z and spaces, and repeated whites
 
 \subsection{Document selection and evaluation}
 The archive comprises the previously assembled corpus of 8,357 eligible documents from human collections and six model families. Available source texts were recovered and scored with the common all-letter procedure. Source counts and strict score coverage are given in Supplementary Table~\ref{tab:coverage}. The balanced English analysis uses eight source strata with 30 texts each.
+
+For genre comparisons we joined Gutenberg document identifiers to catalog subjects and AI text identifiers to archived generation prompts. We compared independent literary genre memberships with AI cohorts sharing the same prompts, restricting the main crosswalk to genres with at least ten common prompts. For chronology we linked Gutenberg identifiers to corroborated historical bibliographic dates \citep{GutenbergAtlas,GutenbergCorpusDates}, extracted initial submission years from arXiv identifiers and indexed AI cohorts by model-family first release dates. These descriptive comparisons use equal-length passages and the strict Q02 protocol; detailed eligibility and date corroboration are given in Supplementary Information.
 
 We use the all-letter profiles as a representation to assess discriminative information beyond the scalar rate. The raw feature vector includes 1,066 letter-by-cutoff values, 26 letter medians and 61 aggregate/rank features (1,153 total). The expanded vector includes additional per-profile distribution, shape, threshold and zero/unavailable-value summaries (5,599 features total). Unavailable or zero rate entries in the raw vectors are treated as missing. Direct document length, occurrence-support counts, cohort identities, compression scores and Binoculars scores are not features. Model-generated text is the positive class.
 
@@ -504,9 +567,9 @@ Adding fair and biased independent sources gave five controls with 100 paths eac
 Across evaluated lengths, the longer starting-word rule reduced mean absolute error on scored blocks (Supplementary Fig.~\ref{fig:calibration}c). At one million symbols, the corresponding mean absolute errors were 0.021 and 0.031 bits per symbol for the ten- and five-symbol rules, versus 0.132 and 0.139 for gzip and XZ on the same scored blocks.
 
 \subsection*{From informative contexts to the lower envelope}
-The binary benchmarks demonstrate how informative starting words improve rate estimation. Natural language offers analogous opportunities through recurring orthographic constraints. Across 50 English passages, 3,543 of 3,700 occurrences of \texttt{q} were followed by \texttt{u} (95.8\%); outside arXiv this was 2,967 of 2,971 (99.87\%). The reduction in marginal entropy extends beyond the immediate successor. At offsets 1, 2, 4 and 8, the median entropies were 0.00, 1.50, 2.62 and 3.62 bits, versus 3.83, 3.82, 3.83 and 3.81 for equal-count random controls (Supplementary Fig.~\ref{fig:calibration}e).
+The binary benchmarks demonstrate how informative starting words improve rate estimation. Natural language offers analogous opportunities through recurring orthographic constraints. Across 50 English passages, 3,543 of 3,700 occurrences of \texttt{q} were followed by \texttt{u} (95.8\%); outside arXiv this was 2,967 of 2,971 (99.87\%). The reduction in marginal entropy extends beyond the immediate successor. At offsets 1, 2, 4 and 8, the median entropies were 0.00, 1.50, 2.62 and 3.62 bits, versus 3.83, 3.82, 3.83 and 3.81 for equal-count random controls (Supplementary Fig.~\ref{fig:calibration}f).
 
-An informative letter need not give the best reconstruction in every document. In a balanced 240-text analysis of all 26 starting letters, \texttt{q} produced the lowest estimate in 159 texts, \texttt{j} in 66 and \texttt{z} in eight (Supplementary Fig.~\ref{fig:calibration}d). Rather than specify a single letter for each language, we use a lower-tail summary of the reconstructed rates. Let $Z_w$ be a past-measurable predictive representation associated with the word $w$, and $S_t$ a predictively sufficient state. The entropy of the corresponding stationary conditional distribution satisfies
+An informative letter need not give the best reconstruction in every document. In a balanced 240-text analysis of all 26 starting letters, \texttt{q} produced the lowest estimate in 159 texts, \texttt{j} in 66 and \texttt{z} in eight (Supplementary Fig.~\ref{fig:calibration}e). Rather than specify a single letter for each language, we use a lower-tail summary of the reconstructed rates. Let $Z_w$ be a past-measurable predictive representation associated with the word $w$, and $S_t$ a predictively sufficient state. The entropy of the corresponding stationary conditional distribution satisfies
 \begin{equation}
  R_w=H(X_{t+1}\mid Z_w)
  =h+I(X_{t+1};S_t\mid Z_w).
@@ -519,48 +582,55 @@ Thus unresolved predictive information contributes a nonnegative term to the pop
 \centering
 \begingroup\sffamily\sansmath
 \begin{tikzpicture}
-\heading{0}{9.02}{a}{Known rates}
-\heading{6.85}{9.02}{b}{Recovery}
-\heading{11.95}{9.02}{c}{Error}
-\begin{axis}[paper,at={(2.05cm,5.35cm)},width=4.1cm,height=3.35cm,xmin=.595,xmax=1.055,xtick={.6,.8,1},ymin=-.55,ymax=4.55,y dir=reverse,ytick={0,...,4},yticklabels={Fair IID,Biased IID,Markov,Adj. XOR,Interl. XOR},xlabel={Bits/symbol},xmajorgrids]
+% Shared calibration key, for a--d.
+\draw[ink,line width=1pt] (1.10,8.94)--(1.10,9.18);
+\node[anchor=west,font=\fontsize{7.7}{8}\selectfont\bfseries,inner sep=1pt] at (1.26,9.06) {Known rate};
+\draw[teal,line width=1.65pt] (3.75,9.06)--(4.23,9.06);\fill[teal] (3.99,9.06) circle (2pt);
+\node[anchor=west,font=\fontsize{7.7}{8}\selectfont\bfseries,inner sep=1pt] at (4.32,9.06) {NERO ($\leq10$)};
+\draw[slate,line width=1.35pt] (7.12,9.06)--(7.60,9.06);\fill[slate] (7.29,8.99) rectangle (7.43,9.13);
+\node[anchor=west,font=\fontsize{7.7}{8}\selectfont\bfseries,inner sep=1pt] at (7.69,9.06) {NERO ($\leq5$)};
+\draw[ink,dashed,line width=1.35pt] (10.35,9.06)--(10.83,9.06);\fill[ink] (10.59,9.15)--(10.51,9.00)--(10.67,9.00)--cycle;
+\node[anchor=west,font=\fontsize{7.7}{8}\selectfont\bfseries,inner sep=1pt] at (10.92,9.06) {gzip};
+\draw[ink!65,densely dotted,line width=1.35pt] (12.52,9.06)--(13.00,9.06);\draw[ink!65,fill=white] (12.76,9.15)--(12.84,9.06)--(12.76,8.97)--(12.68,9.06)--cycle;
+\node[anchor=west,font=\fontsize{7.7}{8}\selectfont\bfseries,inner sep=1pt] at (13.09,9.06) {XZ};
+\heading{0}{8.48}{a}{Known rates}
+\heading{6.53}{8.48}{b}{Recovery}
+\heading{11.69}{8.48}{c}{Error}
+\begin{axis}[paper,at={(1.95cm,5.1cm)},width=4.0cm,height=3.05cm,xmin=.595,xmax=1.055,xtick={.6,.8,1},ymin=-.55,ymax=4.55,y dir=reverse,ytick={0,...,4},yticklabels={Fair IID,Biased IID,Markov,Adj. XOR,Interl. XOR},xlabel={Bits/symbol},xmajorgrids]
 \addplot[ink,only marks,mark=|,mark size=7pt,line width=1pt] table[x=target,y=x,col sep=comma]{\figdata/rates.csv};
 \addplot[nlong,only marks] table[x=n10,y expr=\thisrow{x}-.24,col sep=comma]{\figdata/rates.csv};
 \addplot[nshort,only marks] table[x=n5,y expr=\thisrow{x}-.08,col sep=comma]{\figdata/rates.csv};
 \addplot[gzip,only marks] table[x=gz,y expr=\thisrow{x}+.08,col sep=comma]{\figdata/rates.csv};
 \addplot[xzip,only marks] table[x=xz,y expr=\thisrow{x}+.24,col sep=comma]{\figdata/rates.csv};
 \end{axis}
-\begin{axis}[xmode=log,calaxis,at={(7.75cm,5.35cm)},width=3.45cm,height=3.35cm,ymin=0,ymax=105,ytick={0,50,100},ylabel={Recovered (\%)}]
+\begin{axis}[xmode=log,calaxis,at={(7.48cm,5.1cm)},width=3.62cm,height=3.05cm,ymin=0,ymax=105,ytick={0,50,100},ylabel={Recovered (\%)}]
 \calcurves{hit}
 \end{axis}
-\begin{axis}[xmode=log,calaxis,at={(12.65cm,5.35cm)},width=3.45cm,height=3.35cm,ymin=0,ymax=.21,ytick={0,.1,.2},ylabel={MAE (bits/symbol)},scaled y ticks=false]
+\begin{axis}[xmode=log,calaxis,at={(12.64cm,5.1cm)},width=3.46cm,height=3.05cm,ymin=0,ymax=.21,ytick={0,.1,.2},ylabel={MAE (bits/symbol)},scaled y ticks=false]
 \calcurves{mae}
 \end{axis}
-\heading{0}{4.05}{d}{Lowest-rate anchor}
-\heading{5.35}{4.05}{e}{Predictability beyond \texttt{q}}
-\begin{axis}[paper,at={(1.05cm,.65cm)},width=3.65cm,height=3.1cm,ymin=0,ymax=185,xmin=-.5,xmax=3.5,xtick={0,...,3},xticklabels={q,j,z,Other},ytick={0,80,160},ylabel={Documents},ymajorgrids,ybar,bar width=13pt,nodes near coords,nodes near coords style={font=\fontsize{7.5}{8}\selectfont\bfseries,text=ink}]
+\heading{0}{4.03}{d}{Anchor support}
+\heading{5.57}{4.03}{e}{Lowest-rate anchor}
+\heading{10.35}{4.03}{f}{Beyond \texttt{q}}
+\begin{axis}[xmode=log,calaxis,at={(1.15cm,.60cm)},width=4.10cm,height=2.8cm,
+ymin=90,ymax=101,ytick={90,95,100},ylabel={Scored (\%)}]
+\addplot[nlong] table[x=k,y expr=100*\thisrow{n10scored}/500,col sep=comma]{\figdata/curves.csv};
+\addplot[nshort] table[x=k,y expr=100*\thisrow{n5scored}/500,col sep=comma]{\figdata/curves.csv};
+\addplot[gzip,mark=none] table[x=k,y expr=100*\thisrow{gzscored}/500,col sep=comma]{\figdata/curves.csv};
+\end{axis}
+\begin{axis}[paper,at={(6.43cm,0.6cm)},width=3.35cm,height=2.8cm,ymin=0,ymax=185,xmin=-.5,xmax=3.5,xtick={0,...,3},xticklabels={q,j,z,Other},ytick={0,80,160},ylabel={Documents},ymajorgrids,ybar,bar width=11pt,nodes near coords,nodes near coords style={font=\fontsize{7.5}{8}\selectfont\bfseries,text=ink}]
 \addplot[draw=none,fill=ink!78,bar shift=0pt] table[x=x,y=count,col sep=comma]{\figdata/rank1.csv};
 \end{axis}
-\begin{axis}[paper,at={(6.25cm,.65cm)},width=5.55cm,height=3.1cm,xmin=.7,xmax=8.3,ymin=0,ymax=4.35,xtick={1,2,4,6,8},ytick={0,2,4},ylabel={Marginal entropy (bits)},xlabel={Character offset},ymajorgrids,legend style={at={(.98,.05)},anchor=south east,font=\fontsize{7.5}{8}\selectfont\bfseries}]
+\begin{axis}[paper,at={(11.32cm,0.6cm)},width=4.78cm,height=2.8cm,xmin=.7,xmax=8.3,ymin=0,ymax=4.35,xtick={1,2,4,6,8},ytick={0,2,4},ylabel={Entropy (bits)},xlabel={Character offset},ymajorgrids,legend style={at={(.98,.05)},anchor=south east,font=\fontsize{7.5}{8}\selectfont\bfseries}]
 \addplot[name path=qlo,draw=none,forget plot] table[x=offset,y=q25,col sep=comma]{\figdata/offsets.csv};\addplot[name path=qhi,draw=none,forget plot] table[x=offset,y=q75,col sep=comma]{\figdata/offsets.csv};\addplot[teal!15,forget plot] fill between[of=qlo and qhi];
 \addplot[name path=rlo,draw=none,forget plot] table[x=offset,y=r25,col sep=comma]{\figdata/offsets.csv};\addplot[name path=rhi,draw=none,forget plot] table[x=offset,y=r75,col sep=comma]{\figdata/offsets.csv};\addplot[slate!18,forget plot] fill between[of=rlo and rhi];
 \addplot[nlong] table[x=offset,y=q50,col sep=comma]{\figdata/offsets.csv};\addlegendentry{After \texttt{q}}
 \addplot[ink!60,dashed,mark=square*,mark size=1.5pt,line width=1pt] table[x=offset,y=r50,col sep=comma]{\figdata/offsets.csv};\addlegendentry{Random anchors}
 \end{axis}
-\node[anchor=west,font=\fontsize{8}{9}\selectfont\bfseries] at (12.45,3.6) {Calibration key};
-\draw[ink,line width=1pt] (12.62,3.03)--(12.62,3.27);
-\node[anchor=west,font=\fontsize{8}{9}\selectfont] at (12.95,3.15) {Known rate};
-\draw[teal,line width=1.65pt] (12.42,2.67)--(12.82,2.67);\fill[teal] (12.62,2.67) circle (2pt);
-\node[anchor=west,font=\fontsize{8}{9}\selectfont] at (12.95,2.67) {NERO ($\leq10$)};
-\draw[slate,line width=1.35pt] (12.42,2.19)--(12.82,2.19);\fill[slate] (12.55,2.12) rectangle (12.69,2.26);
-\node[anchor=west,font=\fontsize{8}{9}\selectfont] at (12.95,2.19) {NERO ($\leq5$)};
-\draw[ink,dashed,line width=1.35pt] (12.42,1.71)--(12.82,1.71);\fill[ink] (12.62,1.8)--(12.54,1.65)--(12.70,1.65)--cycle;
-\node[anchor=west,font=\fontsize{8}{9}\selectfont] at (12.95,1.71) {gzip};
-\draw[ink!65,densely dotted,line width=1.35pt] (12.42,1.23)--(12.82,1.23);\draw[ink!65,fill=white] (12.62,1.32)--(12.69,1.23)--(12.62,1.14)--(12.55,1.23)--cycle;
-\node[anchor=west,font=\fontsize{8}{9}\selectfont] at (12.95,1.23) {XZ};
 \end{tikzpicture}
 \endgroup
-\caption{\textbf{Entropy-rate reconstruction and informative contexts.}
-(a) Analytical rates (black lines) and median estimates from five binary sources. NERO labels denote the maximum starting-word length in the adaptive-anchor experiment; gzip and XZ operate on bit-packed blocks. (b) Fraction of 500 blocks per length recovered within 0.05 bits per symbol, including unsupported estimates as misses. (c) Mean absolute error over scored blocks. (d) Lowest-rate letter in the 240-text balanced English analysis. (e) Median marginal entropy at successive character offsets after \texttt{q} and after random non-\texttt{q} anchors in a separate 50-text diagnostic; shading denotes interquartile ranges.}
+\caption{\textbf{Known-rate reconstruction and informative starting contexts.}
+(a) Analytical rates (black lines) and median estimates at one million symbols for five binary sources. NERO labels denote the maximum adaptive starting-word length; gzip and XZ operate on bit-packed blocks. (b) Percentage of 500 blocks per length recovered within 0.05 bits/symbol, including unsupported estimates as misses. (c) Mean absolute error over scored blocks. (d) Percentage of evaluation blocks with supported estimates; both compressors score every block (coincident dashed line). (e) Lowest-rate letter in the balanced 240-text English analysis. (f) Median empirical marginal entropy at successive offsets after \texttt{q} and after equal-count random non-\texttt{q} anchors in a separate 50-text diagnostic; shading is the interquartile range.}
 \label{fig:calibration}
 \end{figure}
 
@@ -573,6 +643,17 @@ The atlas is an exploratory, equal-size corpus visualization. Genre, formatting,
 
 \subsection*{Passage selection and profile aggregation}
 For the primary archive analysis, a contiguous pseudorandom window of up to 80,000 normalized symbols was selected per document (seed 20261211); shorter usable documents were evaluated in full. The search depth was 200,000, with all 41 cutoffs evaluated for all 26 letters on the same selected sequence. Of the original 8,357 eligible records, 183 raw texts were unavailable and seven normalized to empty strings; 8,167 were scored. Among these, 7,978 had positive finite summaries for all 26 letters, with 189 incomplete profiles. Restricting to 80,000-symbol passages gave 7,132 strict documents, including 4,453 human and 2,679 AI texts; the Q02 AUC was 0.845. The 846 shorter strict documents gave AUC 0.734. The balanced analysis of 240 documents used standardized 80,000-symbol passages. The 50-text English diagnostic used 80,000-symbol prefixes. We retain fixed-letter and alternative lower-tail estimates for comparison.
+
+\subsection*{Genre and chronological stratification}
+For the descriptive comparisons in Fig.~\ref{fig:rates}c--e we selected strict 80,000-symbol archive records. Gutenberg identifiers were parsed from current ebook filenames and matched to catalog records. We used case-insensitive subject phrases, with overlapping memberships. All 21 literary categories and five broader subject strata in panel c have at least 30 eligible texts; these yield 1,915 literary memberships (1,498 distinct ebook identifiers) and 1,042 broader-topic memberships (873 distinct identifiers). The two sets also overlap. Broad topics are catalog-subject strata, not necessarily exclusively nonfiction. The vertical reference is the median (1.168 bits per character) of the 3,736 catalog-matched Gutenberg documents of this passage length.
+
+We compared separately the generation indices of GPT-4o API, Claude Sonnet~4, Gemini~2.5 Pro and GPT-5, which refer to the same 1,000 archived narrative prompts. Prompt genre was determined without inspecting entropy-rate estimates: romance used the falling-in-love template, and fantasy used the fantasy-hero template with explicit archetype or magical-language cues. We also identified robot-world science fiction and detective/crime prompts with a human killer and an explicit investigator. Corresponding Gutenberg catalog subjects were love stories, fantasy fiction, science fiction, and detective and mystery stories. The four-way shared-prompt counts were 22, 23, 5 and 1, respectively; the latter two were below the ten-prompt eligibility threshold and were excluded from the primary matched comparison. The older web-generation collections were not used for this match because shared indices could not be established. Shared prompt IDs among AI outputs do not imply pairs with the human books, whose genre is assigned from catalog metadata.
+
+As a distinct exploratory comparison, we assigned 82 US public-domain texts to broader subjects based on their titles. Excluding 18 oral-history transcripts, which lacked a comparable Gutenberg transcript category, the nine shared topic-level medians gave Pearson $r=0.512$ and Spearman $\rho=0.767$. Requiring at least five texts in each corpus left five categories ($r=0.743$, $\rho=0.800$). These are correlations across category medians, not across paired documents; Gutenberg subject groups overlap and the US classifications are title-inferred.
+
+Historical dating used two bibliographic resources \citep{GutenbergAtlas,GutenbergCorpusDates}: the earliest matched English print edition in the HathiTrust-linked Gutenberg Atlas and title/author-matched Wikidata publication years in the Gutenberg Corpus dataset. Matches required the same ebook ID, an exact normalized title or a matching prefix of at least 12 characters, and a matching author surname token. We retained author-role records with available author lifespans, removed likely translations, catalog records labeled translations into English, lifespan conflicts and multivolume date flags, required both years to lie between age 15 and death, and accepted agreement within two years. We used the Wikidata year for these corroborated records, with priority for the 15 directly sourced and confirmed dates in the Atlas validation file satisfying the author and lifespan filters (one also corroborated by both sources). Of 324 dated ebooks, grouping by normalized title and author identity yielded 319 distinct title--author groups; the group's earliest retained year and median Q02 were used. The observed years span 1748--1922. This is a bibliographically dated subset rather than a census, and dates approximate authorship by publication. The sensitivity curve uses the same author and lifespan filters but unflagged earliest print years alone (1,243 ebooks, 1,232 title--author groups); the year--rate Pearson and Spearman correlations there are $-0.051$ and $-0.067$, compared with $-0.034$ and $-0.055$ in the corroborated subset. Decade summaries require at least ten works. No Gutenberg digitization years were used.
+
+For arXiv, the year of the initial submission was decoded from each archived article identifier and 477 eligible articles were grouped into five-year periods (the 2025--26 bin is partial). The article revision date and contemporary human authorship were not independently verified. Model dates are the six family first-release dates, not the exact generation dates; two earlier collections are plotted separately from their API counterparts (small horizontal offsets for legibility). These dates describe the sample's chronology, which can also reflect task, cohort and model configuration.
 
 \subsection*{English starting-context diagnostics}
 The 50-text study comprised 14 Gutenberg books, six arXiv articles and ten outputs from each of Claude Sonnet~4, Gemini~2.5 Pro and GPT-5. For the offset diagnostic we retained the same eligible \texttt{q} positions at offsets 1--8 and computed the empirical marginal entropy at each offset. The control was the median of 50 equal-count random draws from eligible non-\texttt{q} positions in each document; document-level values were summarized across texts by their median and interquartile range.
@@ -638,6 +719,9 @@ Direct GPT-5.1 & 1.188 & 0.888 & 15/24; 63/60\\
 \end{table}
 The native human and direct AI arms are paired by theme prompt. Native Q02 availability for the individual French human texts was 20 and 34 of 100, and for AI texts 81 and 79 of 100; for German it was 70 and 69 human, 90 and 89 AI. The strict paired analysis gives mean directional AUCs of 0.405 and 0.408 for native French and German, respectively. The 95\% intervals for native human median rates are 0.793--1.240 in French and 0.752--0.885 in German; for direct model generation they are 0.978--1.401 and 0.853--0.934. In the earlier published-edition protocol, the average of repetition-specific medians was 1.106 for French and 0.886 for German. Under harmonized sampling, published-human minus machine-translated-AI differences are $-0.022$ ($-0.142$--$0.118$) and $0.006$ ($-0.103$--$0.099$), respectively.
 
+\paragraph{Cross-language concordance.}
+For machine-translated passages, Pearson correlations between the paired French-to-English and German-to-English Q02 ratios, averaged across passage repetitions, were 0.471 (95\% CI, 0.288--0.646) for human prose, 0.387 (0.251--0.520) for AI prose, and 0.401 (0.279--0.511) across both populations. The ratios share the English reference and characterize the concordance of the relative translation effects.
+
 For the harmonized published pairs the average median within-work ratio was 0.900 in French and 0.691 in German. Among the machine translations, the common source-text comparisons across languages contained 68 human passages in each repetition and 189 and 192 AI passages, respectively. Across all sources the corresponding counts were 257 and 260.
 
 In a separate theme-matched analysis of translations, human-minus-model mean Q02 differences in the two repetitions were 0.398/0.384 for GPT-4o in French and 0.228/0.230 in German, with positive within-theme bootstrap intervals for both repetitions. For GPT-5 the corresponding differences were 0.088/0.100 in French and 0.100/0.093 in German; intervals excluded zero in German. GPT-4 contrasts were smaller and their intervals included zero. The comparisons use the 12 GPT-4 and 48 GPT-4o/GPT-5 narrative pairs where both translated source scores are available; the same Gutenberg books recur across generator comparisons. These intervals use 20,000 within-theme pair resamples.
@@ -648,7 +732,7 @@ Two languages can express the same ideas while differing in how often particular
 Across 17 spoken languages, estimated information densities ranged from 4.8 to 8.0 bits per syllable, while rates per second clustered around 39 bits/s \citep{Coupe2019}. For written translations, \citet{Behr2003} compared the total compressed sizes of corresponding documents. In our machine experiment the translator read the raw English passage before we normalized either text and matched the windows by relative position. Each measured window is selected from its respective complete text after translation and normalization. The complete-text entropy inequality therefore applies to a different pair of random variables from the sampled windows, and the total length ratio describes the complete texts. Finite compressed lengths and reconstruction estimates reflect the dependencies resolved by the respective procedures. The per-character rates are distinct from information about the underlying message.
 
 \subsection*{Synthetic evaluation support}
-At 50,000 symbols the five-symbol starting-word rule recovered the known rate within 0.05 bits on 77.0\% of evaluation blocks versus 67.2\% for the ten-symbol rule. The longer-word rule gave lower mean absolute error on scored blocks at every length but had insufficient anchor support in 38 of the shortest and nine of the longest blocks. At one million symbols, 491 blocks were scored by all methods; their mean absolute errors were 0.021 and 0.031 bits per symbol for the ten- and five-symbol NERO rules and 0.132 and 0.139 for gzip and XZ, respectively.
+At 50,000 symbols the five-symbol starting-word rule recovered the known rate within 0.05 bits on 77.0\% of evaluation blocks versus 67.2\% for the ten-symbol rule. The longer-word rule gave lower mean absolute error on scored blocks at every length but had insufficient anchor support in 38 of the shortest and nine of the longest blocks (Supplementary Fig.~\ref{fig:calibration}c,d). At one million symbols, 491 blocks were scored by all methods; their mean absolute errors were 0.021 and 0.031 bits per symbol for the ten- and five-symbol NERO rules and 0.132 and 0.139 for gzip and XZ, respectively.
 
 \subsection*{Compression and input representation}
 At one million symbols the mean absolute errors over all 500 bit-packed blocks were 0.131 bits per symbol for gzip and 0.139 for XZ. Encoding each binary symbol as one ASCII byte increased these errors to 0.371 and 0.483. Neither compressor met the 0.05 tolerance on any ASCII block at this length. On bit-packed biased independent sequences, the median gzip length of 0.776 exceeded the target of 0.722 by only 0.054. The continuous errors in Supplementary Fig.~\ref{fig:calibration}c show how close a method comes to the recovery threshold.
