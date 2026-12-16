@@ -1,5 +1,9 @@
 # NERO handoff
 
+## Binoculars terminology and evaluation (2026-12-16)
+
+- Manuscript [commit `7c878bc7`](https://github.com/zeroknowledgediscovery/nero/commit/7c878bc7bccf80b7958939de58db3c21c9aed2bd) clarifies that Binoculars computes a zero-shot authorship score from pretrained language models without fitting a human/AI classifier. Methods now distinguish continuous-score AUC from the thresholds calibrated on labelled reference data in Hans et al. (ICML 2024, Appendix A.1.2). Supplementary Information clarifies that archived comparator scores are matched by document identifier and exact scored-passage equivalence cannot be established throughout the archive. The abstract already states the supervised NERO versus zero-shot Binoculars distinction and is unchanged, as are all figures and numerical results. No new scoring, model fitting or analyses; PDF not rebuilt. Source verified against the committed content.
+
 ## Abstract closing statement (2026-12-16)
 
 - Updated only the abstract in `tex/main2.tex` ([commit `89c91b40`](https://github.com/zeroknowledgediscovery/nero/commit/89c91b4029e1b1c81b7d1f4caa0a633076b331bb)). Removed the earlier sentence about overlap in entropy rates and added the author-approved closing: “Thus, fluent machine-generated prose can conceal a slower-growing repertoire of typical sequences and a distinct predictive organization.” The abstract is 141 whitespace-counted words (148 splitting hyphenated terms). Numerical findings and all text outside the abstract are unchanged. No analyses were run. PDF was not rebuilt.
