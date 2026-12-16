@@ -11,7 +11,16 @@ fi
 if [[ "${REGENERATE_TOPIC_TIME:-0}" == 1 || ! -f "$fig/data/topic_time/gutenberg_detailed_topics.csv" ]]; then
   python3 "$fig/prepare_topic_time.py"
 fi
-# Figure 2 and Supplementary Figure S1 are inline PGFPlots in main2.tex.
-# Figure 1 uses the locally rendered polar atlas PDF.
 cd "$repo/tex"
-latexmk -pdf -interaction=nonstopmode -halt-on-error main2.tex
+mkdir -p Figures/External
+# TikZ tracks picture tokens. Invalidate the corresponding hashes for changed inputs.
+for name in nero-fig1 nero-fig2 nero-figS1; do
+  pdf="Figures/External/$name.pdf"
+  inputs=("$fig/data")
+  if [[ $name == nero-fig1 ]]; then inputs=(Figures/Atlas); fi
+  if [[ ! -f $pdf || main2.tex -nt $pdf ]] ||
+     [[ -d ${inputs[0]} && -n $(find "${inputs[0]}" -type f -newer "$pdf" -print -quit) ]]; then
+    rm -f "Figures/External/$name.md5"
+  fi
+done
+latexmk -pdf -shell-escape -interaction=nonstopmode -halt-on-error main2.tex

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Randomly sample and compute five deep atlases and render a vertical fifteen-panel PDF.
+"""Randomly sample and compute five deep atlases and prepare the field images for main2.tex.
 
 Rows: Gutenberg, GPT-5, arXiv, US public-domain, Gemini; columns: frequency, IID enrichment, recurrence.
 Each cohort has its own observed-support rank space; not a differential atlas.
@@ -16,7 +16,7 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 from deep_atlas import build, normalize
-from deep_atlas_pgfplots import render_pgfplots
+from deep_atlas_pgfplots import render_fields
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -138,13 +138,13 @@ def main():
     p.add_argument("--n-files","--n",type=int,default=5,help="Random eligible files per cohort")
     p.add_argument("--data-root",type=Path,default=HERE/"runs",help="Parent for a new unique run directory (never reused)")
     p.add_argument("--render-only",type=Path,help="Existing run directory; validate saved CSVs and render without corpus access")
-    p.add_argument("--out",type=Path,default=HERE/"output"/"deep100_composite.pdf")
+    p.add_argument("--fields-dir",type=Path,default=REPO/"tex"/"Figures"/"Atlas",help="PNG inputs to the inline Figure 1 layout")
     p.add_argument("--depth",type=int,default=100)
     p.add_argument("--frequency-depth",type=int,default=10, help="Maximum length filling the first disk, independent of saved run settings (default 10)")
     p.add_argument("--bins",type=int,default=512)
     p.add_argument("--window",type=int,default=80000)
     p.add_argument("--pixels",type=int,default=1600)
-    p.add_argument("--iid-limit",type=float,default=.45,help="Shared IID color limit (bits/character)")
+    p.add_argument("--iid-limit",type=float,default=.25,help="Shared IID color limit (bits/character)")
     p.add_argument("--frequency-limit",type=float,default=.25)
     p.add_argument("--frequency-cmap",default="RdBu_r")
     p.add_argument("--iid-cmap",default="PuOr_r")
@@ -166,13 +166,15 @@ def main():
     if a.frequency_depth < 1: p.error("--frequency-depth must be positive")
     a.frequency_depth = min(a.frequency_depth, a.depth)
     print(f"Displayed lengths: frequency 1–{a.frequency_depth}, IID and recurrence 1–{a.depth}", flush=True)
-    if a.out.suffix.lower() != ".pdf": p.error("--out must be a PDF path")
+    if a.fields_dir.resolve() == (REPO/"tex"/"Figures"/"Atlas").resolve() and (
+        a.depth != 100 or a.frequency_depth != 10 or a.frequency_limit != .25 or a.iid_limit != .25):
+        p.error("For custom ranges pass --fields-dir DIR and adjust the corresponding TeX labels.")
     if a.render_only is not None:
         cohorts = [(label, load_cohort(source / f"deep_{key}", a.depth, a.bins, a.window, a.n_files)) for key,label in COHORTS]
         render_dir = Path(tempfile.mkdtemp(prefix="render_", dir=source))
         settings = {key: getattr(a,key) for key in ("seed","depth","frequency_depth","pixels","stochastic","frequency_limit","iid_limit","frequency_cmap","iid_cmap","recurrence_cmap")}
         (render_dir / "render_settings.json").write_text(json.dumps(settings,indent=2)+"\n")
-        render_pgfplots(cohorts,a,render_dir)
+        render_fields(cohorts,a,render_dir)
         return
     # Independent deterministic random stream per cohort. All selections are
     # completed before computation, so missing inputs fail early.
@@ -187,7 +189,7 @@ def main():
     (run / "selection.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print(f"Fresh run directory: {run}", flush=True)
     cohorts = [(label, compute_cohort(a, run, key, selections[key])) for key,label in COHORTS]
-    render_pgfplots(cohorts,a,run)
+    render_fields(cohorts,a,run)
     print(f"Selection and sector statistics: {run}", flush=True)
 
 if __name__=="__main__":

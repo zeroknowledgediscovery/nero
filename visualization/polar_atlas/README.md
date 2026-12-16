@@ -21,12 +21,14 @@ Run the lightweight geometry/color checks:
 python3 visualization/polar_atlas/test_atlas_style.py
 ```
 
-## Manuscript Figure 1
+## Manuscript Figure 1 and TikZ externalization
 
-From the repository root, run `bash visualization/polar_atlas/figure1.sh /path/to/run` to use an existing depth-100 directory containing selection.json and the five deep_* folders. This preserves the sample and reads the saved statistics. Run the same command without a directory for a fresh sample of 10 eligible documents per cohort (seed 42, 80,000 normalized characters, 512 sectors). A fresh sample depends on the available files. Run `bash tex/build_main2.sh` after rendering.
+All three PGFPlots pictures are inline in tex/main2.tex. Figure 1 reads 15 polar field images and three horizontal gradients from tex/Figures/Atlas/. The field images packaged with this revision come from the archived 50/100/100 atlas. The first column was limited to lengths 1–10 at normalized radius log(11)/log(51). A fresh run samples lengths 1–10 directly. Labels, guide rings, positioning and axes are editable in the manuscript.
 
-The first column displays lengths 1–10 across the full radius. The second and third display 1–100. Each column uses r=log(k+1)/log(L+1) for the outer edge of length k. Gray denotes neutral enrichment. Display depth does not change the sector tables. Column headings and ranges occupy separate lines.
+Run `bash tex/build_main2.sh` from the repository root. With `\tikzXtrue` the build uses shell escape and writes nero-fig1.pdf, nero-fig2.pdf and nero-figS1.pdf to tex/Figures/External/. It checks for updated input images, CSVs and TeX. When building manually after a data or macro change, remove the affected .md5 file to refresh that picture.
 
-The Python entry point is deep_atlas_composite.py. For custom inputs use --gutenberg-dir, --gpt5-dir, --arxiv-dir, --uspd-dir or --gemini-dir. The wrapper sets both enrichment limits to ±0.25 bits/character and fixes the palettes for the manuscript. Custom renders can use --render-only RUN, --frequency-depth, --iid-limit and --out. For the manuscript keep the caption, Methods and displayed depth ranges consistent.
+With those PDFs available, uncomment `\tikzXfalse` below `\tikzXtrue` and run `cd tex && latexmk -pdf main2.tex` without shell escape. To reuse a figure in another manuscript, copy the required PDF from Figures/External/ and use `\includegraphics[width=\linewidth]{Figures/External/nero-fig1.pdf}`. For editable Figure 1 copy the full figure environment, externalization preamble and Figures/Atlas/ inputs.
 
-Dependencies are Python 3, NumPy, Matplotlib, pdfLaTeX, PGFPlots and standalone. The renderer writes output/deep100_composite.pdf, replacing the previous figure on successful compilation. Each run or render directory retains a pgfplots/ subdirectory with composite.tex, field images, color scales and PDF. Only the field and gradient images are rasterized. Text and guide rings are vector elements.
+To replace the polar inputs while preserving a sampled cohort, run `bash visualization/polar_atlas/figure1.sh /path/to/run` using a depth-100 selection.json and five deep_* folders. Omit the directory for a fresh sample of 10 eligible documents per cohort (seed 42, 80,000 characters, 512 sectors). Python writes PNGs only. Rebuild the manuscript with the switch true after regenerating fields. The Python entry point deep_atlas_composite.py accepts --fields-dir for custom inputs to alternate layouts. If changing the depth or color limits, update the TeX labels and rings accordingly.
+
+Dependencies include Python 3, NumPy and Matplotlib for new rasters, and TeX Live with latexmk, pdfLaTeX, PGFPlots and TikZ for the paper.

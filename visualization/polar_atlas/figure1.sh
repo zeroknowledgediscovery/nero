@@ -18,4 +18,6 @@ fi
 python3 "$here/deep_atlas_composite.py" "${options[@]}" \
     --frequency-depth 10 --frequency-limit .25 --iid-limit .25 \
     --frequency-cmap RdBu_r --iid-cmap PuOr_r --recurrence-cmap viridis_r \
-    --out "$here/output/deep100_composite.pdf"
+    --fields-dir "$here/../../tex/Figures/Atlas"
+# TikZ hashes the picture tokens, not updated PNG contents.
+rm -f "$here/../../tex/Figures/External/nero-fig1.md5"
