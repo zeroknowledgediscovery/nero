@@ -1,5 +1,11 @@
 # NERO handoff
 
+## Figure 1 frequency zoom and column headings (2026-12-16)
+
+- Commit bd56d3b66bcf849a0d85b9fc9c1b2faa24670852 on main. Archived atlas used length 50 in column 1 and had colliding titles. The figure1.sh wrapper explicitly fixes the manuscript display at 10/100/100 with column-specific normalized logarithmic radii, both enrichment limits ±0.25, and two lines of vector labels in deep_atlas_pgfplots.py. Updated deep_atlas_composite.py, README and tex/main2.tex (Results, caption, figure sizing and Methods). The Python default already supported frequency depth 10. Older cached PDFs must be rendered again.
+- Run bash visualization/polar_atlas/figure1.sh /path/to/run for the original depth-100 selection.json and five deep_* directories. Omit the directory to draw a fresh 10-document sample per cohort with seed 42. Then bash tex/build_main2.sh. Tested computation and --render-only on small test data. Original run CSVs unavailable here. Review PDF uses the original 15 embedded field images and scales, clipping frequency fields at log(11)/log(51) and expanding to the disk. Original plot data unchanged. The source ZIP includes that exact PGFPlots layout with images and a build guide. Checked the 26-page Latin Modern review copy on page 4, no collisions or oversized floats. No binary changes pushed.
+- Saved NERO_Figure1.pdf (libfile_4c9225f7e8248191b1a41db694e0a72c), NERO_Figure1_revised_manuscript.pdf (libfile_2b0dcdca8c68819182144a85851fc029), NERO_Figure1_sources.zip (libfile_a314032631588191bf6438190450a36c).
+
 ## Approved abstract conclusion (2026-12-16)
 
 - Commit 1246d4fed7e7f7684d3a0c2b7e271c298f210b1d changes only the last sentence of the abstract in tex/main2.tex. The author approved this wording verbatim. “Even as contemporary language models approach human entropy rates, NERO reveals persistent differences in predictive structure that enable near-perfect discrimination between human and machine-generated prose across the pooled corpus.”
