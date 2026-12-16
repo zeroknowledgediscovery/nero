@@ -1,0 +1,141 @@
+"use strict";
+const $ = id => document.getElementById(id);
+let selected = null, busy = false, result = null, ready = false;
+const fmt = new Intl.NumberFormat("en-US");
+const LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
+
+function showNotice(text, error = false) {
+  $("notice").textContent = text;
+  $("notice").hidden = !text;
+  $("notice").classList.toggle("error", error);
+}
+
+function updateButton() {
+  $("analyze").disabled = !selected || busy || !ready;
+  $("remove").disabled = busy;
+  $("file").disabled = busy;
+  $("button-text").textContent = busy ? "Analyzing…" : "Analyze PDF";
+  $("spinner").hidden = !busy;
+}
+
+async function checkStatus() {
+  try {
+    const response = await fetch("/api/status", {cache: "no-store"});
+    if (!response.ok) throw new Error("Unavailable");
+    const info = await response.json();
+    ready = info.binary_ready;
+    $("status-dot").className = "dot " + (info.binary_ready ? (info.classifier_ready ? "ready" : "warn") : "offline");
+    $("status-text").textContent = !info.binary_ready ? "Estimator unavailable" :
+      info.classifier_ready ? "Estimator & classifier ready" : "Q02 ready · model not built";
+  } catch {
+    ready = false;
+    $("status-dot").className = "dot offline";
+    $("status-text").textContent = "Server unavailable";
+  }
+  updateButton();
+}
+
+function selectFile(file) {
+  if (busy) return;
+  if (!file) return;
+  if (!/\.pdf$/i.test(file.name) && file.type !== "application/pdf") {
+    showNotice("Please choose a PDF document.", true); return;
+  }
+  if (file.size > 40 * 1024 * 1024) {
+    showNotice("This file exceeds 40 MiB.", true); return;
+  }
+  selected = file;
+  result = null;
+  $("file-name").textContent = file.name;
+  $("file-size").textContent = (file.size / 1048576).toFixed(2) + " MiB";
+  $("file-info").hidden = false;
+  $("drop-title").textContent = "PDF selected";
+  $("drop-description").textContent = "Choose another file or analyze the selected PDF";
+  $("empty").hidden = false;
+  $("output").hidden = $("download").hidden = true;
+  showNotice("");
+  updateButton();
+}
+
+$("file").addEventListener("change", e => selectFile(e.target.files[0]));
+$("drop").addEventListener("keydown", e => {
+  if (!busy && (e.key === "Enter" || e.key === " ")) {e.preventDefault(); $("file").click();}
+});
+for (const event of ["dragenter", "dragover"]) {
+  $("drop").addEventListener(event, e => {e.preventDefault(); if (!busy) $("drop").classList.add("drag");});
+}
+for (const event of ["dragleave", "drop"]) {
+  $("drop").addEventListener(event, e => {e.preventDefault(); $("drop").classList.remove("drag");});
+}
+$("drop").addEventListener("drop", e => selectFile(e.dataTransfer.files[0]));
+$("remove").addEventListener("click", () => {
+  selected = result = null; $("file").value = ""; $("file-info").hidden = true;
+  $("drop-title").textContent = "Drop a PDF here";
+  $("drop-description").textContent = "or click to choose a file";
+  $("empty").hidden = false; $("output").hidden = $("download").hidden = true;
+  showNotice(""); updateButton();
+});
+
+function render(r) {
+  $("empty").hidden = true; $("output").hidden = $("download").hidden = false;
+  $("q02").textContent = Number.isFinite(r.q02) ? r.q02.toFixed(4) : "—";
+  $("score").textContent = Number.isFinite(r.classifier_score) ? r.classifier_score.toFixed(4) : "—";
+  $("score-meter").hidden = !Number.isFinite(r.classifier_score);
+  $("score-fill").style.width = Number.isFinite(r.classifier_score) ? (100 * r.classifier_score) + "%" : "0";
+  $("score-note").textContent = r.classifier_status === "scored" ?
+    "Higher scores favor the machine-generated class. This uncalibrated score is not proof of authorship." :
+    (r.classifier_status === "incomplete_profile" ? "Incomplete all-letter reconstruction; scores withheld." :
+    "No deployment model is available. Q02 is computed using the frozen estimator.");
+  $("pages").textContent = fmt.format(r.pages);
+  $("length").textContent = fmt.format(r.normalized_length);
+  $("window").textContent = fmt.format(r.window_length);
+  $("letters").textContent = r.valid_letters + " / 26";
+  $("warnings").replaceChildren();
+  for (const warning of r.warnings || []) {
+    const p = document.createElement("p"); p.textContent = warning; $("warnings").append(p);
+  }
+  $("warnings").hidden = !r.warnings?.length;
+  const max = Math.max(0.0001, ...Object.values(r.letter_medians));
+  $("plot").replaceChildren();
+  for (const c of LETTERS) {
+    const val = r.letter_medians[c];
+    const valid = Number.isFinite(val);
+    const item = document.createElement("div");
+    item.className = "bar-item"; item.setAttribute("role", "listitem"); item.tabIndex = 0;
+    const description = c + ": " + (valid ? val.toFixed(4) + " bits per character" : "unavailable");
+    item.title = description; item.setAttribute("aria-label", description);
+    const track = document.createElement("div"); track.className = "bar-track";
+    const bar = document.createElement("div");
+    bar.className = "bar" + (!valid ? " missing" : c === r.rank1 || c === r.rank2 ? " low" : "");
+    bar.style.height = valid ? (100 * val / max) + "%" : "2px";
+    track.append(bar);
+    const label = document.createElement("span"); label.className = "bar-letter"; label.textContent = c;
+    item.append(track, label); $("plot").append(item);
+  }
+}
+
+$("analyze").addEventListener("click", async () => {
+  if (!selected || busy || !ready) return;
+  busy = true; result = null; updateButton();
+  $("output").hidden = $("download").hidden = true; $("empty").hidden = false;
+  showNotice("Extracting the PDF and evaluating 26 reconstruction profiles. This may take a few seconds.");
+  const form = new FormData(); form.append("file", selected);
+  try {
+    const res = await fetch("/api/analyze", {method: "POST", body: form});
+    const payload = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(typeof payload.detail === "string" ? payload.detail : "Analysis failed.");
+    result = payload;
+    render(payload); showNotice("");
+  } catch (error) {showNotice(error.message || "Analysis failed.", true);}
+  finally {busy = false; updateButton(); checkStatus();}
+});
+
+$("download").addEventListener("click", () => {
+  if (!result) return;
+  const url = URL.createObjectURL(new Blob([JSON.stringify(result, null, 2)], {type: "application/json"}));
+  const a = document.createElement("a");
+  a.href = url; a.download = (selected?.name || "document").replace(/\.pdf$/i, "") + ".nero.json";
+  a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+checkStatus();

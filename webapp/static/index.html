@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Estimate entropy rate and predictive organization from PDF text with NERO.">
+  <title>NERO · PDF analysis</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="brandmark" aria-hidden="true">N</span><span>NERO<span class="brandsep">/</span><span class="brandpart">PDF analysis</span></span></div>
+    <div class="status" role="status"><span id="status-dot" class="dot"></span><span id="status-text">Checking estimator…</span></div>
+  </header>
+  <main>
+    <section class="intro">
+      <h1>Entropy rate &amp;<br><em>predictive structure.</em></h1>
+      <p>Analyze a PDF using the same normalized character sequences and all-letter reconstruction profiles as the NERO manuscript.</p>
+    </section>
+    <section class="workspace">
+      <div class="upload card">
+        <div class="card-head"><h2>Document</h2><span class="small">PDF · up to 40 MiB</span></div>
+        <input id="file" type="file" accept="application/pdf,.pdf" class="sr" aria-label="Choose a PDF">
+        <label for="file" class="drop" id="drop" tabindex="0">
+          <span class="doc-icon" aria-hidden="true">PDF</span>
+          <strong id="drop-title">Drop a PDF here</strong>
+          <span id="drop-description">or click to choose a file</span>
+        </label>
+        <div class="file-info" id="file-info" hidden>
+          <div class="file-name"><strong id="file-name"></strong><span id="file-size"></span></div>
+          <button class="quiet" id="remove" aria-label="Remove selected file" type="button">Remove</button>
+        </div>
+        <button class="primary" id="analyze" type="button" disabled><span id="button-text">Analyze PDF</span><span class="spinner" id="spinner" hidden aria-hidden="true"></span></button>
+        <p class="notice" id="notice" role="status" hidden></p>
+        <div class="protocol"><h3>Analysis protocol</h3>
+          <dl><div><dt>Normalized alphabet</dt><dd>a–z + space</dd></div><div><dt>Window</dt><dd>Up to 80,000 characters</dd></div><div><dt>Reconstruction</dt><dd>26 letters × 41 cutoffs</dd></div><div><dt>Classifier</dt><dd>5,599 features</dd></div></dl>
+        </div>
+      </div>
+      <div class="results card" aria-live="polite">
+        <div class="card-head"><h2>Results</h2><button id="download" class="quiet" type="button" hidden>Download JSON</button></div>
+        <div class="empty" id="empty">
+          <div class="empty-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <h3>Ready for analysis</h3>
+          <p>The Q02 entropy-rate estimate and full-profile classifier score will appear here.</p>
+        </div>
+        <div id="output" hidden>
+          <div class="metrics">
+            <div class="metric"><span>Q02 entropy rate</span><strong id="q02">—</strong><small>bits / normalized character</small></div>
+            <div class="metric"><span>Full-profile classifier</span><strong id="score">—</strong><small>machine-generated class score</small><div class="score-meter" id="score-meter" hidden><span id="score-fill"></span></div></div>
+          </div>
+          <p class="result-note" id="score-note"></p>
+          <div class="details"><div><span>Pages</span><strong id="pages"></strong></div><div><span>Normalized length</span><strong id="length"></strong></div><div><span>Analyzed window</span><strong id="window"></strong></div><div><span>Valid letters</span><strong id="letters"></strong></div></div>
+          <div id="warnings" class="warnings" hidden></div>
+          <div class="plot-head"><h3>Letter-specific rate estimates</h3><span class="small">Lower two highlighted</span></div>
+          <div id="plot" class="plot" role="list" aria-label="Median estimate for each starting letter"></div>
+          <p class="plot-note">Q02 is the mean of the two lowest positive finite letter medians, provided all 26 letters are valid.</p>
+        </div>
+      </div>
+    </section>
+    <footer><span>PDF text is processed on this server; files are not retained by the app.</span><a href="https://github.com/zeroknowledgediscovery/nero" target="_blank" rel="noopener noreferrer">NERO repository ↗</a></footer>
+  </main>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

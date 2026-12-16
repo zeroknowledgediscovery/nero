@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Fit one deployment LightGBM model from the manuscript's frozen checkpoints.
+
+No NERO calls, raw texts, new feature definitions or CV model selection.
+The model is fit on the full strict cohort, not an out-of-fold evaluation.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import tempfile
+from pathlib import Path
+
+import numpy as np
+
+from engine import (ROOT, LOWER_TAIL, BINARY_SHA, FEATURE_COUNT, FEATURE_SHA,
+                    MODEL_NAME, DEFAULT_MODEL, SEED, feature_vector, sha256)
+from run import METHODS, digest, read_csv, sha
+
+RUN_ROOT = LOWER_TAIL / "runs" / "replacement_v1"
+EXPECTED = {
+    "manifest": "4aa7b50470a039c7f7be22604816a7a297922dd6bdcf6305564bcfcfd5058348",
+    "scores": "57888fa9c0626299aac1554f887232ba11f11af2310745319db4bb6c59993b43",
+    "split": "c34350a2ca5e8a00efa919748b168318f6148a7410ead873dd19f7c473891410",
+    "eligibility": "0e91cb8177422617e30ff326f6ca9ed56407eed19427e90da2c6c89a029128d8",
+}
+COUNTS = {0: 5193, 1: 2785}
+
+
+def require_hash(path: Path, want: str) -> None:
+    if not path.is_file():
+        raise FileNotFoundError(f"Missing frozen archive input: {path}")
+    if sha(path) != want:
+        raise ValueError(f"Frozen paper input hash mismatch: {path}")
+
+
+def keyed(rows, field):
+    result = {}
+    for row in rows:
+        if row[field] in result:
+            raise ValueError(f"Duplicate {field}: {row[field]}")
+        result[row[field]] = row
+    return result
+
+
+def load_training_data(run_dir: Path, manifest: Path):
+    """Validate the exact archived data and recreate all 5,599 features."""
+    ref = ROOT / "notebooks" / "results012"
+    score_file = run_dir / "scores.csv"
+    for path, key in [(manifest, "manifest"), (score_file, "scores"),
+                      (ref / "split_manifest.csv", "split"),
+                      (ref / "document_eligibility.csv", "eligibility")]:
+        require_hash(path, EXPECTED[key])
+    protocol = json.loads((run_dir / "protocol.json").read_text())
+    for k, v in {
+        "mode": "shared", "depth": 200000, "cutoffs": list(range(41)),
+        "seeds": [SEED], "binary_sha256": BINARY_SHA,
+        "manifest_sha256": EXPECTED["manifest"],
+    }.items():
+        if protocol.get(k) != v:
+            raise ValueError(f"Archival protocol mismatch: {k}")
+    splits = keyed(read_csv(ref / "split_manifest.csv"), "row_id")
+    archived = keyed([r for r in read_csv(ref / "document_eligibility.csv")
+                      if r["all_document_eligible"].lower() == "true"], "row_id")
+    manifests = keyed(read_csv(manifest), "document")
+    scores = read_csv(score_file)
+    keyed(scores, "document")
+    selection = [r for r in scores if int(r["seed"]) == SEED
+                 and int(r["valid_letters"]) == 26]
+    if len(selection) != sum(COUNTS.values()):
+        raise ValueError(f"Expected 7,978 strict rows, got {len(selection)}")
+    X = np.empty((len(selection), FEATURE_COUNT), dtype=np.float32)
+    y = np.empty(len(selection), dtype=np.int8)
+    for i, r in enumerate(selection):
+        doc = r["document"]
+        m = manifests[doc]
+        sp, old = splits[doc], archived[doc]
+        if (r["raw_sha256"] != m["sha256"] or sp["label"] != old["label"]
+                or r["group"] != ("AI" if sp["label"] == "1" else "human")
+                or (r["anchor"] or "q") != "q"):
+            raise ValueError(f"Manifest identity or label mismatch: {doc}")
+        key = digest(json.dumps([m, SEED, "shared", r["raw_sha256"]],
+                                sort_keys=True).encode())
+        z = json.loads((run_dir / "checkpoints" / (key + ".json")).read_text())
+        if (z["key"] != key or z["document"] != doc or z["seed"] != SEED
+                or z["raw_sha256"] != r["raw_sha256"]
+                or len(z["crop_sha256"]) != 41 or len(set(z["crop_sha256"])) != 1):
+            raise ValueError(f"Checkpoint identity or shared crop mismatch: {doc}")
+        f, _, ag = feature_vector(z["profiles"])
+        if (not np.allclose([ag[k] for k in METHODS], [float(r[k]) for k in METHODS],
+                            rtol=1e-10, atol=1e-12)
+                or any(ag[k] != r[k] for k in ("rank1", "rank2"))):
+            raise ValueError(f"Stored summary/features mismatch: {doc}")
+        X[i] = f
+        y[i] = int(sp["label"])
+        if (i + 1) % 500 == 0:
+            print(f"Prepared {i+1:,}/{len(selection):,} profiles", flush=True)
+    if {k: int((y == k).sum()) for k in COUNTS} != COUNTS:
+        raise ValueError("Strict archive class counts differ from the manuscript")
+    return X, y
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--run-dir", type=Path, default=RUN_ROOT / "archive_variable_shared")
+    p.add_argument("--manifest", type=Path, default=RUN_ROOT / "manifests_variable" / "archive.csv")
+    p.add_argument("--output", type=Path, default=DEFAULT_MODEL)
+    p.add_argument("--jobs", type=int, default=8)
+    a = p.parse_args()
+    if a.jobs < 1 or a.output.suffix != ".txt":
+        p.error("Use a positive job count and a .txt model output.")
+    if a.output.exists() or a.output.with_suffix(".json").exists():
+        p.error("Output already exists; choose a new path instead of overwriting a model.")
+    import lightgbm as lgb
+    X, y = load_training_data(a.run_dir, a.manifest)
+    cfg = dict(n_estimators=400, learning_rate=.04, num_leaves=15, max_depth=5,
+               min_child_samples=30, reg_lambda=5., colsample_bytree=.85,
+               subsample=.85, subsample_freq=1, random_state=42, n_jobs=a.jobs,
+               verbosity=-1, deterministic=True, force_col_wise=True)
+    print(f"Fitting deployment model on {X.shape[0]:,} rows, {X.shape[1]:,} features",
+          flush=True)
+    model = lgb.LGBMClassifier(**cfg)
+    model.fit(X, y)
+    if list(model.classes_) != [0, 1]:
+        raise RuntimeError("Unexpected classifier class order")
+    a.output.parent.mkdir(parents=True, exist_ok=True)
+    meta_path = a.output.with_suffix(".json")
+    with tempfile.TemporaryDirectory(dir=a.output.parent) as td:
+        temp = Path(td) / "model.txt"
+        model.booster_.save_model(str(temp))
+        metadata = dict(
+            model_name=MODEL_NAME, feature_count=FEATURE_COUNT,
+            feature_sha256=FEATURE_SHA, binary_sha256=BINARY_SHA,
+            model_sha256=sha256(temp.read_bytes()), positive_label=1,
+            training_scope="full strict manuscript cohort (deployment refit, not CV)",
+            n_train=len(y), class_counts=COUNTS, seed=SEED,
+            lightgbm_version=lgb.__version__, numpy_version=np.__version__,
+            params=cfg, archive_sha256=EXPECTED,
+        )
+        meta_temp = Path(td) / "model.json"
+        meta_temp.write_text(json.dumps(metadata, indent=2) + "\n")
+        os.replace(temp, a.output)
+        os.replace(meta_temp, meta_path)
+    print(f"Saved {a.output} and {meta_path}")
+
+
+if __name__ == "__main__":
+    main()
