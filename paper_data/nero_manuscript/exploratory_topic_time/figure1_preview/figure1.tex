@@ -1,0 +1,121 @@
+\documentclass[border=2pt]{standalone}
+\usepackage{amsmath,pgfplots,graphicx,xcolor}
+\pgfplotsset{compat=1.18}
+% Inline PGFPlots styles for main and supplementary figures.
+\definecolor{ink}{HTML}{151515}
+\definecolor{teal}{HTML}{087B80}
+\definecolor{tealsoft}{HTML}{A4C4C5}
+\definecolor{orange}{HTML}{505050}
+\definecolor{purple}{HTML}{505050}
+\definecolor{slate}{HTML}{8B8B8B}
+\definecolor{gridline}{HTML}{909090}
+\definecolor{panelbg}{HTML}{FFFFFF}
+\definecolor{negfill}{HTML}{FFFFFF}
+\definecolor{posfill}{HTML}{F5F5F5}
+\pgfplotsset{
+ paper/.style={anchor=south west,scale only axis,axis lines=box,axis background/.style={fill=panelbg},
+ axis line style={ink,line width=1.05pt},tick align=inside,major tick length=3pt,tick style={ink,line width=.85pt},
+ tick label style={font=\fontsize{8.4}{8.8}\selectfont\bfseries\boldmath,text=ink},
+ label style={font=\fontsize{10.2}{10.8}\selectfont\bfseries\boldmath,text=ink},
+ grid=major,grid style={gridline,line width=.8pt,draw opacity=.32},minor tick num=0,
+ legend style={font=\fontsize{8.4}{9}\selectfont\bfseries\boldmath,draw=none,fill=none,inner sep=1.4pt,row sep=1pt},
+ legend cell align=left,title style={font=\fontsize{11.0}{11.5}\selectfont\bfseries\boldmath,text=ink},
+ clip=true,every axis plot/.append style={line join=round,line cap=round}},
+ nlong/.style={teal,line width=1.65pt,mark=*,mark size=2.5pt},
+ nshort/.style={slate,line width=1.35pt,mark=square*,mark size=2.1pt},
+ gzip/.style={ink,line width=1.35pt,dashed,mark=triangle*,mark size=2.6pt,mark options={solid}},
+ xzip/.style={ink!65,line width=1.35pt,densely dotted,mark=diamond,mark size=2.6pt,mark options={solid,fill=white}}}
+\newcommand{\heading}[4]{\node[anchor=west,inner sep=0pt,text=ink,font=\fontsize{10}{10.5}\selectfont\bfseries] at (#1,#2) {\textbf{#3}\hspace{4pt}#4};}
+
+\newcommand{\hi}[2]{\addplot+[only marks,mark=none,#1!75,error bars/.cd,x dir=both,x explicit,error bar style={line width=.65pt},error mark=none] table[x=median,y=y,x error minus expr=\thisrow{median}-\thisrow{p05},x error plus expr=\thisrow{p95}-\thisrow{median},col sep=comma]{#2};\addplot+[only marks,mark=none,#1,error bars/.cd,x dir=both,x explicit,error bar style={line width=2.8pt},error mark=none] table[x=median,y=y,x error minus expr=\thisrow{median}-\thisrow{p25},x error plus expr=\thisrow{p75}-\thisrow{median},col sep=comma]{#2};\addplot[only marks,mark=*,mark size=1.6pt,mark options={draw=#1,fill=white,line width=.7pt}] table[x=median,y=y,col sep=comma]{#2};}
+\newcommand{\vi}[2]{\addplot+[only marks,mark=none,#1!75,error bars/.cd,y dir=both,y explicit,error bar style={line width=.65pt},error mark=none] table[x=x,y=median,y error minus expr=\thisrow{median}-\thisrow{p05},y error plus expr=\thisrow{p95}-\thisrow{median},col sep=comma]{#2};\addplot+[only marks,mark=none,#1,error bars/.cd,y dir=both,y explicit,error bar style={line width=3pt},error mark=none] table[x=x,y=median,y error minus expr=\thisrow{median}-\thisrow{p25},y error plus expr=\thisrow{p75}-\thisrow{median},col sep=comma]{#2};\addplot[only marks,mark=*,mark size=2pt,mark options={draw=#1,fill=white,line width=.7pt}] table[x=x,y=median,col sep=comma]{#2};}
+
+\usepackage{sansmath}
+\usepgfplotslibrary{fillbetween}
+\newcommand{\figdata}{data}
+\pgfplotsset{paper/.append style={label style={font=\fontsize{9}{9.5}\selectfont\bfseries},tick label style={font=\fontsize{8}{8.4}\selectfont\bfseries},grid style={draw opacity=.23,line width=.5pt},axis line style={line width=.8pt},major tick length=2pt}}
+\pgfplotsset{aucforest/.style={paper,xmin=.48,xmax=1.02,xtick={.5,.75,1},xticklabels={0.5,0.75,1},xmajorgrids,ymajorgrids=false,y dir=reverse,clip=false}}
+\newcommand{\forestpoints}[2]{%
+\addplot[ink,only marks,mark=*,mark size=1.9pt] table[x=auc,y expr=\thisrow{x}+#2,col sep=comma]{#1};
+\addplot[draw=none,only marks,mark=none,point meta=explicit,nodes near coords={\pgfmathprintnumber[fixed,precision=4,zerofill]{\pgfplotspointmeta}},nodes near coords style={anchor=west,font=\fontsize{7.7}{8}\selectfont\bfseries,text=ink,inner sep=0pt}] table[x expr=1.055,y expr=\thisrow{x}+#2,meta=auc,col sep=comma]{#1};}
+\newcommand{\forestci}[2]{%
+\addplot[ink,only marks,mark=none,error bars/.cd,x dir=both,x explicit,error mark=none,error bar style={line width=1pt}] table[x=auc,y expr=\thisrow{x}+#2,x error minus expr=\thisrow{auc}-\thisrow{low},x error plus expr=\thisrow{high}-\thisrow{auc},col sep=comma]{#1};
+\forestpoints{#1}{#2}}
+
+\begin{document}\sffamily\sansmath
+\begin{tikzpicture}
+\heading{0}{15.82}{a}{Pooled rates}
+\heading{7.0}{15.82}{b}{Source-specific rates}
+\begin{axis}[paper,at={(1.05cm,11.25cm)},width=5.15cm,height=4.25cm,xmin=0,xmax=2.5,ymin=0,ymax=24,xtick={0,1,2},ytick={0,10,20},xlabel={Q02 (bits/char.)},ylabel={Documents (\%)},ymajorgrids,legend style={at={(.98,.98)},anchor=north east,font=\fontsize{7.5}{8}\selectfont\bfseries}]
+\addplot[teal,fill=tealsoft,fill opacity=.3,line width=1.15pt,const plot] table[x=x,y=human,col sep=comma]{\figdata/hist.csv} \closedcycle;\addlegendentry{Human ($n=5{,}193$)}
+\addplot[ink!80,fill=ink!30,fill opacity=.3,line width=1.15pt,const plot] table[x=x,y=ai,col sep=comma]{\figdata/hist.csv} \closedcycle;\addlegendentry{AI ($n=2{,}785$)}
+\end{axis}
+\begin{axis}[paper,at={(9.25cm,11.25cm)},width=6.85cm,height=4.25cm,xmin=.2,xmax=2.4,xtick={.5,1,1.5,2},ymin=-.55,ymax=11.55,y dir=reverse,ytick={0,...,11},yticklabels={Gutenberg,{Gutenberg (old)},arXiv,US PD,GPT-3.5,{GPT-4 (old)},GPT-4 API,{GPT-4o (old)},GPT-4o API,Claude 4,Gemini 2.5,GPT-5},yticklabel style={font=\fontsize{7.6}{8}\selectfont\bfseries},xlabel={Q02 (bits/char.)},xmajorgrids]
+\hi{teal}{\figdata/archive_human.csv}\hi{orange}{\figdata/archive_ai.csv}
+\draw[slate!85,densely dashed] (axis cs:.2,3.5)--(axis cs:2.4,3.5);
+\end{axis}
+\heading{0}{9.95}{c}{Classification}
+\heading{7.15}{9.95}{d}{Translation (Q02)}
+\begin{axis}[aucforest,at={(2.05cm,5.95cm)},width=3.00cm,height=3.65cm,ymin=-.5,ymax=7.5,ytick={0,...,7},yticklabels={Pooled,Q02,Raw NERO,Full NERO,Binoculars,{GPT-5 held out},Raw NERO,Binoculars},yticklabel style={font=\fontsize{7.7}{8}\selectfont\bfseries},xlabel={AUC}]
+\draw[slate,densely dashed] (axis cs:.48,4.5)--(axis cs:1.02,4.5);
+\IfFileExists{\figdata/pooled_ci.csv}{\forestci{\figdata/pooled_ci.csv}{1}}{\forestpoints{\figdata/pooled.csv}{1}}
+\forestci{\figdata/logo.csv}{6}
+\end{axis}
+\begin{axis}[paper,at={(8.20cm,5.95cm)},width=7.90cm,height=3.22cm,xmin=-.55,xmax=1.55,ymin=0,ymax=1.6,ytick={0,.4,.8,1.2,1.6},xtick={0,1},xticklabels={French,German},ymajorgrids,xmajorgrids=false,legend style={at={(.5,1.015)},anchor=south,font=\fontsize{7}{7.5}\selectfont\bfseries,legend columns=3}]
+\addplot[ybar,area legend,bar shift=0pt,bar width=18pt,fill=tealsoft,draw=teal,line width=.9pt,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={ink,line width=1pt}] table[x expr=\thisrow{x}-.26,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{\figdata/published.csv};\addlegendentry{Published human}
+\addplot[ybar,area legend,bar shift=0pt,bar width=18pt,fill=teal,draw=teal,line width=.9pt,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={ink,line width=1pt}] table[x=x,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{\figdata/human_mt.csv};\addlegendentry{Human-origin MT}
+\addplot[ybar,area legend,bar shift=0pt,bar width=18pt,fill=orange,draw=orange,line width=.9pt,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={ink,line width=1pt}] table[x expr=\thisrow{x}+.26,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{\figdata/ai_mt.csv};\addlegendentry{AI-origin MT}
+\end{axis}
+
+% e: broad literary genre correspondence; exact common prompts only within AI.
+\heading{0}{4.65}{e}{Genre-matched rates}
+\heading{7.5}{4.65}{f}{Chronology}
+\begin{axis}[paper,at={(1.05cm,.72cm)},width=5.90cm,height=2.95cm,
+xmin=-.52,xmax=3.52,ymin=.2,ymax=1.8,ytick={.2,.6,1,1.4,1.8},
+xtick={0,1,2,3},xticklabels={\shortstack{Romance\\105/22},\shortstack{Fantasy\\70/23},\shortstack{Sci-fi\\58/5},\shortstack{Crime\\103/1}},
+xticklabel style={font=\fontsize{7.1}{7.6}\selectfont\bfseries},
+ylabel={Q02 (bits/char.)},xlabel={Counts: Gutenberg / per AI model},xlabel style={font=\fontsize{7.1}{7.5}\selectfont\bfseries},xmajorgrids=false,ymajorgrids,
+legend style={at={(.5,1.025)},anchor=south,legend columns=3,font=\fontsize{7.1}{7.6}\selectfont\bfseries,column sep=2pt,row sep=1pt}]
+\newcommand{\genrepoint}[4]{\addplot[only marks,mark=#2,mark size=2pt,#1,mark options={solid,draw=#1,fill=#1},error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={line width=1.1pt}] table[x=x,y=median,y error minus expr=\thisrow{median}-\thisrow{p25},y error plus expr=\thisrow{p75}-\thisrow{median},col sep=comma]{\figdata/genre_#3.csv};\addlegendentry{#4}}
+\genrepoint{teal}{*}{Gutenberg}{Gutenberg}
+\genrepoint{ink!50}{square*}{gpt4o_api}{GPT-4o}
+\genrepoint{ink!65}{triangle*}{gemini}{Gemini}
+\genrepoint{ink!65}{diamond*}{claude}{Claude}
+\genrepoint{ink}{*}{gpt5}{GPT-5}
+\end{axis}
+% f: independent time scales, shared y units; no visually continuous time axis.
+\begin{axis}[paper,at={(8.25cm,.72cm)},width=2.75cm,height=2.95cm,
+xmin=1738,xmax=1933,ymin=.2,ymax=1.8,ytick={.2,.6,1,1.4,1.8},
+xtick={1750,1850,1920},xticklabel style={font=\fontsize{7}{7.5}\selectfont\bfseries,/pgf/number format/1000 sep={}},
+xlabel={Publication},xlabel style={font=\fontsize{7.3}{7.7}\selectfont\bfseries},
+title={Gutenberg (319)},title style={font=\fontsize{7.5}{8}\selectfont\bfseries},ymajorgrids]
+\addplot[only marks,teal,mark=*,mark size=.65pt,opacity=.28] table[x=year,y=q02,col sep=comma]{\figdata/time_gutenberg_points.csv};
+\addplot[name path=glo,draw=none] table[x=x,y=p25,col sep=comma]{\figdata/time_gutenberg_decade.csv};
+\addplot[name path=ghi,draw=none] table[x=x,y=p75,col sep=comma]{\figdata/time_gutenberg_decade.csv};
+\addplot[tealsoft,fill opacity=.4,draw=none] fill between[of=glo and ghi];
+\addplot[slate,densely dashed,line width=.8pt] table[x=x,y=median,col sep=comma]{\figdata/time_gutenberg_sensitivity.csv};
+\addplot[teal,mark=*,mark size=1.4pt,line width=1.2pt] table[x=x,y=median,col sep=comma]{\figdata/time_gutenberg_decade.csv};
+\end{axis}
+\begin{axis}[paper,at={(11.25cm,.72cm)},width=2.25cm,height=2.95cm,
+xmin=1989,xmax=2028,ymin=.2,ymax=1.8,ytick={.2,.6,1,1.4,1.8},yticklabels=\empty,
+xtick={1995,2010,2025},xticklabel style={font=\fontsize{7}{7.5}\selectfont\bfseries,/pgf/number format/1000 sep={}},
+xlabel={Submission},xlabel style={font=\fontsize{7.3}{7.7}\selectfont\bfseries},
+title={arXiv (477)},title style={font=\fontsize{7.5}{8}\selectfont\bfseries},ymajorgrids]
+\addplot[name path=alo,draw=none] table[x=x,y=p25,col sep=comma]{\figdata/time_arxiv.csv};
+\addplot[name path=ahi,draw=none] table[x=x,y=p75,col sep=comma]{\figdata/time_arxiv.csv};
+\addplot[tealsoft,fill opacity=.4,draw=none] fill between[of=alo and ahi];
+\addplot[teal!80!black,mark=*,mark size=1.4pt,line width=1.2pt] table[x=x,y=median,col sep=comma]{\figdata/time_arxiv.csv};
+\addplot[only marks,mark=o,teal!80!black,mark size=1.4pt] table[x=x,y=median,col sep=comma]{\figdata/time_arxiv_sparse.csv};
+\end{axis}
+\begin{axis}[paper,at={(13.75cm,.72cm)},width=2.35cm,height=2.95cm,
+xmin=2022.68,xmax=2025.9,ymin=.2,ymax=1.8,ytick={.2,.6,1,1.4,1.8},yticklabels=\empty,
+xtick={2023,2024,2025},xticklabel style={font=\fontsize{7}{7.5}\selectfont\bfseries,/pgf/number format/1000 sep={}},
+xlabel={Model release},xlabel style={font=\fontsize{7.3}{7.7}\selectfont\bfseries},
+title={AI (2,679)},title style={font=\fontsize{7.5}{8}\selectfont\bfseries},ymajorgrids]
+\draw[slate,densely dashed] (axis cs:2022.68,1.1380348)--(axis cs:2025.9,1.1380348);
+\addplot[only marks,mark=*,mark size=1.65pt,ink,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={line width=1pt}] table[x=x,y=median,y error minus expr=\thisrow{median}-\thisrow{p25},y error plus expr=\thisrow{p75}-\thisrow{median},col sep=comma]{\figdata/time_ai.csv};
+\addplot[only marks,mark=o,mark size=1.65pt,ink,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={line width=1pt}] table[x=x,y=median,y error minus expr=\thisrow{median}-\thisrow{p25},y error plus expr=\thisrow{p75}-\thisrow{median},col sep=comma]{\figdata/time_ai_legacy.csv};
+\node[font=\fontsize{7}{7.4}\selectfont\bfseries,anchor=south east,inner sep=1pt] at (axis cs:2025.84,1.28) {GPT-5};
+\end{axis}
+\end{tikzpicture}
+\end{document}
