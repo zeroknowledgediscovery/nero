@@ -33,7 +33,7 @@
         <button class="primary" id="analyze" type="button" disabled><span id="button-text">Analyze PDF</span><span class="spinner" id="spinner" hidden aria-hidden="true"></span></button>
         <p class="notice" id="notice" role="status" hidden></p>
         <div class="protocol"><h3>Analysis protocol</h3>
-          <dl><div><dt>Normalized alphabet</dt><dd>a–z + space</dd></div><div><dt>Window</dt><dd>Up to 80,000 characters</dd></div><div><dt>Reconstruction</dt><dd>26 letters × 41 cutoffs</dd></div><div><dt>Classifier</dt><dd>5,599 features</dd></div></dl>
+          <dl><div><dt>Normalized alphabet</dt><dd>a–z + space</dd></div><div><dt>Window</dt><dd>Up to 80,000 characters</dd></div><div><dt>Reconstruction</dt><dd>26 letters × 41 cutoffs</dd></div><div><dt>Classifier</dt><dd>5,599 features</dd></div><div><dt>Decision target</dt><dd>99% human specificity</dd></div></dl>
         </div>
       </div>
       <div class="results card" aria-live="polite">
@@ -41,9 +41,19 @@
         <div class="empty" id="empty">
           <div class="empty-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <h3>Ready for analysis</h3>
-          <p>The Q02 entropy-rate estimate and full-profile classifier score will appear here.</p>
+          <p>The Q02 estimate, classifier score and 99%-specificity decision will appear here.</p>
         </div>
         <div id="output" hidden>
+          <div class="decision" id="decision-box">
+            <div class="decision-top"><span>Predicted authorship</span><span class="decision-target">99% specificity target</span></div>
+            <strong id="decision-label">—</strong>
+            <p id="decision-info"></p>
+            <div id="decision-calibration" class="decision-calibration" hidden>
+              <div><span>Score cutoff</span><strong id="decision-threshold">—</strong></div>
+              <div><span>Calibration specificity</span><strong id="decision-specificity">—</strong></div>
+              <div><span>Calibration sensitivity</span><strong id="decision-sensitivity">—</strong></div>
+            </div>
+          </div>
           <div class="metrics">
             <div class="metric"><span>Q02 entropy rate</span><strong id="q02">—</strong><small>bits / normalized character</small></div>
             <div class="metric"><span>Full-profile classifier</span><strong id="score">—</strong><small>machine-generated class score</small><div class="score-meter" id="score-meter" hidden><span id="score-fill"></span></div></div>

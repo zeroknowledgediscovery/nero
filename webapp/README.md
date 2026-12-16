@@ -4,6 +4,7 @@ Upload a text-bearing English PDF and obtain:
 
 - **Q02**: the manuscript's strict 26-letter, 2nd-percentile entropy-rate estimate (bits per normalized character).
 - **Full-profile classifier score**: LightGBM's continuous class-1 (machine-generated) score using the 5,599-feature `notebook012_all_letters` representation.
+- **Predicted Human or AI-generated** at a 99% empirical specificity operating point, with the threshold and calibration specificity/sensitivity.
 - The 26 letter medians, crop and coverage information, and downloadable JSON containing all 26 × 41 reconstructed rates.
 
 ## Quick start (Linux x86-64)
@@ -15,11 +16,11 @@ git pull
 bash webapp/start.sh
 ```
 
-Open **http://127.0.0.1:8000**. The script makes a virtual environment, installs dependencies, and, only if absent, builds the deployment model from the existing scored checkpoints. **No NERO training-corpus recomputation or external text/model API is needed.** Initial model fitting may take a few minutes. Run subsequent launches with the same command.
+Open **http://127.0.0.1:8000**. The script makes a virtual environment, installs dependencies, and, only if absent, builds and calibrates the deployment model from the existing scored checkpoints. **No NERO training-corpus recomputation or external text/model API is needed.** Initial model fitting may take a few minutes. Run subsequent launches with the same command.
 
 ### Where the training data live
 
-The original repeated grouped CV archived out-of-fold predictions, not a fitted production model. To provide an actual inference classifier, `build_model.py` refits **one** model on all 7,978 strict manuscript documents (5,193 human, 2,785 AI) with the original 5,599-feature schema, 400 trees, depth 5, 15 leaves, learning rate .04, L2 5, minimum leaf 30, row/column sampling .85, seed 42. It verifies the archive, score, split and eligibility hashes and all checkpoint identities. This deployment model is **not** a cross-validation fold and its training performance is not the paper's held-out AUC.
+The original repeated grouped CV archived out-of-fold predictions, not a fitted production model. To provide an actual inference classifier, `build_model.py` uses the 7,978 strict manuscript documents (5,193 human, 2,785 AI) to fit **one** model on four folds and calibrate on the first held-out fold of the manuscript's seed-42 stratified group-disjoint CV with the original 5,599-feature schema, 400 trees, depth 5, 15 leaves, learning rate .04, L2 5, minimum leaf 30, row/column sampling .85, seed 42. It verifies the archive, score, split and eligibility hashes and all checkpoint identities. Groups are reconstructed exactly as in the paper, including transitive shared archive group IDs and raw/crop hashes. The calibration fold is fixed in advance and excluded from fitting. No fold is selected for good performance. The predictions used to set the cutoff come from the very same fitted model that serves uploads.
 
 Required synced inputs (normally already present in the Dropbox NERO checkout):
 
@@ -50,7 +51,13 @@ python3 -m venv .venv
 
 The builder requires the **exact** paper inputs, including their byte hashes. Do not regenerate/rebase the frozen manifest just to build the model; the builder only reads the manifest for IDs and checkpoint keys and does not need the source paths in it to exist.
 
-The builder writes `webapp/models/full_profile.txt` (native LightGBM text format) and `full_profile.json` (provenance, feature schema and model hash). Keep both together; the generated artifacts are ignored by Git. They can be copied to another trusted machine running the same app. Set `NERO_MODEL` to an absolute path to the text model file (the JSON must sit beside it) and restart the server. Model readiness is displayed at the top of the page. If starting manually with no model file, the app returns Q02 only and explicitly marks the classifier unavailable; it never substitutes a heuristic or a dummy model.
+The builder writes `webapp/models/full_profile_99sp.txt` (native LightGBM text format) and `full_profile_99sp.json` (provenance, feature schema, model hash and 99%-specificity calibration). Keep both together; the generated artifacts are ignored by Git. They can be copied to another trusted machine running the same app. Set `NERO_MODEL` to an absolute path to the text model file (the JSON must sit beside it) and restart the server. The older uncalibrated `full_profile.txt` model is preserved; start.sh builds the new default file once if absent. A custom old model may still supply a continuous score but cannot supply a 99%-specificity decision. Model and calibration readiness are displayed at the top of the page. If starting manually with no model file, the app returns Q02 only and explicitly marks the classifier unavailable; it never substitutes a heuristic or a dummy model.
+
+## Decision at 99% specificity
+
+The positive class is AI-generated. Sort the continuous scores of the held-out human documents and choose the cutoff at zero-based index `n_human - floor(n_human/100) - 1`. The app predicts **AI-generated if score > cutoff**, otherwise **Human**. Ties at the cutoff are classified human, so the held-out human calibration false-positive count is at most `floor(n_human/100)`. The calibration fold's achieved specificity, sensitivity, cutoff and counts are frozen in the model metadata, displayed in the web UI and returned in the API JSON. The specificity is empirical **on the calibration fold used to set the cutoff**, not an independent test or a guarantee on new populations. The classifier score itself is not a calibrated probability of authorship.
+
+No threshold is transferred from a different fitted model or guessed when calibration is missing. The builder does not retrain on the held-out fold after setting the threshold.
 
 ## Exact inference protocol
 

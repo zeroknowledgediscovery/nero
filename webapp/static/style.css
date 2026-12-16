@@ -16,3 +16,15 @@ main{max-width:1280px;margin:auto;padding:clamp(28px,5vw,70px) clamp(20px,5vw,65
 footer{display:flex;gap:16px;justify-content:space-between;align-items:center;margin-top:23px;font-size:12px;color:var(--mute)}footer a{color:var(--teal-dark);text-decoration:none;white-space:nowrap}footer a:hover{text-decoration:underline}
 @media(max-width:860px){.workspace{grid-template-columns:1fr}.results{min-height:390px}.empty{min-height:275px}.intro{margin-bottom:26px}}@media(max-width:480px){.top{height:61px;padding:0 14px}.brand{font-size:14px;gap:7px}.brandmark{width:26px;height:26px}.brandsep{margin:0 4px}.status{font-size:11px;max-width:112px}.card{padding:16px}.metrics{grid-template-columns:1fr}.details{grid-template-columns:repeat(2,1fr)}footer{align-items:flex-start;flex-direction:column}.plot{gap:3px}.small{white-space:normal}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:0.001ms!important;transition:none!important}}
+
+.decision{border:1px solid #cdded6;background:#f3f8f5;border-radius:11px;padding:17px 19px;margin-bottom:14px}
+.decision-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:650;color:var(--mute)}
+.decision-target{font-size:11px;background:#fff8eb;border:1px solid #e9dfc5;color:#795b23;border-radius:5px;padding:3px 7px;white-space:nowrap}
+.decision>strong{display:block;font-size:clamp(25px,4vw,37px);letter-spacing:-.045em;line-height:1.1;margin:9px 0;color:var(--teal-dark)}
+.decision>p{margin:5px 0 0;font-size:12px;color:var(--mute)}
+.decision-ai{background:#fcf5ed;border-color:#ecd9bd}.decision-ai>strong{color:#885221}
+.decision-unavailable{background:#f7f8f6;border-color:var(--line)}.decision-unavailable>strong{color:var(--mute)}
+.decision-calibration{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-top:1px solid #dce5de;padding-top:12px;margin-top:12px}
+.decision-calibration>div{display:flex;flex-direction:column}.decision-calibration span{font-size:11px;color:var(--mute)}
+.decision-calibration strong{font-size:15px;font-variant-numeric:tabular-nums}
+@media(max-width:480px){.decision{padding:13px}.decision-top{flex-wrap:wrap}.decision-calibration{grid-template-columns:repeat(2,minmax(0,1fr))}.decision-calibration strong{font-size:13px}.metric strong{font-size:30px}}

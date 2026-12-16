@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 import fitz
 import numpy as np
+from calibration import calibrate_99sp, predict_class
 
 from engine import (FEATURE_COUNT, FEATURE_SHA, BINARY_SHA, MODEL_NAME, ROOT,
                     SEED, LETTERS, InputError, IncompleteProfile, FullProfileModel,
@@ -65,6 +66,8 @@ class EngineTests(unittest.TestCase):
             r = analyze_pdf(data, ROOT / "bin/nero_new")
             self.assertEqual(r["classifier_status"], "model_unavailable")
             self.assertIsNone(r["classifier_score"])
+            self.assertIsNone(r["decision"])
+            self.assertEqual(r["decision_status"], "model_unavailable")
             self.assertIsNotNone(r["q02"])
             self.assertEqual(r["valid_letters"], 26)
             self.assertEqual(runner.call_args.args[0], b"nero a quick brown fox jumps over the lazy dog")
@@ -84,6 +87,8 @@ class EngineTests(unittest.TestCase):
         self.assertIsNone(r["q02"])
         self.assertIsNone(r["classifier_score"])
         self.assertEqual(r["classifier_status"], "incomplete_profile")
+        self.assertIsNone(r["decision"])
+        self.assertEqual(r["decision_status"], "incomplete_profile")
 
     def test_native_model_roundtrip(self):
         # Test only: tiny synthetic model, never a production classifier.
@@ -108,6 +113,20 @@ class EngineTests(unittest.TestCase):
                 r = analyze_pdf(pdf_bytes(), ROOT / "bin/nero_new", model)
             self.assertEqual(r["classifier_status"], "scored")
             self.assertTrue(math.isfinite(r["classifier_score"]))
+            self.assertIsNone(r["decision"])
+            self.assertEqual(r["decision_status"], "calibration_unavailable")
+            # Synthetic calibration metadata exercises the production inference path.
+            cal = calibrate_99sp(np.r_[np.linspace(0, .99, 100), .999],
+                                 np.r_[np.zeros(100), 1])
+            meta["calibration"] = cal
+            path.with_suffix(".json").write_text(json.dumps(meta))
+            model = FullProfileModel(path)
+            with patch("engine.score_window", return_value=profiles()):
+                r = analyze_pdf(pdf_bytes(), ROOT / "bin/nero_new", model)
+            self.assertEqual(r["decision_status"], "scored")
+            self.assertEqual(r["decision"], predict_class(r["classifier_score"], cal))
+            self.assertEqual(r["decision_threshold"], cal["threshold"])
+            self.assertEqual(r["calibration"], cal)
             meta["model_sha256"] = "incorrect"
             path.with_suffix(".json").write_text(json.dumps(meta))
             with self.assertRaises(ValueError):

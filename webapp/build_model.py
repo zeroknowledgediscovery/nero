@@ -2,7 +2,8 @@
 """Fit one deployment LightGBM model from the manuscript's frozen checkpoints.
 
 No NERO calls, raw texts, new feature definitions or CV model selection.
-The model is fit on the full strict cohort, not an out-of-fold evaluation.
+The model is fit on four grouped folds and calibrated on the preselected
+fifth held-out fold at 99% empirical human specificity.
 """
 from __future__ import annotations
 
@@ -17,6 +18,8 @@ import numpy as np
 from engine import (ROOT, LOWER_TAIL, BINARY_SHA, FEATURE_COUNT, FEATURE_SHA,
                     MODEL_NAME, DEFAULT_MODEL, SEED, feature_vector, sha256)
 from run import METHODS, digest, read_csv, sha
+from train_all_letters import connected_groups
+from calibration import calibration_split, calibrate_99sp
 
 RUN_ROOT = LOWER_TAIL / "runs" / "replacement_v1"
 EXPECTED = {
@@ -72,6 +75,7 @@ def load_training_data(run_dir: Path, manifest: Path):
         raise ValueError(f"Expected 7,978 strict rows, got {len(selection)}")
     X = np.empty((len(selection), FEATURE_COUNT), dtype=np.float32)
     y = np.empty(len(selection), dtype=np.int8)
+    meta = []
     for i, r in enumerate(selection):
         doc = r["document"]
         m = manifests[doc]
@@ -94,11 +98,13 @@ def load_training_data(run_dir: Path, manifest: Path):
             raise ValueError(f"Stored summary/features mismatch: {doc}")
         X[i] = f
         y[i] = int(sp["label"])
+        meta.append(dict(group_id=sp["group_id"], raw_sha256=r["raw_sha256"],
+                         crop_hashes=z["crop_sha256"]))
         if (i + 1) % 500 == 0:
             print(f"Prepared {i+1:,}/{len(selection):,} profiles", flush=True)
     if {k: int((y == k).sum()) for k in COUNTS} != COUNTS:
         raise ValueError("Strict archive class counts differ from the manuscript")
-    return X, y
+    return X, y, connected_groups(meta)
 
 
 def main():
@@ -113,17 +119,21 @@ def main():
     if a.output.exists() or a.output.with_suffix(".json").exists():
         p.error("Output already exists; choose a new path instead of overwriting a model.")
     import lightgbm as lgb
-    X, y = load_training_data(a.run_dir, a.manifest)
+    X, y, groups = load_training_data(a.run_dir, a.manifest)
+    train, cal = calibration_split(y, groups)
     cfg = dict(n_estimators=400, learning_rate=.04, num_leaves=15, max_depth=5,
                min_child_samples=30, reg_lambda=5., colsample_bytree=.85,
                subsample=.85, subsample_freq=1, random_state=42, n_jobs=a.jobs,
                verbosity=-1, deterministic=True, force_col_wise=True)
-    print(f"Fitting deployment model on {X.shape[0]:,} rows, {X.shape[1]:,} features",
+    print(f"Fitting deployment model on {len(train):,} rows, {X.shape[1]:,} features; "
+          f"holding out {len(cal):,} rows for 99% specificity calibration",
           flush=True)
     model = lgb.LGBMClassifier(**cfg)
-    model.fit(X, y)
+    model.fit(X[train], y[train])
     if list(model.classes_) != [0, 1]:
         raise RuntimeError("Unexpected classifier class order")
+    calibration = calibrate_99sp(model.booster_.predict(X[cal], num_threads=1), y[cal])
+    print("99% specificity operating point:", json.dumps(calibration, indent=2), flush=True)
     a.output.parent.mkdir(parents=True, exist_ok=True)
     meta_path = a.output.with_suffix(".json")
     with tempfile.TemporaryDirectory(dir=a.output.parent) as td:
@@ -133,8 +143,11 @@ def main():
             model_name=MODEL_NAME, feature_count=FEATURE_COUNT,
             feature_sha256=FEATURE_SHA, binary_sha256=BINARY_SHA,
             model_sha256=sha256(temp.read_bytes()), positive_label=1,
-            training_scope="full strict manuscript cohort (deployment refit, not CV)",
-            n_train=len(y), class_counts=COUNTS, seed=SEED,
+            training_scope="seed-42 grouped CV fold 1 training partition; calibration excluded",
+            n_train=len(train), n_calibration=len(cal),
+            class_counts={k: int((y[train] == k).sum()) for k in COUNTS},
+            archive_class_counts=COUNTS, seed=SEED,
+            calibration=calibration,
             lightgbm_version=lgb.__version__, numpy_version=np.__version__,
             params=cfg, archive_sha256=EXPECTED,
         )

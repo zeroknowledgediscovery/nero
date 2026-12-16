@@ -20,6 +20,7 @@ sys.path.insert(0, str(LOWER_TAIL))
 from run import LETTERS, METHODS, aggregate, call, normalize_input, binary_check
 from common import BINARY_SHA
 from notebook012_features import profile_features
+from calibration import validate_calibration, predict_class
 
 WINDOW = 80_000
 SEED = 20261211
@@ -31,7 +32,7 @@ FEATURE_SHA = "d49eecdc7a5aacf96e600a7d82c658243adb635290445ea62767271c6f6b8af2"
 MAX_PDF_BYTES = 40 * 1024 * 1024
 MAX_PAGES = 1000
 MAX_EXTRACTED_CHARS = 10_000_000
-DEFAULT_MODEL = HERE / "models" / "full_profile.txt"
+DEFAULT_MODEL = HERE / "models" / "full_profile_99sp.txt"
 
 
 class InputError(ValueError):
@@ -159,6 +160,8 @@ class FullProfileModel:
                 or meta.get("positive_label") != 1
                 or meta.get("model_sha256") != sha256(self.path.read_bytes())):
             raise ValueError("Model artifact or metadata does not match the NERO paper protocol.")
+        self.calibration = (validate_calibration(meta["calibration"])
+                            if "calibration" in meta else None)
         self.booster = lgb.Booster(model_file=str(self.path))
         if self.booster.num_feature() != FEATURE_COUNT:
             raise ValueError("Model does not have the expected 5,599 features.")
@@ -184,6 +187,8 @@ def analyze_pdf(pdf: bytes, binary: Path, model: FullProfileModel | None = None,
     result = {
         "q02": agg["q02"], "classifier_score": None,
         "classifier_status": "incomplete_profile",
+        "decision": None, "decision_status": "incomplete_profile",
+        "decision_threshold": None, "calibration": None,
         "feature_count": FEATURE_COUNT,
         "normalized_length": len(normalized), "window_length": len(window),
         "window_start": start, "crop_key": key, "crop_seed": SEED,
@@ -209,8 +214,17 @@ def analyze_pdf(pdf: bytes, binary: Path, model: FullProfileModel | None = None,
     features, _, _ = feature_vector(profiles)
     if model is None:
         result["classifier_status"] = "model_unavailable"
+        result["decision_status"] = "model_unavailable"
         result["warnings"].append("The classifier has not been built. See webapp/README.md.")
     else:
         result["classifier_score"] = model.predict(features)
         result["classifier_status"] = "scored"
+        if model.calibration is None:
+            result["decision_status"] = "calibration_unavailable"
+            result["warnings"].append("Classifier has no 99% specificity calibration; rebuild the deployment model.")
+        else:
+            result["calibration"] = model.calibration
+            result["decision_threshold"] = model.calibration["threshold"]
+            result["decision"] = predict_class(result["classifier_score"], model.calibration)
+            result["decision_status"] = "scored"
     return result

@@ -24,9 +24,9 @@ async function checkStatus() {
     if (!response.ok) throw new Error("Unavailable");
     const info = await response.json();
     ready = info.binary_ready;
-    $("status-dot").className = "dot " + (info.binary_ready ? (info.classifier_ready ? "ready" : "warn") : "offline");
+    $("status-dot").className = "dot " + (info.binary_ready ? (info.decision_ready ? "ready" : "warn") : "offline");
     $("status-text").textContent = !info.binary_ready ? "Estimator unavailable" :
-      info.classifier_ready ? "Estimator & classifier ready" : "Q02 ready · model not built";
+      info.decision_ready ? "99%-specificity classifier ready" : info.classifier_ready ? "Calibration not built" : "Q02 ready · model not built";
   } catch {
     ready = false;
     $("status-dot").className = "dot offline";
@@ -79,13 +79,29 @@ $("remove").addEventListener("click", () => {
 function render(r) {
   $("empty").hidden = true; $("output").hidden = $("download").hidden = false;
   $("q02").textContent = Number.isFinite(r.q02) ? r.q02.toFixed(4) : "—";
-  $("score").textContent = Number.isFinite(r.classifier_score) ? r.classifier_score.toFixed(4) : "—";
+  $("score").textContent = Number.isFinite(r.classifier_score) ? r.classifier_score.toFixed(8) : "—";
   $("score-meter").hidden = !Number.isFinite(r.classifier_score);
   $("score-fill").style.width = Number.isFinite(r.classifier_score) ? (100 * r.classifier_score) + "%" : "0";
   $("score-note").textContent = r.classifier_status === "scored" ?
     "Higher scores favor the machine-generated class. This uncalibrated score is not proof of authorship." :
     (r.classifier_status === "incomplete_profile" ? "Incomplete all-letter reconstruction; scores withheld." :
     "No deployment model is available. Q02 is computed using the frozen estimator.");
+  const decided = r.decision_status === "scored" && r.calibration;
+  $("decision-box").className = "decision " + (decided ? (r.decision === "AI-generated" ? "decision-ai" : "decision-human") : "decision-unavailable");
+  $("decision-label").textContent = decided ? (r.decision === "AI-generated" ? "AI-generated" : "Human") : "Unavailable";
+  $("decision-calibration").hidden = !decided;
+  if (decided) {
+    const cal = r.calibration;
+    $("decision-threshold").textContent = cal.threshold.toFixed(8);
+    $("decision-specificity").textContent = (100 * cal.specificity).toFixed(2) + "%";
+    $("decision-sensitivity").textContent = (100 * cal.sensitivity).toFixed(2) + "%";
+    $("decision-info").textContent = "AI if score > cutoff. Calibrated on " + fmt.format(cal.n_human) +
+      " held-out human and " + fmt.format(cal.n_ai) + " AI documents; not a guarantee for an individual PDF.";
+  } else {
+    $("decision-info").textContent = r.decision_status === "incomplete_profile" ?
+      "All 26 letter estimates are required for a decision." :
+      "Build the calibrated deployment model to enable a 99%-specificity decision.";
+  }
   $("pages").textContent = fmt.format(r.pages);
   $("length").textContent = fmt.format(r.normalized_length);
   $("window").textContent = fmt.format(r.window_length);

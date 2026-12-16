@@ -20,7 +20,7 @@ BINARY = Path(os.getenv("NERO_BINARY", str(ROOT / "bin" / "nero_new")))
 MODEL = Path(os.getenv("NERO_MODEL", str(DEFAULT_MODEL)))
 TIMEOUT = int(os.getenv("NERO_LETTER_TIMEOUT", "120"))
 SLOT = threading.BoundedSemaphore(1)
-app = FastAPI(title="NERO PDF analysis", version="1.0")
+app = FastAPI(title="NERO PDF analysis", version="1.1")
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 
 
@@ -30,20 +30,21 @@ def get_model() -> FullProfileModel:
 
 
 def readiness():
-    binary_ok, model_ok = False, False
+    binary_ok, model_ok, decision_ok = False, False, False
     try:
         binary_check(BINARY)
         binary_ok = True
     except (OSError, RuntimeError):
         pass
     try:
-        get_model()
+        model = get_model()
         model_ok = True
+        decision_ok = model.calibration is not None
     except Exception:
         # No fallback classifier or fabricated probabilities.
         pass
     return {"binary_ready": binary_ok, "classifier_ready": model_ok,
-            "feature_count": FEATURE_COUNT}
+            "decision_ready": decision_ok, "feature_count": FEATURE_COUNT}
 
 
 @app.get("/", include_in_schema=False)
