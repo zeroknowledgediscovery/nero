@@ -5,54 +5,55 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="NERO distinguishes AI-generated from human-authored long-form writing through statistical text structure.">
   <title>NERO · Long-form authorship analysis</title>
-  <link rel="stylesheet" href="/static/style.css?v=1.3.0">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=visor-blue">
+  <link rel="stylesheet" href="/static/style.css?v=1.4.3">
 </head>
 <body>
   <header class="top">
-    <div class="brand"><svg class="brandmark" viewBox="0 0 128 128" aria-hidden="true" focusable="false">
-        <rect width="128" height="128" rx="27" fill="#076167"/>
-        <path d="M34 91V37L94 91V37" fill="none" stroke="#F5FAF8" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
-        <circle cx="34" cy="91" r="7" fill="#92D1BE"/>
-        <circle cx="34" cy="37" r="7" fill="#F5FAF8"/>
-        <circle cx="94" cy="91" r="7" fill="#F5FAF8"/>
-        <circle cx="94" cy="37" r="7" fill="#92D1BE"/>
-      </svg><span>NERO<span class="brandsep">/</span><span class="brandpart">Authorship analysis</span></span></div>
+    <nav class="app-nav" aria-label="NERO">
+      <a href="#analyze" class="brand" aria-label="NERO home"><img class="brandmark" src="/favicon.svg?v=visor-blue" alt="" width="32" height="32"><span>NERO</span></a>
+      <a id="nav-analyze" class="nav-link" href="#analyze" aria-current="page">Analyze</a>
+      <details id="examples-menu" class="examples-menu">
+          <summary>Try an example</summary>
+          <div class="examples-popover"><div class="example-list" id="example-list"></div>
+            <p class="example-unavailable" id="example-unavailable" hidden>Examples unavailable.</p>
+          </div>
+        </details>
+      <a id="nav-about" class="nav-link" href="#about">About</a>
+      <a id="nav-admin" class="nav-link" href="#admin" hidden>Admin</a>
+    </nav>
     <div class="header-actions"><div class="status" role="status"><span id="status-dot" class="dot"></span><span id="status-text">Checking estimator…</span></div><form id="logout" action="/logout" method="post" hidden><button class="quiet" type="submit">Sign out</button></form></div>
   </header>
   <main>
+    <div id="analyze-view">
     <section class="intro">
-      <h1>AI or human?<br><em>Long-form authorship.</em></h1>
-      <p>Designed for high-accuracy AI–human discrimination by analyzing statistical structure across extended narratives, rather than individual sentences or phrases.</p>
+      <div class="eyebrow">Long-form authorship analysis</div>
+      <h1>AI or human?</h1>
+      <p>NERO estimates entropy rate and measures text complexity to distinguish human writing from AI-generated prose.</p>
     </section>
     <section class="workspace">
       <div class="upload card">
-        <div class="card-head"><h2>Document</h2><span class="small" id="upload-limit">PDF · up to 40 MiB</span></div>
+        <div class="card-head"><h2>Upload a PDF</h2><span class="small" id="upload-limit">PDF · up to 40 MiB</span></div>
         <input id="file" type="file" accept="application/pdf,.pdf" class="sr" aria-label="Choose a PDF" aria-describedby="length-guidance">
         <label for="file" class="drop" id="drop" tabindex="0">
           <span class="doc-icon" aria-hidden="true">PDF</span>
           <strong id="drop-title">Drop a PDF here</strong>
           <span id="drop-description">or click to choose a file</span>
         </label>
-        <p class="notice" id="length-guidance">Please use an English PDF with at least <strong>80,000 characters</strong> (letters and spaces after normalization), about 30 single-spaced or 60 double-spaced pages.</p>
+        <p class="notice" id="length-guidance">Long-form text recommended: about 10,000–15,000 words or more.</p>
         <div class="file-info" id="file-info" hidden>
           <div class="file-name"><strong id="file-name"></strong><span id="file-size"></span></div>
           <button class="quiet" id="remove" aria-label="Remove selected file" type="button">Remove</button>
         </div>
         <button class="primary" id="analyze" type="button" disabled><span id="button-text">Analyze PDF</span><span class="spinner" id="spinner" hidden aria-hidden="true"></span></button>
         <p class="notice" id="notice" role="status" hidden></p>
-        <section class="examples" aria-labelledby="examples-heading">
-          <h3 id="examples-heading">Try an example</h3>
-          <p>Original NERO manuscript examples, scored with the current classifier.</p>
-          <div class="example-list" id="example-list"></div>
-          <p class="example-unavailable" id="example-unavailable" hidden>Examples unavailable. Refresh or contact the administrator.</p>
-        </section>
       </div>
       <div class="results card" aria-live="polite">
-        <div class="card-head"><h2>Results</h2><button id="download" class="quiet" type="button" hidden>Download JSON</button></div>
+        <div class="card-head"><h2>Results</h2></div>
         <div class="empty" id="empty">
           <div class="empty-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <h3>Ready for analysis</h3>
-          <p>Upload a PDF or try an example to see predicted authorship and NERO scores.</p>
+          <p>Upload a PDF or choose an example from the menu.</p>
         </div>
         <div id="output" hidden>
           <div class="example-source" id="example-source" hidden>
@@ -60,30 +61,105 @@
             <span id="example-origin"></span>
           </div>
           <div class="decision" id="decision-box">
-            <div class="decision-top"><span>Predicted authorship</span><span class="decision-target">99% specificity target</span></div>
+            <div class="decision-top"><span>Predicted authorship</span></div>
             <strong id="decision-label">Decision not loaded</strong>
-            <p id="decision-info">If this message persists after analysis, restart the server and refresh the page.</p>
+            <p id="decision-info" hidden></p>
+            <div id="decision-value" class="decision-value" hidden>
+              <strong id="decision-value-number"></strong>
+              <div><span id="decision-value-label"></span><small id="decision-value-basis"></small></div>
+            </div>
+          </div>
+          <div id="warnings" class="warnings" hidden></div>
+          <details class="technical" id="technical">
+            <summary>Analysis details</summary>
+            <div class="technical-body">
             <div id="decision-calibration" class="decision-calibration" hidden>
               <div><span>Score cutoff</span><strong id="decision-threshold">—</strong></div>
               <div><span>Calibration specificity</span><strong id="decision-specificity">—</strong></div>
               <div><span>Calibration sensitivity</span><strong id="decision-sensitivity">—</strong></div>
             </div>
-          </div>
           <div class="metrics">
             <div class="metric"><span>Q02 entropy rate</span><strong id="q02">—</strong><small>bits / normalized character</small></div>
             <div class="metric"><span>Full-profile classifier</span><strong id="score">—</strong><small>machine-generated class score</small><div class="score-meter" id="score-meter" hidden><span id="score-fill"></span></div></div>
           </div>
           <p class="result-note" id="score-note"></p>
           <div class="details"><div><span>Pages</span><strong id="pages"></strong></div><div><span>Normalized length</span><strong id="length"></strong></div><div><span>Analyzed window</span><strong id="window"></strong></div><div><span>Valid letters</span><strong id="letters"></strong></div></div>
-          <div id="warnings" class="warnings" hidden></div>
+
           <div class="plot-head"><h3>Letter-specific rate estimates</h3><span class="small">Lower two highlighted</span></div>
           <div id="plot" class="plot" role="list" aria-label="Median estimate for each starting letter"></div>
           <p class="plot-note">Q02 is the mean of the two lowest positive finite letter medians, provided all 26 letters are valid.</p>
+          <button id="download" class="quiet" type="button" hidden>Download JSON</button>
+            </div>
+          </details>
         </div>
       </div>
     </section>
+    </div>
+    <article class="about-view" id="about-view" hidden aria-labelledby="about-title">
+      <h1 id="about-title">About NERO</h1>
+      <p class="about-hook"><strong>Fluent prose can hide a simpler structure.</strong></p>
+      <p>Human writing has an intrinsic complexity that AI fluency alone doesn’t reproduce. NERO measures it through entropy rate and the patterns that shape what comes next. Those patterns help distinguish human writing from AI-generated prose across model generations, without knowing which model wrote it.</p>
+      <section class="card about-card">
+        <h2>Training and validation cohort</h2>
+        <p>7,978 documents in 6,191 groups.</p>
+        <div class="cohort-grid">
+          <table><thead><tr><th scope="col">Human-authored</th><th scope="col">5,193</th></tr></thead>
+            <tbody><tr><th scope="row">Project Gutenberg</th><td>4,545</td></tr><tr><th scope="row">arXiv</th><td>566</td></tr><tr><th scope="row">U.S. public-domain texts</th><td>82</td></tr></tbody></table>
+          <table><thead><tr><th scope="col">AI-generated</th><th scope="col">2,785</th></tr></thead>
+            <tbody><tr><th scope="row">GPT-3.5</th><td>98</td></tr><tr><th scope="row">GPT-4</th><td>91</td></tr><tr><th scope="row">GPT-4o</th><td>405</td></tr><tr><th scope="row">Claude Sonnet 4</th><td>974</td></tr><tr><th scope="row">Gemini 2.5 Pro</th><td>998</td></tr><tr><th scope="row">GPT-5</th><td>219</td></tr></tbody></table>
+        </div>
+        <p>Study: five-fold group-disjoint cross-validation, repeated three times. Web app: four folds for fitting, one for setting the decision threshold.</p>
+      </section>
+      <section class="card about-card">
+        <h2>Pooled validation</h2>
+        <p>ROC AUC on 7,604 shared documents: 5,056 human-authored and 2,548 AI-generated.</p>
+        <table><thead><tr><th scope="col">Method</th><th scope="col">ROC AUC</th></tr></thead>
+          <tbody><tr><th scope="row">NERO full-profile classifier</th><td><strong>0.9996</strong></td></tr><tr><th scope="row">Binoculars</th><td>0.9680</td></tr></tbody></table>
+      </section>
+    </article>
+    <section class="about-view" id="admin-view" hidden aria-labelledby="admin-title">
+      <h1 id="admin-title">API keys</h1>
+      <p>Create and manage named access keys for NERO.</p>
+      <div class="card">
+        <form id="key-create">
+          <label for="key-name">Name</label>
+          <div class="key-form"><input id="key-name" name="name" required maxlength="80" placeholder="Person or lab"><button class="primary" type="submit">Generate key</button></div>
+        </form>
+        <div id="key-created" class="key-created" hidden>
+          <p>Copy this key now. It won’t be shown again.</p>
+          <code id="key-token"></code>
+          <button class="quiet" type="button" id="key-copy">Copy key</button>
+          <button class="quiet" type="button" id="key-dismiss">Dismiss</button>
+        </div>
+        <p id="key-notice" role="status" class="notice" hidden></p>
+      </div>
+      <section class="card about-card" aria-labelledby="request-list-title">
+        <div class="card-head"><h2 id="request-list-title">Key requests</h2><button id="requests-refresh" type="button" class="quiet">Refresh</button></div>
+        <p id="requests-status" role="status"></p>
+        <div id="claim-created" class="key-created" hidden>
+          <p>Send this one-time link privately to <strong id="claim-recipient"></strong>. It expires in 24 hours and won’t be shown again.</p>
+          <code id="claim-link"></code>
+          <button class="quiet" type="button" id="claim-copy">Copy link</button>
+          <button class="quiet" type="button" id="claim-dismiss">Dismiss</button>
+        </div>
+        <div class="key-table-scroll" tabindex="0" aria-label="API key requests table">
+          <table><thead><tr><th scope="col">Email</th><th scope="col">Agreement (UTC)</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+            <tbody id="request-rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="card about-card" aria-labelledby="keys-list-title">
+        <div class="card-head"><h2 id="keys-list-title">Key usage</h2><button id="keys-refresh" type="button" class="quiet">Refresh</button></div>
+        <div class="key-table-scroll" tabindex="0" aria-label="API key usage table">
+          <table><thead><tr><th scope="col">Name</th><th scope="col">Status</th><th scope="col">Completed</th><th scope="col">Failed</th><th scope="col">Last use (UTC)</th><th scope="col">Action</th></tr></thead>
+            <tbody id="key-rows"></tbody>
+          </table>
+        </div>
+        <p>Usage includes PDF and built-in example analyses. Sign-ins aren’t counted.</p>
+      </section>
+    </section>
     <footer><span>PDF text is processed on this server; files are not retained by the app.</span><a href="https://github.com/zeroknowledgediscovery/nero" target="_blank" rel="noopener noreferrer">NERO repository ↗</a></footer>
   </main>
-  <script src="/static/app.js?v=1.3.0" defer></script>
+  <script src="/static/app.js?v=1.4.8" defer></script>
 </body>
 </html>

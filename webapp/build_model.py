@@ -16,10 +16,9 @@ from pathlib import Path
 import numpy as np
 
 from engine import (ROOT, LOWER_TAIL, BINARY_SHA, FEATURE_COUNT, FEATURE_SHA,
-                    MODEL_NAME, DEFAULT_MODEL, SEED, feature_vector, sha256)
+                    MODEL_NAME, DEFAULT_MODEL, SEED, feature_vector, sha256, FullProfileModel)
 from run import METHODS, digest, read_csv, sha
-from train_all_letters import connected_groups
-from calibration import calibration_split, calibrate_99sp
+from calibration import calibration_split, calibrate_99sp, build_score_tails, validate_score_tails
 
 RUN_ROOT = LOWER_TAIL / "runs" / "replacement_v1"
 EXPECTED = {
@@ -49,6 +48,8 @@ def keyed(rows, field):
 
 def load_training_data(run_dir: Path, manifest: Path):
     """Validate the exact archived data and recreate all 5,599 features."""
+    from train_all_letters import connected_groups
+
     ref = ROOT / "notebooks" / "results012"
     score_file = run_dir / "scores.csv"
     for path, key in [(manifest, "manifest"), (score_file, "scores"),
@@ -107,13 +108,51 @@ def load_training_data(run_dir: Path, manifest: Path):
     return X, y, connected_groups(meta)
 
 
+def calibrate_existing(path, run_dir, manifest):
+    """Enrich the existing model sidecar without training or modifying its cutoff."""
+    frozen = FullProfileModel(path)
+    if frozen.calibration is None:
+        raise ValueError("Existing model has no deployment calibration.")
+    if frozen.score_tails is not None:
+        print("Score-specific calibration already present.")
+        return
+    if frozen.metadata.get("archive_sha256") != EXPECTED:
+        raise ValueError("Frozen model does not identify the expected calibration archive.")
+    from importlib.metadata import version
+    if version("scikit-learn") != "1.9.0":
+        raise ValueError("Install the pinned scikit-learn==1.9.0 to reproduce the calibration fold.")
+    X, y, groups = load_training_data(run_dir, manifest)
+    train, cal = calibration_split(y, groups)
+    if (len(train) != frozen.metadata.get("n_train") or len(cal) != frozen.metadata.get("n_calibration")
+            or {str(k): int((y[train] == k).sum()) for k in COUNTS} != frozen.metadata.get("class_counts")):
+        raise ValueError("Calibration split does not match the frozen model metadata.")
+    scores = frozen.booster.predict(X[cal], num_threads=1)
+    observed = calibrate_99sp(scores, y[cal])
+    original = frozen.calibration
+    identity = ("n_human", "n_ai", "false_positives", "true_positives", "threshold")
+    if any(original[k] != observed[k] for k in identity):
+        raise ValueError("Held-out scores did not reproduce the frozen model's operating point.")
+    tails = validate_score_tails(build_score_tails(scores, y[cal], groups[cal]), original)
+    metadata = dict(frozen.metadata, score_predictive_values=tails)
+    sidecar = path.with_suffix(".json")
+    with tempfile.TemporaryDirectory(dir=sidecar.parent) as td:
+        temp = Path(td) / "model.json"
+        temp.write_text(json.dumps(metadata, indent=2) + "\n")
+        os.replace(temp, sidecar)
+    print(f"Added held-out score calibration to {sidecar}; model and cutoff unchanged.")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--run-dir", type=Path, default=RUN_ROOT / "archive_variable_shared")
     p.add_argument("--manifest", type=Path, default=RUN_ROOT / "manifests_variable" / "archive.csv")
     p.add_argument("--output", type=Path, default=DEFAULT_MODEL)
     p.add_argument("--jobs", type=int, default=8)
+    p.add_argument("--calibrate-existing", type=Path, metavar="MODEL.txt")
     a = p.parse_args()
+    if a.calibrate_existing is not None:
+        calibrate_existing(a.calibrate_existing, a.run_dir, a.manifest)
+        return
     if a.jobs < 1 or a.output.suffix != ".txt":
         p.error("Use a positive job count and a .txt model output.")
     if a.output.exists() or a.output.with_suffix(".json").exists():
@@ -132,7 +171,9 @@ def main():
     model.fit(X[train], y[train])
     if list(model.classes_) != [0, 1]:
         raise RuntimeError("Unexpected classifier class order")
-    calibration = calibrate_99sp(model.booster_.predict(X[cal], num_threads=1), y[cal])
+    held_out_scores = model.booster_.predict(X[cal], num_threads=1)
+    calibration = calibrate_99sp(held_out_scores, y[cal])
+    tails = validate_score_tails(build_score_tails(held_out_scores, y[cal], groups[cal]), calibration)
     print("99% specificity operating point:", json.dumps(calibration, indent=2), flush=True)
     a.output.parent.mkdir(parents=True, exist_ok=True)
     meta_path = a.output.with_suffix(".json")
@@ -147,7 +188,7 @@ def main():
             n_train=len(train), n_calibration=len(cal),
             class_counts={k: int((y[train] == k).sum()) for k in COUNTS},
             archive_class_counts=COUNTS, seed=SEED,
-            calibration=calibration,
+            calibration=calibration, score_predictive_values=tails,
             lightgbm_version=lgb.__version__, numpy_version=np.__version__,
             params=cfg, archive_sha256=EXPECTED,
         )

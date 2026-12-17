@@ -44,7 +44,7 @@ secrets, and pins their enabled numeric versions in the deployed revision.
 The script uses `webapp/models/full_profile_99sp.txt` and its matching JSON
 sidecar. If neither exists, it builds the calibrated model from the frozen
 archive, as described in [README.md](README.md). If only one exists or the
-artifact is invalid, it aborts; no fallback cutoff is used. Optionally set
+artifact is invalid, it aborts; the app does not fall back to an uncalibrated model. Optionally set
 `NERO_MODEL` to the absolute path of another compatible calibrated model pair.
 No retraining occurs in Cloud Run.
 
@@ -62,7 +62,7 @@ The script builds the Linux x86-64 container, validates the frozen binary and
 calibration in the image, deploys the `nero` service, prints its URL, checks
 the public minimal health endpoint, and verifies that unauthenticated access
 to the root, status API and analysis API is blocked. Open the printed URL in
-a browser, enter the password, check the **99%-specificity classifier ready**
+a browser, enter the password, check the **Ready**
 status and upload a known PDF. Compare its Q02, score, cutoff and decision with
 the local app. Verify that all four “Try a cohort example” buttons return
 results with their known cohort and archived reconstruction provenance.
@@ -120,4 +120,29 @@ bash webapp/deploy_cloudrun.sh --stage-only "$STAGE"
 # Optional local container build on a machine with Docker:
 docker build --platform linux/amd64 -t nero-local "$STAGE"
 rm -rf "$STAGE"
+```
+
+### In-app API key requests
+
+On the sign-in page, **Request an API key** collects the requester’s email,
+agreement version, and UTC acknowledgment time in the private named-key bucket.
+No email or usable key is created by submitting the form. NERO does not retain
+submitted documents after analysis.
+
+1. In **Admin → Key requests**, click **Generate link**, then **Copy link**.
+2. Send the link privately to the email shown, using your own email account.
+   The link expires in 24 hours. Treat the link as a credential until it is used.
+3. The recipient opens the link and clicks **Reveal API key**. That activates
+   the key and displays it once. They can then use it at sign-in or with the API.
+
+Use **Replace link** if a link was lost or expired; it invalidates the old link.
+There is a one-minute cooldown. No mail API, subscription, or sender setup is
+required. Direct manual key creation remains available in Admin.
+
+Deploy as usual from your Dropbox-synced checkout:
+
+```bash
+git switch nero-named-keys &&
+git pull --ff-only origin nero-named-keys &&
+NERO_KEY_BUCKET=pkcsaas-01-nero-keys bash webapp/deploy_cloudrun.sh
 ```

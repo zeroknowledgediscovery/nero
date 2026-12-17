@@ -20,7 +20,7 @@ sys.path.insert(0, str(LOWER_TAIL))
 from run import LETTERS, METHODS, aggregate, call, normalize_input, binary_check
 from common import BINARY_SHA
 from notebook012_features import profile_features
-from calibration import validate_calibration, predict_class
+from calibration import validate_calibration, predict_class, validate_score_tails, score_predictive_value, decision_operating_point
 
 WINDOW = 80_000
 SEED = 20261211
@@ -162,6 +162,8 @@ class FullProfileModel:
             raise ValueError("Model artifact or metadata does not match the NERO paper protocol.")
         self.calibration = (validate_calibration(meta["calibration"])
                             if "calibration" in meta else None)
+        self.score_tails = (validate_score_tails(meta["score_predictive_values"], self.calibration)
+                            if "score_predictive_values" in meta else None)
         self.booster = lgb.Booster(model_file=str(self.path))
         if self.booster.num_feature() != FEATURE_COUNT:
             raise ValueError("Model does not have the expected 5,599 features.")
@@ -199,7 +201,7 @@ def result_from_profiles(profiles: dict, model: FullProfileModel | None,
         "q02": agg["q02"], "classifier_score": None,
         "classifier_status": "incomplete_profile",
         "decision": None, "decision_status": "incomplete_profile",
-        "decision_threshold": None, "calibration": None,
+        "decision_threshold": None, "calibration": None, "operating_point": None, "predictive_value": None,
         "feature_count": FEATURE_COUNT,
         **provenance,
         "binary_sha256": BINARY_SHA, "valid_letters": agg["valid_letters"],
@@ -232,7 +234,12 @@ def result_from_profiles(profiles: dict, model: FullProfileModel | None,
             result["warnings"].append("Classifier has no 99% specificity calibration; rebuild the deployment model.")
         else:
             result["calibration"] = model.calibration
-            result["decision_threshold"] = model.calibration["threshold"]
-            result["decision"] = predict_class(result["classifier_score"], model.calibration)
+            tails = getattr(model, "score_tails", None)
+            point = decision_operating_point(model.calibration, tails)
+            result["operating_point"] = point
+            result["decision_threshold"] = point["threshold"]
+            result["decision"] = predict_class(result["classifier_score"], point)
+            result["predictive_value"] = score_predictive_value(
+                result["classifier_score"], result["decision"], tails)
             result["decision_status"] = "scored"
     return result

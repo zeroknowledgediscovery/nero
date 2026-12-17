@@ -1,6 +1,7 @@
 "use strict";
 const $ = id => document.getElementById(id);
 let selected = null, selectedExample = null, busy = false, result = null, ready = false;
+let administrator = false, keyBusy = false, adminLoaded = false;
 let maxUploadBytes = 40 * 1024 * 1024;
 const fmt = new Intl.NumberFormat("en-US");
 const LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
@@ -30,6 +31,10 @@ async function checkStatus() {
     if (!response.ok) throw new Error("Unavailable");
     const info = await response.json();
     ready = info.binary_ready;
+    const previousAdmin = administrator;
+    administrator = info.key_admin === true;
+    $("nav-admin").hidden = !administrator;
+    if (previousAdmin !== administrator) selectView();
     $("logout").hidden = !info.auth_required;
     if (Number.isFinite(info.max_pdf_bytes) && info.max_pdf_bytes > 0) {
       maxUploadBytes = info.max_pdf_bytes;
@@ -38,9 +43,14 @@ async function checkStatus() {
     $("status-dot").className = "dot " + (info.binary_ready ? (info.decision_ready ? "ready" : "warn") : "offline");
     $("status-text").textContent = !info.binary_ready ? "Estimator unavailable" :
       typeof info.decision_ready !== "boolean" ? "Outdated server · restart required" :
-      info.decision_ready ? "99%-specificity classifier ready" : info.classifier_ready ? "Calibration not built" : "Q02 ready · model not built";
+      info.decision_ready ? "Ready" : info.classifier_ready ? "Calibration not built" : "Q02 ready · model not built";
   } catch {
     ready = false;
+    if (administrator) {
+      administrator = false;
+      $("nav-admin").hidden = true;
+      selectView();
+    }
     $("status-dot").className = "dot offline";
     $("status-text").textContent = "Server unavailable";
   }
@@ -89,7 +99,190 @@ $("remove").addEventListener("click", () => {
   showNotice(""); updateButton();
 });
 
+function resultPredictiveValue(result) {
+  const pv = result.predictive_value;
+  const expectedTail = result.decision === "AI-generated" ? "at_or_above" : "at_or_below";
+  if (!Number.isFinite(result.classifier_score) || pv?.score !== result.classifier_score ||
+      pv?.tail !== expectedTail) return null;
+  return pv && [pv.lower, pv.value, pv.upper].every(Number.isFinite) &&
+    0 <= pv.lower && pv.lower <= pv.value && pv.value <= pv.upper &&
+    pv.upper <= 1 && pv.confidence_level === 0.95 ? pv : null;
+}
+
+function selectView() {
+  const about = location.hash === "#about";
+  const admin = administrator && location.hash === "#admin";
+  $("about-view").hidden = !about;
+  $("admin-view").hidden = !admin;
+  $("analyze-view").hidden = about || admin;
+  if (!admin) {
+    clearNewKey();
+    clearClaimLink();
+    if (!administrator) adminLoaded = false;
+  } else if (!adminLoaded && !keyBusy) {
+    refreshKeys();
+  }
+  $("examples-menu").open = false;
+  $("nav-about").setAttribute("aria-current", about ? "page" : "false");
+  $("nav-analyze").setAttribute("aria-current", about || admin ? "false" : "page");
+  $("nav-admin").setAttribute("aria-current", admin ? "page" : "false");
+}
+window.addEventListener("hashchange", selectView);
+document.addEventListener("click", e => {
+  if (!$("examples-menu").contains(e.target)) $("examples-menu").open = false;
+});
+$("examples-menu").addEventListener("keydown", e => {
+  if (e.key === "Escape" && $("examples-menu").open) {
+    $("examples-menu").open = false;
+    $("examples-menu").querySelector("summary").focus();
+  }
+});
+
+function clearNewKey() {
+  $("key-token").textContent = "";
+  $("key-created").hidden = true;
+}
+function keyNotice(text, error = false) {
+  $("key-notice").textContent = text;
+  $("key-notice").hidden = !text;
+  $("key-notice").classList.toggle("error", error);
+}
+async function adminRequest(path, method = "GET", body, resource = "keys") {
+  const options = {method, cache: "no-store"};
+  if (body !== undefined) {
+    options.headers = {"Content-Type": "application/json"};
+    options.body = JSON.stringify(body);
+  }
+  const res = await fetch("/api/admin/" + resource + path, options);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Admin request failed.");
+  return data;
+}
+async function paintKeys() {
+  const data = await adminRequest("");
+  const rows = $("key-rows");
+  rows.replaceChildren();
+  for (const k of data.keys) {
+    const row = document.createElement("tr");
+    const count = fmt.format(k.completed);
+    const values = [k.name, k.enabled ? "Enabled" : "Disabled",
+      count + " (" + fmt.format(k.api_completed) + " API / " + fmt.format(k.browser_completed) + " web)",
+      fmt.format(k.failed), k.last_used ? k.last_used.replace("T", " ").replace("+00:00", "") : "—"];
+    values.forEach((value, i) => {
+      const cell = document.createElement(i === 0 ? "th" : "td");
+      if (i === 0) cell.scope = "row";
+      cell.textContent = value;
+      row.append(cell);
+    });
+    const action = document.createElement("td"), button = document.createElement("button");
+    button.type = "button";
+    button.className = "quiet";
+    button.textContent = k.enabled ? "Disable" : "Enable";
+    button.setAttribute("aria-label", button.textContent + " " + k.name);
+    button.addEventListener("click", () => withAdmin(async () => {
+      await adminRequest("/" + encodeURIComponent(k.id), "PATCH", {enabled: !k.enabled});
+      await paintKeys();
+      keyNotice(k.enabled ? "Key disabled." : "Key enabled.");
+    }));
+    action.append(button);
+    row.append(action);
+    rows.append(row);
+  }
+  if (data.keys.length === 0) {
+    const row = document.createElement("tr"), cell = document.createElement("td");
+    cell.colSpan = 6;
+    cell.textContent = "No keys yet.";
+    row.append(cell);
+    rows.append(row);
+  }
+  adminLoaded = true;
+}
+function clearClaimLink() {
+  $("claim-link").textContent = "";
+  $("claim-recipient").textContent = "";
+  $("claim-created").hidden = true;
+}
+async function paintRequests() {
+  const {requests} = await adminRequest("", "GET", undefined, "requests");
+  $("requests-status").textContent = requests.length ?
+    "Generate a claim link and share it privately. Keys activate only after they are claimed." : "No pending requests.";
+  const rows = $("request-rows");
+  rows.replaceChildren();
+  for (const r of requests) {
+    const expired = r.expires_at && r.expires_at * 1000 <= Date.now();
+    const status = r.request_state === "pending" ? "Pending" : expired ? "Link expired" :
+      "Link created, awaiting claim";
+    const row = document.createElement("tr");
+    [r.name, r.agreed_at + " · " + r.agreement_version, status].forEach((value, i) => {
+      const cell = document.createElement(i === 0 ? "th" : "td");
+      if (i === 0) cell.scope = "row";
+      cell.textContent = value;
+      row.append(cell);
+    });
+    const action = document.createElement("td"), button = document.createElement("button");
+    button.type = "button";
+    button.className = "quiet";
+    button.textContent = r.request_state === "pending" ? "Generate link" : "Replace link";
+    button.setAttribute("aria-label", button.textContent + " for " + r.name);
+    button.addEventListener("click", () => withAdmin(async () => {
+      clearClaimLink();
+      const data = await adminRequest("/" + encodeURIComponent(r.id) + "/issue", "POST", undefined, "requests");
+      if (location.hash === "#admin" && administrator) {
+        $("claim-recipient").textContent = data.request.name;
+        $("claim-link").textContent = location.origin + data.claim_path;
+        $("claim-created").hidden = false;
+        $("claim-copy").focus();
+      }
+      await paintRequests();
+      keyNotice("Claim link generated. No email was sent.");
+    }));
+    action.append(button);
+    row.append(action);
+    rows.append(row);
+  }
+}
+async function withAdmin(action) {
+  if (!administrator || keyBusy) return;
+  keyBusy = true;
+  $("admin-view").setAttribute("aria-busy", "true");
+  keyNotice("");
+  try { await action(); }
+  catch (error) { keyNotice(error.message, true); }
+  finally { keyBusy = false; $("admin-view").setAttribute("aria-busy", "false"); }
+}
+function refreshKeys() { return withAdmin(() => Promise.all([paintKeys(), paintRequests()])); }
+$("key-create").addEventListener("submit", e => {
+  e.preventDefault();
+  withAdmin(async () => {
+    clearNewKey();
+    const data = await adminRequest("", "POST", {name: $("key-name").value});
+    if (location.hash === "#admin" && administrator) {
+      $("key-token").textContent = data.api_key;
+      $("key-created").hidden = false;
+      $("key-name").value = "";
+    }
+    await paintKeys();
+  });
+});
+$("keys-refresh").addEventListener("click", refreshKeys);
+$("claim-dismiss").addEventListener("click", clearClaimLink);
+$("claim-copy").addEventListener("click", async () => {
+  const link = $("claim-link").textContent;
+  if (!link) return;
+  try { await navigator.clipboard.writeText(link); keyNotice("Claim link copied."); }
+  catch { keyNotice("Copy the displayed link manually.", true); }
+});
+$("requests-refresh").addEventListener("click", refreshKeys);
+$("key-dismiss").addEventListener("click", clearNewKey);
+$("key-copy").addEventListener("click", async () => {
+  const key = $("key-token").textContent;
+  if (!key) return;
+  try { await navigator.clipboard.writeText(key); keyNotice("Key copied."); }
+  catch { keyNotice("Copy the displayed key manually.", true); }
+});
+
 function render(r) {
+  $("technical").open = false;
   $("empty").hidden = true; $("output").hidden = $("download").hidden = false;
   $("example-source").hidden = !r.example;
   if (r.example) {
@@ -106,23 +299,34 @@ function render(r) {
     (r.classifier_status === "incomplete_profile" ? "Incomplete all-letter reconstruction; scores withheld." :
     "No deployment model is available. Q02 is computed using the frozen estimator.");
   const decided = r.decision_status === "scored" &&
-    ["Human", "AI-generated"].includes(r.decision) && r.calibration &&
-    [r.calibration.threshold, r.calibration.specificity, r.calibration.sensitivity].every(Number.isFinite);
+    ["Human", "AI-generated"].includes(r.decision) && Number.isFinite(r.decision_threshold);
   $("decision-box").className = "decision " + (decided ? (r.decision === "AI-generated" ? "decision-ai" : "decision-human") : "decision-unavailable");
   $("decision-label").textContent = decided ? r.decision : "Decision unavailable";
   $("decision-calibration").hidden = !decided;
+  $("decision-info").hidden = decided;
+  const pv = decided ? resultPredictiveValue(r) : null;
+  $("decision-value").hidden = !decided;
   if (decided) {
-    const cal = r.calibration;
-    $("decision-threshold").textContent = cal.threshold.toFixed(8);
-    $("decision-specificity").textContent = (100 * cal.specificity).toFixed(2) + "%";
-    $("decision-sensitivity").textContent = (100 * cal.sensitivity).toFixed(2) + "%";
-    $("decision-info").textContent = "AI if score > cutoff. Calibrated on " + fmt.format(cal.n_human) +
-      " held-out human and " + fmt.format(cal.n_ai) + " AI documents; not a guarantee for an individual PDF.";
+    const pct = x => (100 * x).toFixed(1) + "%";
+    $("decision-value-number").textContent = pv ? pct(pv.value) : "—";
+    const label = r.decision === "AI-generated" ? "AI predictive value" : "Human predictive value";
+    $("decision-value-label").textContent = label + " at this score";
+    $("decision-value-basis").textContent = pv ?
+      "95% interval: " + pct(pv.lower) + "–" + pct(pv.upper) + " · Held-out calibration cohort" :
+      "Estimate unavailable at this score.";
+  }
+  if (decided) {
+    const point = r.operating_point || (r.calibration?.threshold === r.decision_threshold ? r.calibration : {});
+    const rate = x => Number.isFinite(x) ? (100 * x).toFixed(2) + "%" : "—";
+    $("decision-threshold").textContent = String(r.decision_threshold);
+    $("decision-specificity").textContent = rate(point.specificity);
+    $("decision-sensitivity").textContent = rate(point.sensitivity);
+
   } else {
     const reasons = {
       incomplete_profile: "All 26 letter estimates are required for a decision.",
       model_unavailable: "Classifier not built. Stop the server and run bash webapp/start.sh.",
-      calibration_unavailable: "The loaded classifier is uncalibrated. Stop the server, unset NERO_MODEL if set, and run bash webapp/start.sh to load the 99%-specificity model.",
+      calibration_unavailable: "The loaded classifier is uncalibrated. Stop the server, unset NERO_MODEL if set, and run bash webapp/start.sh to load the calibrated model.",
       scored: "The server returned incomplete decision data. Restart after updating the repository."
     };
     $("decision-info").textContent = reasons[r.decision_status] ||
@@ -201,6 +405,9 @@ async function loadExamples() {
       button.append(title, subtitle);
       button.addEventListener("click", async () => {
         if (busy || !ready) return;
+        $("examples-menu").open = false;
+        if (location.hash !== "#analyze") location.hash = "#analyze";
+        selectView();
         selected = null; selectedExample = e.id;
         $("file").value = ""; $("file-info").hidden = true;
         $("drop-title").textContent = "Drop a PDF here";
@@ -225,5 +432,6 @@ $("download").addEventListener("click", () => {
   a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
+selectView();
 checkStatus();
 loadExamples();

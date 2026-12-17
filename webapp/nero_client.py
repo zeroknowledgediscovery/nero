@@ -24,9 +24,9 @@ class _NoRedirect(HTTPRedirectHandler):
 
 
 class NeroClient:
-    """Reuse one authenticated session for multiple calls; prompt or pass a password."""
+    """Use a named bearer key or reuse a password-authenticated session."""
 
-    def __init__(self, base_url=HOSTED_URL, *, password=None, timeout=600):
+    def __init__(self, base_url=HOSTED_URL, *, password=None, api_key=None, timeout=600):
         url = urlsplit(base_url)
         if (not url.hostname or url.username is not None or url.password is not None
                 or url.query or url.fragment or url.path not in ("", "/")
@@ -35,6 +35,10 @@ class NeroClient:
             raise ValueError("Use an HTTPS service URL, or HTTP on localhost.")
         if timeout <= 0:
             raise ValueError("timeout must be positive")
+        if api_key is not None and (password is not None or not isinstance(api_key, str) or
+                                    not api_key.isascii() or not api_key or any(c.isspace() for c in api_key)):
+            raise ValueError("Provide one credential: either an API key or a password.")
+        self._api_key = api_key
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
         self._cookies = CookieJar()
@@ -45,6 +49,8 @@ class NeroClient:
 
     def _request(self, path, *, data=None, content_type=None, signing_in=False):
         headers = {"Accept": "application/json"}
+        if self._api_key is not None:
+            headers["Authorization"] = "Bearer " + self._api_key
         if content_type is not None:
             headers["Content-Type"] = content_type
         req = Request(self.base_url + path, data=data, headers=headers)
@@ -67,7 +73,7 @@ class NeroClient:
                 except (UnicodeError, ValueError):
                     detail = None
             if exc.code == 401:
-                raise NeroAPIError("NERO requires a valid app password (HTTP 401).") from None
+                raise NeroAPIError("NERO requires a valid API key or an enabled app password (HTTP 401).") from None
             raise NeroAPIError(f"NERO returned HTTP {exc.code}." + (f" {detail}" if isinstance(detail, str) else "")) from None
         except (URLError, TimeoutError, OSError) as exc:
             raise NeroAPIError(f"Could not reach NERO: {exc}") from None
@@ -100,8 +106,15 @@ def main(argv=None):
     parser.add_argument("--no-auth", action="store_true", help="Only for an unprotected local instance")
     args = parser.parse_args(argv)
     try:
-        password = None if args.no_auth else os.environ.get("NERO_PASSWORD") or getpass.getpass("NERO app password: ")
-        client = NeroClient(args.url, password=password, timeout=args.timeout)
+        key = None if args.no_auth else os.environ.get("NERO_API_KEY")
+        password = None if args.no_auth or key else os.environ.get("NERO_PASSWORD")
+        if not args.no_auth and not (key or password):
+            credential = getpass.getpass("NERO API key or app password: ")
+            if credential.startswith("nero_k1_"):
+                key = credential
+            else:
+                password = credential
+        client = NeroClient(args.url, password=password, api_key=key, timeout=args.timeout)
         print(json.dumps(client.analyze_pdf(args.pdf), indent=2, allow_nan=False))
     except (NeroAPIError, OSError, ValueError) as exc:
         print(f"nero_client: {exc}", file=sys.stderr)
