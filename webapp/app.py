@@ -28,7 +28,7 @@ BINARY = Path(os.getenv("NERO_BINARY", str(ROOT / "bin" / "nero_new")))
 MODEL = Path(os.getenv("NERO_MODEL", str(DEFAULT_MODEL)))
 TIMEOUT = int(os.getenv("NERO_LETTER_TIMEOUT", "120"))
 SLOT = threading.BoundedSemaphore(1)
-APP_VERSION = "1.4.4"
+APP_VERSION = "1.4.5"
 AUTH = Auth.from_env()
 KEY_BUCKET = os.getenv("NERO_KEY_BUCKET", "")
 if KEY_BUCKET and (AUTH is None or AUTH.admin_password is None):

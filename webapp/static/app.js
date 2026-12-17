@@ -100,7 +100,10 @@ $("remove").addEventListener("click", () => {
 });
 
 function resultPredictiveValue(result) {
-  const pv = result.predictive_value;
+  const point = result.operating_point;
+  if (!point || point.threshold !== result.decision_threshold || point.comparator !== "score > threshold") return null;
+  const pv = result.decision === "AI-generated" ? point.ppv : point.npv;
+  if (pv?.tail !== (result.decision === "AI-generated" ? "above" : "at_or_below")) return null;
   return pv && [pv.lower, pv.value, pv.upper].every(Number.isFinite) &&
     0 <= pv.lower && pv.lower <= pv.value && pv.value <= pv.upper &&
     pv.upper <= 1 && pv.confidence_level === 0.95 ? pv : null;
@@ -253,11 +256,11 @@ function render(r) {
   if (decided) {
     const pct = x => (100 * x).toFixed(1) + "%";
     $("decision-value-number").textContent = pv ? pct(pv.value) : "—";
-    $("decision-value-label").textContent = r.decision === "AI-generated" ?
-      "AI predictive value at this score" : "Human predictive value at this score";
+    const label = r.decision === "AI-generated" ? "AI predictive value" : "Human predictive value";
+    $("decision-value-label").textContent = label + " at the " + r.decision_threshold.toFixed(2) + " cutoff";
     $("decision-value-basis").textContent = pv ?
       "95% interval: " + pct(pv.lower) + "–" + pct(pv.upper) + " · Held-out calibration cohort" :
-      "Estimate unavailable at this score.";
+      "Estimate unavailable at this cutoff.";
   }
   if (decided) {
     const point = r.operating_point || (r.calibration?.threshold === r.decision_threshold ? r.calibration : {});

@@ -80,3 +80,38 @@ class ExistingModelCalibrationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "did not reproduce"):
                 calibrate_existing(model, Path(td), Path(td))
             self.assertEqual(meta.read_bytes(), old)
+
+
+class CutoffIntervalTests(unittest.TestCase):
+    def test_exact_cutoff_ties_and_different_document_scores(self):
+        from calibration import decision_operating_point
+        # Both classes tie at precisely .30. AI must exclude those ties.
+        scores = [.2] * 97 + [.30, .4, .6, .30, .5, .7]
+        labels = [0] * 100 + [1] * 3
+        cal = calibrate_99sp(scores, labels)
+        tails = validate_score_tails(build_score_tails(scores, labels, range(len(scores))), cal)
+        point = decision_operating_point(cal, tails)
+        ppv, npv = point["ppv"], point["npv"]
+        self.assertEqual(point["threshold"], .30)
+        self.assertEqual(point["comparator"], "score > threshold")
+        self.assertEqual(point["specificity"], .98)
+        self.assertAlmostEqual(point["sensitivity"], 2 / 3)
+        self.assertEqual(ppv["value"], .5)
+        self.assertAlmostEqual(npv["value"], 98 / 99)
+        self.assertEqual(ppv["tail"], "above")
+        self.assertEqual(npv["tail"], "at_or_below")
+        for pv in (ppv, npv):
+            self.assertEqual(pv["confidence_level"], .95)
+            self.assertLess(pv["lower"], pv["value"])
+            self.assertGreater(pv["upper"], pv["value"])
+            self.assertNotIn("total", pv)
+        self.assertNotEqual(ppv["value"], score_predictive_value(.7, "AI-generated", tails)["value"])
+
+    def test_empty_and_old_calibration_report_unavailable(self):
+        from calibration import decision_operating_point
+        scores = [.10] * 100 + [.25]
+        labels = [0] * 100 + [1]
+        cal = calibrate_99sp(scores, labels)
+        tails = validate_score_tails(build_score_tails(scores, labels, range(101)), cal)
+        self.assertIsNone(decision_operating_point(cal, tails)["ppv"])
+        self.assertIsNone(decision_operating_point(cal, None)["npv"])

@@ -89,6 +89,13 @@ point = decision_operating_point(model.calibration, model.score_tails)
 print("Validated native binary, classifier, feature schema and calibration metadata.")
 print(f"Decision cutoff: {point['threshold']:.2f}; held-out specificity "
       f"{point['specificity']:.2%}; held-out sensitivity {point['sensitivity']:.2%}.")
+for name, field in (("AI PPV", "ppv"), ("Human NPV", "npv")):
+    band = point[field]
+    if band is None:
+        print(f"{name} at {point['threshold']:.2f}: unavailable.")
+    else:
+        print(f"{name} at {point['threshold']:.2f}: {band['value']:.2%} "
+              f"(95% interval {band['lower']:.2%}–{band['upper']:.2%}).")
 PY
 
 # Explicit allowlist; this also excludes git history, environment files, raw

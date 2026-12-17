@@ -13,13 +13,15 @@ Upload a text-bearing English PDF and obtain:
 
 ## Predictive value and uncertainty
 
-The displayed decision uses a 0.30 score cutoff. The percentage
-instead uses the **submitted score**: the AI fraction among held-out scores at or above
-it for an AI prediction, or the human fraction among scores at or below it for a Human
-prediction. The 95% interval is a Wilson interval with an effective sample size based
-on document-group sizes in that tail. It describes uncertainty in the held-out reference
-cohort at that threshold, not a posterior probability for the individual input.
-An empty reference tail gives “Estimate unavailable,” not a default percentage.
+The decision card aligns the estimate with the decision cutoff, **0.30**.
+AI predictive value (PPV) is the AI fraction among held-out scores **above 0.30**.
+Human predictive value (NPV) is the human fraction among scores **at or below 0.30**.
+Each appears with a 95% group-adjusted Wilson interval using the effective number
+of document groups in the corresponding tail. These are class-level calibration
+estimates at the serving cutoff, not individual document probabilities. An empty
+calibration tail has no estimate. The API returns both in `operating_point.ppv`
+and `operating_point.npv`. The separate API field `predictive_value` keeps the
+score-specific estimate for clients that use it; it is not shown in the decision card.
 
 For a model built before this update, deploy updates the JSON sidecar by rescoring the
 original held-out calibration fold with the existing frozen booster. It requires the

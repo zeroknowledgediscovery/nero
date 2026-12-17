@@ -179,7 +179,13 @@ def score_predictive_value(score, decision, tails):
     index = bisect_left(levels, score) if is_ai else bisect_right(levels, score) - 1
     if not 0 <= index < len(rows):
         return None
-    _, n, human, sum_squared = rows[index]
+    return _tail_predictive_value(rows[index], is_ai, "at_or_above" if is_ai else "at_or_below")
+
+
+def _tail_predictive_value(row, is_ai, tail):
+    if row is None:
+        return None
+    _, n, human, sum_squared = row
     p = (n - human if is_ai else human) / n
     effective_n = n * n / sum_squared
     z = 1.959963984540054
@@ -188,7 +194,7 @@ def score_predictive_value(score, decision, tails):
     half = z * math.sqrt(p * (1 - p) / effective_n + z * z / (4 * effective_n**2)) / denominator
     return dict(value=p, lower=min(p, max(0.0, center - half)), upper=max(p, min(1.0, center + half)),
                 confidence_level=.95, interval_method="group_adjusted_wilson",
-                tail="at_or_above" if is_ai else "at_or_below",
+                tail=tail,
                 reference="held_out_calibration_cohort")
 
 
@@ -196,12 +202,18 @@ def decision_operating_point(cal, tails):
     """Serving rule and held-out performance at 0.30; never copy stale metrics."""
     from bisect import bisect_right
     point = dict(threshold=DECISION_THRESHOLD, comparator=COMPARATOR,
-                 specificity=None, sensitivity=None,
+                 specificity=None, sensitivity=None, ppv=None, npv=None,
                  scope="group-disjoint calibration fold at the serving cutoff")
     if tails is not None:
         rows = tails["lower"]
-        i = bisect_right(rows, DECISION_THRESHOLD, key=lambda row: row[0]) - 1
-        _, total_below, human_below, _ = rows[i] if i >= 0 else (None, 0, 0, 0)
+        i = bisect_right(rows, DECISION_THRESHOLD, key=lambda row: row[0])
+        # lower/upper share ascending score positions. Use the exact serving
+        # comparator: ties belong to Human, never to the AI precision tail.
+        human_row = rows[i - 1] if i > 0 else None
+        ai_row = tails["upper"][i] if i < len(rows) else None
+        _, total_below, human_below, _ = human_row or (None, 0, 0, 0)
         point["specificity"] = human_below / cal["n_human"]
         point["sensitivity"] = (cal["n_ai"] - total_below + human_below) / cal["n_ai"]
+        point["ppv"] = _tail_predictive_value(ai_row, True, "above")
+        point["npv"] = _tail_predictive_value(human_row, False, "at_or_below")
     return point
