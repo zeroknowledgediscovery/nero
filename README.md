@@ -1,3 +1,5 @@
+<a href="https://nero-gp7m2nymma-ue.a.run.app/"><img src="webapp/static/nero-visor.svg" width="64" height="64" alt="NERO web app visor logo"></a>
+
 # NERO: Nonparametric Entropy-Rate Oracle
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.18487995.svg)](https://doi.org/10.5281/zenodo.18487995)
