@@ -5,3 +5,5 @@ __pycache__/
 # Private native runtime (restore locally from authorized storage)
 /bin/nero
 /bin/nero_new
+
+apidoc.txt
