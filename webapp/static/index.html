@@ -3,29 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Estimate entropy rate and predictive organization from PDF text with NERO.">
-  <title>NERO · PDF analysis</title>
+  <meta name="description" content="NERO distinguishes AI-generated from human-authored long-form writing through statistical text structure.">
+  <title>NERO · Long-form authorship analysis</title>
   <link rel="stylesheet" href="/static/style.css?v=1.3.0">
 </head>
 <body>
   <header class="top">
-    <div class="brand"><span class="brandmark" aria-hidden="true">N</span><span>NERO<span class="brandsep">/</span><span class="brandpart">PDF analysis</span></span></div>
+    <div class="brand"><span class="brandmark" aria-hidden="true">N</span><span>NERO<span class="brandsep">/</span><span class="brandpart">Authorship analysis</span></span></div>
     <div class="header-actions"><div class="status" role="status"><span id="status-dot" class="dot"></span><span id="status-text">Checking estimator…</span></div><form id="logout" action="/logout" method="post" hidden><button class="quiet" type="submit">Sign out</button></form></div>
   </header>
   <main>
     <section class="intro">
-      <h1>Entropy rate &amp;<br><em>predictive structure.</em></h1>
-      <p>Analyze a PDF using the same normalized character sequences and all-letter reconstruction profiles as the NERO manuscript.</p>
+      <h1>AI or human?<br><em>Long-form authorship.</em></h1>
+      <p>Designed for high-accuracy AI–human discrimination by analyzing statistical structure across extended narratives, rather than individual sentences or phrases.</p>
     </section>
     <section class="workspace">
       <div class="upload card">
         <div class="card-head"><h2>Document</h2><span class="small" id="upload-limit">PDF · up to 40 MiB</span></div>
-        <input id="file" type="file" accept="application/pdf,.pdf" class="sr" aria-label="Choose a PDF">
+        <input id="file" type="file" accept="application/pdf,.pdf" class="sr" aria-label="Choose a PDF" aria-describedby="length-guidance">
         <label for="file" class="drop" id="drop" tabindex="0">
           <span class="doc-icon" aria-hidden="true">PDF</span>
           <strong id="drop-title">Drop a PDF here</strong>
           <span id="drop-description">or click to choose a file</span>
         </label>
+        <p class="notice" id="length-guidance">Please use an English PDF with at least <strong>80,000 characters</strong> (letters and spaces after normalization), about 30 single-spaced or 60 double-spaced pages.</p>
         <div class="file-info" id="file-info" hidden>
           <div class="file-name"><strong id="file-name"></strong><span id="file-size"></span></div>
           <button class="quiet" id="remove" aria-label="Remove selected file" type="button">Remove</button>
@@ -33,8 +34,8 @@
         <button class="primary" id="analyze" type="button" disabled><span id="button-text">Analyze PDF</span><span class="spinner" id="spinner" hidden aria-hidden="true"></span></button>
         <p class="notice" id="notice" role="status" hidden></p>
         <section class="examples" aria-labelledby="examples-heading">
-          <h3 id="examples-heading">Try a cohort example</h3>
-          <p>One click · original archived profiles, current classifier.</p>
+          <h3 id="examples-heading">Try an example</h3>
+          <p>Original NERO manuscript examples, scored with the current classifier.</p>
           <div class="example-list" id="example-list"></div>
           <p class="example-unavailable" id="example-unavailable" hidden>Examples unavailable. Refresh or contact the administrator.</p>
         </section>
@@ -44,7 +45,7 @@
         <div class="empty" id="empty">
           <div class="empty-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <h3>Ready for analysis</h3>
-          <p>Upload a PDF or choose a cohort example to view Q02, classifier score and the 99%-specificity decision.</p>
+          <p>Upload a PDF or try an example to see predicted authorship and NERO scores.</p>
         </div>
         <div id="output" hidden>
           <div class="example-source" id="example-source" hidden>
