@@ -91,7 +91,7 @@ PY
 # corpora, checkpoints, manuscripts, PDFs and other local model artifacts.
 for f in webapp/app.py webapp/auth.py webapp/key_store.py webapp/engine.py webapp/calibration.py \
   webapp/examples.py webapp/example_profiles.json \
-  webapp/requirements.txt webapp/static/index.html webapp/static/style.css webapp/static/app.js \
+  webapp/requirements.txt webapp/static/index.html webapp/static/style.css webapp/static/app.js webapp/static/nero-visor.svg \
   entropy_calibration/lower_tail/run.py entropy_calibration/lower_tail/notebook012_features.py \
   entropy_calibration/expanded/common.py entropy_calibration/english/prepare_corpus.py; do
   install -D -m 0644 "$ROOT/$f" "$STAGE/$f"

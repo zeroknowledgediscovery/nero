@@ -97,15 +97,16 @@ def login_page(failed: bool = False, *, keys: bool = False, admin: bool = False)
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sign in · NERO</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=visor-blue">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f5f2;color:#172825;font:16px/1.5 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:22px}
-main{background:white;border:1px solid #dfe6e1;border-radius:15px;padding:32px;max-width:420px;width:100%;box-shadow:0 10px 34px #1728250b}
-.brand{color:#087b80;font-weight:800;letter-spacing:.09em;font-size:14px}
-h1{font-size:29px;letter-spacing:-.04em;margin:8px 0}p{color:#60716b;margin:0 0 24px}
-label{font-weight:650;font-size:14px}input{display:block;width:100%;padding:12px;border:1px solid #a8bbb3;border-radius:8px;font:inherit;margin:7px 0 16px}
-button{display:block;width:100%;background:#076167;color:white;border:none;border-radius:8px;font:inherit;font-weight:650;padding:13px;cursor:pointer}
-.links{margin:16px 0 0;font-size:14px}.links a{color:#076167}.error{background:#fff4ef;color:#943c29;border-radius:8px;padding:10px;margin:0 0 14px}
-</style></head><body><main><span class="brand">NERO</span><h1>Sign in</h1>
+*{box-sizing:border-box}body{margin:0;background:#f2f5fb;color:#142341;font:16px/1.5 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:22px}
+main{background:white;border:1px solid #d8e1f2;border-radius:15px;padding:32px;max-width:420px;width:100%;box-shadow:0 10px 34px #1423410b}
+.brand{display:flex;align-items:center;gap:9px;color:#0033a0;font-weight:800;letter-spacing:.09em;font-size:14px}
+.brand img{width:32px;height:32px}h1{font-size:29px;letter-spacing:-.04em;margin:8px 0}p{color:#465773;margin:0 0 24px}
+label{font-weight:650;font-size:14px}input{display:block;width:100%;padding:12px;border:1px solid #9eb2d6;border-radius:8px;font:inherit;margin:7px 0 16px}
+button{display:block;width:100%;background:#0033a0;color:white;border:none;border-radius:8px;font:inherit;font-weight:650;padding:13px;cursor:pointer}
+.links{margin:16px 0 0;font-size:14px}.links a{color:#0033a0}.error{background:#fff4ef;color:#943c29;border-radius:8px;padding:10px;margin:0 0 14px}
+</style></head><body><main><span class="brand"><img src="/favicon.svg?v=visor-blue" alt="" width="32" height="32">NERO</span><h1>Sign in</h1>
 <p>Sign in to analyze a PDF.</p>""" + warning + """
 <form method="post" action="/login"><label for="password">""" + label + """</label>
 <input type="hidden" name="admin" value='""" + ("1" if admin else "0") + """'>

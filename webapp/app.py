@@ -98,7 +98,8 @@ async def resolve_principal(request):
 @app.middleware("http")
 async def protect_webapp(request: Request, call_next):
     path, method = request.url.path, request.method
-    public = (path, method) in {("/login", "GET"), ("/login", "POST"), ("/api/health", "GET"), ("/logout", "POST")}
+    public = (path, method) in {("/login", "GET"), ("/login", "POST"), ("/api/health", "GET"), ("/logout", "POST"),
+                               ("/favicon.svg", "GET"), ("/favicon.svg", "HEAD")}
     try:
         principal = None if public else await resolve_principal(request)
         request.state.principal = principal
@@ -223,6 +224,11 @@ def readiness():
 def index():
     return FileResponse(HERE / "static" / "index.html",
                         headers={"Cache-Control": "no-store"})
+
+
+@app.api_route("/favicon.svg", methods=["GET", "HEAD"], include_in_schema=False)
+def favicon():
+    return FileResponse(HERE / "static" / "nero-visor.svg", media_type="image/svg+xml")
 
 
 @app.get("/api/health", include_in_schema=False)
