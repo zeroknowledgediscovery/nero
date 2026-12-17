@@ -20,6 +20,13 @@ from train_all_letters import connected_groups
 from run import LETTERS, digest, read_csv, sha, freeze, save_json, write_csv
 
 LENGTHS = (1000, 2000, 4000, 8000, 12000, 20000, 30000, 40000, 60000, 80000)
+EXPANDED_LENGTHS = (5000, 8000, 10000, 12000, 16000, 20000, 25000, 30000,
+                    40000, 50000, 60000, 70000, 80000)
+CROP_POLICY = "nested prefixes of exactly the original archived 80k window"
+BASELINE_POLICY = "reuse verified frozen 80k reconstruction checkpoint"
+PROFILE_SCHEMA = "nero-frozen-shared-26x41-v1"
+# The completed 200-document run predates explicit profile schema tagging.
+LEGACY_PROFILE_SCRIPT_SHA = "f9e9061475804b1d5779f1fb565015843efbfe5c4362b27133fb523f7387a460"
 SCOPE = "seed-42 grouped CV fold 1 training partition; calibration excluded"
 
 
@@ -106,7 +113,10 @@ def heldout_rows(run_dir, manifest, model, cv_reference):
 
 
 def select_rows(rows, n, seed, cohorts):
-    """Draw once per label; never sample using classifier scores or short-window coverage."""
+    """Draw once per label, or retain all candidates when n is None.
+
+    Never select using scores or short-window coverage.
+    """
     candidates = [r for r in rows if r["archive_length"] == WINDOW
                   and r["normalized_length"] >= WINDOW
                   and (not cohorts or r["cohort"] in cohorts)]
@@ -114,9 +124,14 @@ def select_rows(rows, n, seed, cohorts):
     chosen = []
     for label in (0, 1):
         pool = sorted([r for r in candidates if r["label"] == label], key=lambda r: r["document"])
-        if len(pool) < n:
-            raise ValueError(f"Only {len(pool)} eligible label-{label} held-out documents; requested {n}.")
-        chosen.extend(rng.sample(pool, n))
+        if not pool:
+            raise ValueError(f"No eligible label-{label} held-out documents.")
+        if n is None:
+            chosen.extend(pool)
+        else:
+            if len(pool) < n:
+                raise ValueError(f"Only {len(pool)} eligible label-{label} held-out documents; requested {n}.")
+            chosen.extend(rng.sample(pool, n))
     return sorted(chosen, key=lambda r: r["document"])
 
 
@@ -144,7 +159,26 @@ def verify_source(row, maps):
     return crop
 
 
-def compute_profiles(row, crop, lengths, binary, timeout, out):
+def verify_reuse_directory(path, model, binary_sha):
+    """Authorize reuse only of a compatible reconstruction protocol, not old predictions."""
+    path = path.resolve()
+    protocol = path/"protocol.json"
+    meta = json.loads(protocol.read_text())
+    if (meta.get("archive_sha256") != EXPECTED
+            or meta.get("model_sha256") != model.metadata["model_sha256"]
+            or meta.get("binary_sha256") != binary_sha
+            or meta.get("crop_policy") != CROP_POLICY
+            or meta.get("baseline_policy") != BASELINE_POLICY
+            or not (meta.get("profile_schema") == PROFILE_SCHEMA
+                    or ("profile_schema" not in meta
+                        and meta.get("script_sha256") == LEGACY_PROFILE_SCRIPT_SHA))):
+        raise ValueError(f"Incompatible cached-profile protocol: {path}")
+    if not (path/"profiles").is_dir():
+        raise ValueError(f"Missing cached profile directory: {path}/profiles")
+    return path/"profiles", sha(protocol)
+
+
+def compute_profiles(row, crop, lengths, binary, timeout, out, reuse_dirs=()):
     """One worker per document; checkpoint each successful length independently."""
     result = []
     archive = json.loads(Path(row["checkpoint"]).read_text())
@@ -153,14 +187,15 @@ def compute_profiles(row, crop, lengths, binary, timeout, out):
         identity = dict(document=row["document"], length=n, window_sha256=digest(window))
         key = digest(json.dumps(identity, sort_keys=True).encode())
         p = out / "profiles" / (key + ".json")
-        if p.exists():
-            z = json.loads(p.read_text())
-            if any(z[k] != v for k, v in identity.items()):
-                raise ValueError(f"Checkpoint identity mismatch: {p}")
+        source = p if p.exists() else next(
+            (d/p.name for d in reuse_dirs if (d/p.name).is_file()), None)
+        if source is not None:
+            z = json.loads(source.read_text())
+            if any(z.get(k) != v for k, v in identity.items()):
+                raise ValueError(f"Checkpoint identity mismatch: {source}")
             profiles = z["profiles"]
         elif n == WINDOW:
             profiles = archive["profiles"]  # Exact archived crop verified by verify_source.
-            save_json(p, dict(identity, profiles=profiles))
         else:
             try:
                 profiles = score_window(window, binary, timeout=timeout)
@@ -168,9 +203,10 @@ def compute_profiles(row, crop, lengths, binary, timeout, out):
                 # Do not cache errors: normal resume retries only failed lengths.
                 result.append((identity, None, f"{type(exc).__name__}: {exc}"))
                 continue
-            save_json(p, dict(identity, profiles=profiles))
         if set(profiles) != set(LETTERS) or any(len(v) != 41 for v in profiles.values()):
-            raise ValueError(f"Invalid profile shape: {p}")
+            raise ValueError(f"Invalid profile shape: {source or p}")
+        if not p.exists():
+            save_json(p, dict(identity, profiles=profiles))
         result.append((identity, profiles, ""))
     return result
 
@@ -241,6 +277,7 @@ def metrics(rows):
         return n / d if d else None
     return dict(n_human=len(h), n_ai=len(a), scored_human=len(hs), scored_ai=len(ai),
                 coverage_human=ratio(len(hs), len(h)), coverage_ai=ratio(len(ai), len(a)),
+                coverage=ratio(len(hs)+len(ai), len(h)+len(a)),
                 errors_human=sum(r["status"] == "error" for r in h),
                 errors_ai=sum(r["status"] == "error" for r in a),
                 incomplete_human=sum(r["status"] == "incomplete_profile" for r in h),
@@ -255,6 +292,52 @@ def metrics(rows):
                 correct_human_over_attempted=ratio(tn, len(h)), correct_ai_over_attempted=ratio(tp, len(a)))
 
 
+RATE_NAMES = ("coverage", "coverage_human", "coverage_ai", "specificity_scored",
+              "sensitivity_scored", "correct_human_over_attempted",
+              "correct_ai_over_attempted")
+
+
+def rate_intervals(rows, reps, seed):
+    """Pointwise percentile group-bootstrap intervals for the deployed rates.
+
+    Resample connected groups from ALL attempted documents; class-specific
+    and scored-only denominators are recalculated in each draw. Missing
+    denominators stay undefined, not zero. At observed 0/1 boundaries the
+    empirical percentile interval can be degenerate; flag that explicitly.
+    """
+    result = {f"{name}_{suffix}": None for name in RATE_NAMES
+              for suffix in ("ci_low", "ci_high", "bootstrap_valid", "ci_degenerate")}
+    if reps < 1 or not rows:
+        return result
+    groups, inverse = np.unique([r["cv_group"] for r in rows], return_inverse=True)
+    g = len(groups)
+    if g < 2:
+        return result
+    h = np.asarray([r["label"] == 0 for r in rows])
+    a = ~h
+    scored = np.asarray([r["score"] is not None for r in rows])
+    tn = h & scored & np.asarray([r["decision"] == "Human" for r in rows])
+    tp = a & scored & np.asarray([r["decision"] == "AI-generated" for r in rows])
+    terms = ((scored, h|a), (h&scored,h), (a&scored,a), (tn,h&scored),
+             (tp,a&scored), (tn,h), (tp,a))
+    nums = np.column_stack([np.bincount(inverse, weights=n, minlength=g) for n, _ in terms])
+    dens = np.column_stack([np.bincount(inverse, weights=d, minlength=g) for _, d in terms])
+    rng = np.random.default_rng(seed)
+    draws = np.empty((reps, len(RATE_NAMES)))
+    for i in range(reps):
+        w = np.bincount(rng.integers(g, size=g), minlength=g)
+        n, d = w @ nums, w @ dens
+        draws[i] = np.divide(n, d, out=np.full(len(terms), np.nan), where=d > 0)
+    for j, name in enumerate(RATE_NAMES):
+        v = draws[np.isfinite(draws[:,j]), j]
+        result[f"{name}_bootstrap_valid"] = len(v)
+        if len(v):
+            lo, hi = np.quantile(v, [.025,.975])
+            result[f"{name}_ci_low"], result[f"{name}_ci_high"] = float(lo), float(hi)
+            result[f"{name}_ci_degenerate"] = bool(lo == hi)
+    return result
+
+
 def report(scores, lengths, threshold, reps, seed, out):
     baseline = {r["document"]: r for r in scores if r["length"] == WINDOW}
     if len(baseline) != len({r["document"] for r in scores}):
@@ -267,7 +350,8 @@ def report(scores, lengths, threshold, reps, seed, out):
         if len(rows) != len(baseline) or len({r["document"] for r in rows}) != len(rows):
             raise ValueError("Missing or duplicate document-length outcomes")
         summary.append(dict(length=n, threshold=threshold, **metrics(rows),
-                            **paired_auc(rows, baseline, reps, seed+n)))
+                            **paired_auc(rows, baseline, reps, seed+n),
+                            **rate_intervals(rows, reps, seed+n)))
         for cohort in sorted({r["cohort"] for r in rows}):
             subgroups.append(dict(length=n, cohort=cohort, threshold=threshold,
                                   **metrics([r for r in rows if r["cohort"] == cohort])))
@@ -283,9 +367,16 @@ def main():
                    default=RUN_ROOT/"archive_variable_shared_cv_nb012/cv_oof_predictions.csv")
     p.add_argument("--model", type=Path, default=DEFAULT_MODEL)
     p.add_argument("--binary", type=Path, default=ROOT/"bin/nero_new")
-    p.add_argument("--out", type=Path, default=RUN_ROOT/"length_sweep")
-    p.add_argument("--n-per-class", type=int, default=100)
-    p.add_argument("--lengths", type=int, nargs="+", default=list(LENGTHS))
+    p.add_argument("--out", type=Path, help="Default: length_sweep or length_sweep_full_5k under the run root")
+    sampling = p.add_mutually_exclusive_group()
+    sampling.add_argument("--n-per-class", type=int, default=100)
+    sampling.add_argument("--all-eligible", action="store_true",
+                          help="Use every true-80k eligible held-out document, without balancing")
+    p.add_argument("--lengths", type=int, nargs="+",
+                   help="Explicit length grid; requires 80000 as final length")
+    p.add_argument("--reuse-profiles", type=Path, action="append", default=[],
+                   metavar="PREVIOUS_RUN",
+                   help="Reuse compatible verified profile checkpoints from a prior run; repeatable")
     p.add_argument("--cohorts", nargs="+", help="Optional exact split-manifest cohort names")
     p.add_argument("--seed", type=int, default=42, help="Subcohort sampling seed")
     p.add_argument("--jobs", type=int, default=8)
@@ -295,6 +386,8 @@ def main():
                    help="Rebase source paths without editing the frozen manifest; repeatable")
     p.add_argument("--prepare-only", action="store_true", help="Validate and freeze sample without native calls")
     a = p.parse_args()
+    if a.lengths is None:
+        a.lengths = list(EXPANDED_LENGTHS if a.all_eligible else LENGTHS)
     if (min(a.jobs, a.timeout, a.n_per_class) < 1 or a.bootstrap < 0
             or a.lengths != sorted(set(a.lengths)) or a.lengths[-1] != WINDOW
             or a.lengths[0] < 1):
@@ -304,14 +397,22 @@ def main():
         if "=" not in m or not all(m.split("=", 1)):
             p.error("--path-map must be OLD=NEW")
         maps.append(tuple(Path(x).expanduser() for x in m.split("=", 1)))
-    out = a.out.resolve()
+    out = (a.out or RUN_ROOT/("length_sweep_full_5k" if a.all_eligible else "length_sweep")).resolve()
     out.mkdir(parents=True, exist_ok=True)
     model = FullProfileModel(a.model)
     binary = binary_check(a.binary)
     print("Reconstructing frozen model's held-out fold (no fitting)...", flush=True)
     candidates = heldout_rows(a.run_dir, a.manifest, model, a.cv_reference)
-    selected = select_rows(candidates, a.n_per_class, a.seed, a.cohorts)
+    selected = select_rows(candidates, None if a.all_eligible else a.n_per_class, a.seed, a.cohorts)
+    print(f"Selected {len(selected)} documents from {len({r['cv_group'] for r in selected})} groups; "
+          f"class counts: {dict(collections.Counter(r['label'] for r in selected))}", flush=True)
+    print(f"Lengths: {a.lengths}; at most {len(selected)*(len(a.lengths)-1)*26:,} "
+          "new native calls before cache reuse", flush=True)
     print("Selected cohort counts:", dict(collections.Counter(r["cohort"] for r in selected)), flush=True)
+    reuse = [verify_reuse_directory(path, model, sha(binary)) for path in a.reuse_profiles]
+    reuse_dirs = [item[0] for item in reuse]
+    if out/"profiles" in reuse_dirs:
+        p.error("Reuse directory must be a different run from --out")
     print("Verifying raw sources and 80k windows before running...", flush=True)
     crops = []
     for row in selected:
@@ -321,27 +422,29 @@ def main():
         model_metadata_sha256=sha(a.model.with_suffix(".json")),
         binary_sha256=sha(binary), script_sha256=sha(__file__),
         selection_sha256=digest(json.dumps(selected, sort_keys=True).encode()),
-        lengths=a.lengths, n_per_class=a.n_per_class, sampling_seed=a.seed,
+        lengths=a.lengths, n_per_class=None if a.all_eligible else a.n_per_class,
+        all_eligible=a.all_eligible, sampling_seed=a.seed,
         cohorts=a.cohorts, bootstrap=a.bootstrap,
         cutoff=model.calibration["threshold"], scope=SCOPE,
-        crop_policy="nested prefixes of exactly the original archived 80k window",
-        baseline_policy="reuse verified frozen 80k reconstruction checkpoint"))
+        profile_schema=PROFILE_SCHEMA, reused_protocol_sha256=[item[1] for item in reuse],
+        crop_policy=CROP_POLICY, baseline_policy=BASELINE_POLICY))
     write_csv(out/"selection.csv", selected)
     if a.prepare_only:
         print(f"Prepared {len(selected)} documents at {out}; no native calls made.")
         return
     scores = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=a.jobs) as pool:
-        futures = {pool.submit(compute_profiles, row, crop, a.lengths, binary, a.timeout, out): row
+        futures = {pool.submit(compute_profiles, row, crop, a.lengths, binary, a.timeout, out, reuse_dirs): row
                    for row, crop in zip(selected, crops)}
         for i, f in enumerate(concurrent.futures.as_completed(futures), 1):
-            row = futures[f]
+            row = futures.pop(f)
             values = score_results(row, f.result(), model)
             scores.extend(values)
             print(f"{i}/{len(selected)} {row['document']}: "
                   f"{sum(r['score'] is not None for r in values)}/{len(a.lengths)} scored", flush=True)
     scores.sort(key=lambda r: (r["length"], r["document"]))
     write_csv(out/"scores.csv", scores)
+    print(f"Computing pointwise summaries and {a.bootstrap:,} group-bootstrap draws per length...", flush=True)
     report(scores, a.lengths, model.calibration["threshold"], a.bootstrap, a.seed, out)
     print(f"Summary: {out/'summary.csv'}", flush=True)
     errors = sum(r["status"] == "error" for r in scores)
