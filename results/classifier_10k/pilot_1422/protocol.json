@@ -1,0 +1,32 @@
+{
+  "bootstrap": 2000,
+  "config": {
+    "colsample_bytree": 0.85,
+    "deterministic": true,
+    "force_col_wise": true,
+    "learning_rate": 0.04,
+    "max_depth": 5,
+    "min_child_samples": 30,
+    "n_estimators": 400,
+    "num_leaves": 15,
+    "random_state": 42,
+    "reg_lambda": 5.0,
+    "subsample": 0.85,
+    "subsample_freq": 1,
+    "verbosity": -1
+  },
+  "design": "5 group-disjoint rotations: 3 training folds, next fold calibration, 1 test fold; frozen hyperparameters",
+  "estimator_feature_sha": "d49eecdc7a5aacf96e600a7d82c658243adb635290445ea62767271c6f6b8af2",
+  "length": 10000,
+  "lightgbm": "4.7.0",
+  "min_valid": 20,
+  "numpy": "2.3.5",
+  "profile_archive_sha": "91412526749e4e4e00cd70028912bcb71662beb11756068241731975c1c2c99f",
+  "scores_sha": "b6bc21077657e65973f68ce1f324f2908e917f5790a0a7122a588342b0821133",
+  "script_sha": "193b2ffc2df5fa96516aaf2f3c33fc594fae160945409e336fa492a068939483",
+  "seed": 42,
+  "selection_sha": "e0cebf60891a7a9a574272f677a7853bb057aa397405b7c10a7e245dbede72b8",
+  "sklearn": "1.9.0",
+  "source_profile_policy": "verify profile identities and aggregate against score table",
+  "source_protocol_sha": "016d1fa7666f4efe563b866977957f7555c78c2129905d761ef891c66540d639"
+}
