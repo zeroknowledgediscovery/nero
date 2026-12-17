@@ -1,0 +1,22 @@
+{
+  "evaluation_policy": "held-out generator plus disjoint human fold; other AI never evaluated",
+  "folds": 5,
+  "generators": [
+    "GPT-5"
+  ],
+  "group_policy": "same connected group/raw/crop components and outer folds as pooled CV",
+  "logo_script_sha256": "190fa98d75af7a77ec9a2fcef9fb5e395364a18142b93cb27bcfa77260a1f6fb",
+  "models": [
+    "all_letter_profiles",
+    "notebook012_all_letters"
+  ],
+  "reference_protocol_sha256": "90f2659c078ae402aba356c23f5502c5ee8d403d761f3654249733ec848a8784",
+  "reference_sha256": "28b094c84d4be1473729a4c78f17e8f6b40894b5e5ec6f0ae12288411eb283f9",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "training_policy": "exclude entire target generator and all test-fold groups; no target labels in fitting"
+}
+

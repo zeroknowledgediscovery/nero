@@ -1,0 +1,19 @@
+{
+  "feature_counts": {
+    "all_letter_profiles": 1153,
+    "notebook012_all_letters": 5599
+  },
+  "generator_counts": {
+    "Claude Sonnet 4": 974,
+    "GPT-3.5": 98,
+    "GPT-4.0": 91,
+    "GPT-4o": 405,
+    "GPT-5": 219,
+    "Gemini 2.5 Pro": 998
+  },
+  "n_common": 7604,
+  "n_groups": 6191,
+  "n_human": 5193,
+  "n_score_rows": 7978
+}
+

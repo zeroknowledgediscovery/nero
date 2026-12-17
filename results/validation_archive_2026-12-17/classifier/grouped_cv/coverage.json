@@ -1,0 +1,14 @@
+{
+  "feature_counts": {
+    "aggregates_ranks": 61,
+    "all_letter_profiles": 1153,
+    "notebook012_all_letters": 5599,
+    "notebook012_q": 213
+  },
+  "n_ai": 2785,
+  "n_common": 7604,
+  "n_groups": 6191,
+  "n_human": 5193,
+  "n_score_rows": 7978
+}
+
