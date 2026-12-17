@@ -94,7 +94,7 @@ class EndpointTests(unittest.TestCase):
             with client() as admin, client() as browser, client() as api:
                 sign_in = browser.get("/login")
                 self.assertIn("API key", sign_in.text)
-                self.assertIn("mailto:ishanu.chattopadhyay@gmail.com", sign_in.text)
+                self.assertIn('href="/request-api-key"', sign_in.text)
                 self.assertEqual(browser.post("/login", data={"password": env["NERO_PASSWORD"]}).status_code, 401)
                 self.assertEqual(api.get("/api/admin/keys").status_code, 403)
                 self.assertEqual(admin.post("/login", data={"admin": "1", "password": env["NERO_ADMIN_PASSWORD"]}).status_code, 303)

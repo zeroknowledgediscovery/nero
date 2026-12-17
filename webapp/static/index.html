@@ -133,6 +133,15 @@
         </div>
         <p id="key-notice" role="status" class="notice" hidden></p>
       </div>
+      <section class="card about-card" aria-labelledby="request-list-title">
+        <div class="card-head"><h2 id="request-list-title">Key requests</h2><button id="requests-refresh" type="button" class="quiet">Refresh</button></div>
+        <p id="requests-status" role="status"></p>
+        <div class="key-table-scroll" tabindex="0" aria-label="API key requests table">
+          <table><thead><tr><th scope="col">Email</th><th scope="col">Agreement (UTC)</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+            <tbody id="request-rows"></tbody>
+          </table>
+        </div>
+      </section>
       <section class="card about-card" aria-labelledby="keys-list-title">
         <div class="card-head"><h2 id="keys-list-title">Key usage</h2><button id="keys-refresh" type="button" class="quiet">Refresh</button></div>
         <div class="key-table-scroll" tabindex="0" aria-label="API key usage table">
@@ -145,6 +154,6 @@
     </section>
     <footer><span>PDF text is processed on this server; files are not retained by the app.</span><a href="https://github.com/zeroknowledgediscovery/nero" target="_blank" rel="noopener noreferrer">NERO repository ↗</a></footer>
   </main>
-  <script src="/static/app.js?v=1.4.6" defer></script>
+  <script src="/static/app.js?v=1.4.7" defer></script>
 </body>
 </html>

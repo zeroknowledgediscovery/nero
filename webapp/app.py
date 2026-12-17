@@ -6,12 +6,14 @@ import logging
 import os
 import subprocess
 import threading
+import time
+from collections import deque
 from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 from urllib.parse import urlsplit
@@ -19,6 +21,7 @@ from urllib.parse import urlsplit
 from auth import Auth, COOKIE, TTL, login_page
 from calibration import DECISION_THRESHOLD
 from key_store import GCSObjects, KeyStore, KeyStorageError, KeyConflict
+from key_requests import AGREEMENT, AGREEMENT_TEXT, KeyRequests, RequestError, SendGridMailer
 from examples import load_examples, public_metadata, analyze_example
 from engine import (HERE, ROOT, MAX_PDF_BYTES, DEFAULT_MODEL, FEATURE_COUNT,
                     FullProfileModel, InputError, analyze_pdf, binary_check)
@@ -28,11 +31,14 @@ BINARY = Path(os.getenv("NERO_BINARY", str(ROOT / "bin" / "nero_new")))
 MODEL = Path(os.getenv("NERO_MODEL", str(DEFAULT_MODEL)))
 TIMEOUT = int(os.getenv("NERO_LETTER_TIMEOUT", "120"))
 SLOT = threading.BoundedSemaphore(1)
-APP_VERSION = "1.4.6"
+APP_VERSION = "1.4.7"
 AUTH = Auth.from_env()
 KEY_BUCKET = os.getenv("NERO_KEY_BUCKET", "")
 if KEY_BUCKET and (AUTH is None or AUTH.admin_password is None):
     raise RuntimeError("Named keys require a separate NERO_ADMIN_PASSWORD.")
+MAILER = SendGridMailer.from_env() if KEY_BUCKET else None
+REQUEST_RATE_LOCK = threading.Lock()
+REQUEST_TIMES = deque()
 LEGACY_ACCESS = not KEY_BUCKET or os.getenv("NERO_ALLOW_LEGACY") == "1"
 
 
@@ -100,7 +106,10 @@ async def resolve_principal(request):
 async def protect_webapp(request: Request, call_next):
     path, method = request.url.path, request.method
     public = (path, method) in {("/login", "GET"), ("/login", "POST"), ("/api/health", "GET"), ("/logout", "POST"),
-                               ("/favicon.svg", "GET"), ("/favicon.svg", "HEAD")}
+                               ("/favicon.svg", "GET"), ("/favicon.svg", "HEAD"),
+                               ("/request-api-key", "GET"), ("/claim-api-key", "GET"),
+                               ("/key-access.js", "GET"), ("/api/key-requests", "POST"),
+                               ("/api/key-claims", "POST")}
     try:
         principal = None if public else await resolve_principal(request)
         request.state.principal = principal
@@ -108,11 +117,11 @@ async def protect_webapp(request: Request, call_next):
             response = JSONResponse({"detail": "Cross-site request not allowed."}, status_code=403)
         elif path.startswith("/api/admin/") and principal != "admin":
             response = JSONResponse({"detail": "Admin sign-in required."}, status_code=403)
-        elif path.startswith("/api/admin/") and method != "GET" and (
+        elif (path.startswith("/api/admin/") or path in {"/api/key-requests", "/api/key-claims"}) and method != "GET" and (
             (origin := request.headers.get("origin")) is not None and
             urlsplit(origin).netloc.lower() != request.headers.get("host", "").lower()
         ):
-            response = JSONResponse({"detail": "Cross-origin admin request not allowed."}, status_code=403)
+            response = JSONResponse({"detail": "Cross-origin request not allowed."}, status_code=403)
         elif not public and principal is None:
             if path.startswith("/api/") or method not in {"GET", "HEAD"}:
                 response = JSONResponse({"detail": "Sign in to NERO."}, status_code=401)
@@ -128,6 +137,8 @@ async def protect_webapp(request: Request, call_next):
                     store.record_outcome, principal.split(":")[1], "pdf" if is_pdf else "example",
                     request.state.key_channel, response.status_code,
                 )
+    except RequestError as exc:
+        response = JSONResponse({"detail": str(exc)}, status_code=exc.status)
     except KeyConflict:
         response = JSONResponse({"detail": "The key changed. Refresh and retry."}, status_code=409)
     except KeyStorageError:
@@ -267,6 +278,94 @@ async def admin_body(request: Request):
     if not isinstance(payload, dict):
         raise HTTPException(400, "Expected a JSON object.")
     return payload
+
+
+def request_store():
+    return KeyRequests(admin_store(), os.environ["NERO_SESSION_SECRET"].encode() if
+                       "NERO_SESSION_SECRET" in os.environ else AUTH.signing_key)
+
+
+def key_access_page(title, content):
+    admin_store()
+    return HTMLResponse(f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title} · NERO</title><link rel="icon" href="/favicon.svg">
+<style>
+*{{box-sizing:border-box}}body{{background:#f2f5fb;color:#142341;margin:0;padding:24px;font:16px/1.55 system-ui,sans-serif}}
+main{{max-width:460px;margin:8vh auto;background:white;border:1px solid #d8e1f2;border-radius:15px;padding:24px}}
+.brand{{display:flex;gap:10px;align-items:center;color:#0033a0;font-weight:800;letter-spacing:.09em}}
+h1{{font-size:1.7rem;line-height:1.18}}input[type=email]{{display:block;width:100%;font:inherit;padding:10px;border:1px solid #9eb2d6;border-radius:8px}}
+.agreement{{margin:18px 0 12px;background:#f2f5fb;padding:12px;border-radius:8px}}
+.check{{display:flex;gap:8px;align-items:start;margin:14px 0}}
+button{{font:inherit;background:#0033a0;color:white;border:none;border-radius:8px;padding:9px 14px;cursor:pointer}}button:disabled{{opacity:.65}}
+a{{color:#0033a0}}code{{overflow-wrap:anywhere}}.trap{{display:none}}
+</style><script src="/key-access.js" defer></script></head>
+<body><main><div class="brand"><img src="/favicon.svg" alt="" width="32" height="32">NERO</div>
+<h1>{title}</h1>{content}<p id="access-status" role="status"></p><p><a href="/login">Back to sign-in</a></p></main></body></html>""",
+      headers={"Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; "
+               "img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+               "X-Robots-Tag": "noindex, nofollow"})
+
+
+@app.get("/request-api-key", include_in_schema=False)
+def request_api_key_page():
+    return key_access_page("Request an API key", f"""
+<p>Enter your email address. We’ll send you a claim link if your request is approved.</p>
+<form id="access-request" method="post" data-version="{AGREEMENT}">
+<label for="access-email">Email address</label>
+<input id="access-email" type="email" name="email" required maxlength="254" autocomplete="email">
+<div class="trap" aria-hidden="true"><label>Website <input id="access-website" tabindex="-1" autocomplete="off"></label></div>
+<p class="agreement" id="access-agreement">{AGREEMENT_TEXT}</p>
+<label class="check"><input id="access-agreed" type="checkbox" required aria-describedby="access-agreement"> I agree to these terms.</label>
+<button type="submit">Submit request</button></form><noscript>Enable JavaScript to submit a request.</noscript>""")
+
+
+@app.get("/claim-api-key", include_in_schema=False)
+def claim_api_key_page():
+    return key_access_page("Claim your API key", """
+<p>The key is shown once. Copy it somewhere safe before closing this page.</p>
+<button id="access-reveal" type="button" disabled>Reveal API key</button>
+<div id="access-key-panel" hidden><p><code id="access-key"></code></p>
+<button id="access-copy" type="button">Copy key</button></div>
+<noscript>Enable JavaScript to reveal your key.</noscript>""")
+
+
+@app.get("/key-access.js", include_in_schema=False)
+def key_access_script():
+    return FileResponse(HERE / "static" / "key-access.js", media_type="text/javascript")
+
+
+@app.post("/api/key-requests", status_code=202, include_in_schema=False)
+async def submit_key_request(request: Request):
+    payload = await admin_body(request)
+    now = time.monotonic()
+    with REQUEST_RATE_LOCK:
+        while REQUEST_TIMES and REQUEST_TIMES[0] <= now - 60:
+            REQUEST_TIMES.popleft()
+        if len(REQUEST_TIMES) >= 60:
+            raise HTTPException(429, "Too many requests. Try again in a minute.", headers={"Retry-After": "60"})
+        REQUEST_TIMES.append(now)
+    await run_in_threadpool(request_store().submit, payload)
+    return {"received": True}
+
+
+@app.post("/api/key-claims", include_in_schema=False)
+async def claim_key_request(request: Request):
+    payload = await admin_body(request)
+    return {"api_key": await run_in_threadpool(request_store().claim, payload.get("token"))}
+
+
+@app.get("/api/admin/requests", include_in_schema=False)
+def admin_list_requests():
+    return {"requests": request_store().list(), "mail_ready": MAILER is not None}
+
+
+@app.post("/api/admin/requests/{key_id}/issue", include_in_schema=False)
+def admin_issue_request(key_id: str):
+    if MAILER is None:
+        raise HTTPException(503, "Set up the NERO mail sender before generating keys for requests.")
+    return {"request": request_store().issue(key_id, MAILER.send)}
 
 
 @app.get("/api/admin/keys", include_in_schema=False)

@@ -146,13 +146,13 @@ function keyNotice(text, error = false) {
   $("key-notice").hidden = !text;
   $("key-notice").classList.toggle("error", error);
 }
-async function adminRequest(path, method = "GET", body) {
+async function adminRequest(path, method = "GET", body, resource = "keys") {
   const options = {method, cache: "no-store"};
   if (body !== undefined) {
     options.headers = {"Content-Type": "application/json"};
     options.body = JSON.stringify(body);
   }
-  const res = await fetch("/api/admin/keys" + path, options);
+  const res = await fetch("/api/admin/" + resource + path, options);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Admin request failed.");
   return data;
@@ -196,6 +196,42 @@ async function paintKeys() {
   }
   adminLoaded = true;
 }
+async function paintRequests() {
+  const {requests, mail_ready: mailReady} = await adminRequest("", "GET", undefined, "requests");
+  $("requests-status").textContent = !mailReady ? "Set up the mail sender to approve requests." :
+    requests.length ? "Keys activate only after the recipient claims them." : "No pending requests.";
+  const rows = $("request-rows");
+  rows.replaceChildren();
+  for (const r of requests) {
+    const expired = r.expires_at && r.expires_at * 1000 <= Date.now();
+    const status = r.request_state === "pending" ? "Pending" : expired ? "Link expired" :
+      r.mail_status === "accepted" ? "Awaiting claim" : "Email not confirmed";
+    const row = document.createElement("tr");
+    [r.name, r.agreed_at + " · " + r.agreement_version, status].forEach((value, i) => {
+      const cell = document.createElement(i === 0 ? "th" : "td");
+      if (i === 0) cell.scope = "row";
+      cell.textContent = value;
+      row.append(cell);
+    });
+    const action = document.createElement("td"), button = document.createElement("button");
+    button.type = "button";
+    button.className = "quiet";
+    button.textContent = r.request_state === "pending" ? "Generate & email" : "Resend new link";
+    button.disabled = !mailReady;
+    button.setAttribute("aria-label", button.textContent + " for " + r.name);
+    button.addEventListener("click", () => withAdmin(async () => {
+      try {
+        await adminRequest("/" + encodeURIComponent(r.id) + "/issue", "POST", undefined, "requests");
+      } finally {
+        await paintRequests();
+      }
+      keyNotice("Claim email accepted for delivery.");
+    }));
+    action.append(button);
+    row.append(action);
+    rows.append(row);
+  }
+}
 async function withAdmin(action) {
   if (!administrator || keyBusy) return;
   keyBusy = true;
@@ -205,7 +241,7 @@ async function withAdmin(action) {
   catch (error) { keyNotice(error.message, true); }
   finally { keyBusy = false; $("admin-view").setAttribute("aria-busy", "false"); }
 }
-function refreshKeys() { return withAdmin(paintKeys); }
+function refreshKeys() { return withAdmin(() => Promise.all([paintKeys(), paintRequests()])); }
 $("key-create").addEventListener("submit", e => {
   e.preventDefault();
   withAdmin(async () => {
@@ -220,6 +256,7 @@ $("key-create").addEventListener("submit", e => {
   });
 });
 $("keys-refresh").addEventListener("click", refreshKeys);
+$("requests-refresh").addEventListener("click", refreshKeys);
 $("key-dismiss").addEventListener("click", clearNewKey);
 $("key-copy").addEventListener("click", async () => {
   const key = $("key-token").textContent;

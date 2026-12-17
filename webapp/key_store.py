@@ -39,7 +39,7 @@ class GCSObjects:
             if blob is None:
                 return None
             # Read the exact object generation whose metadata we observed.
-            return json.loads(blob.download_as_bytes(timeout=6)), int(blob.generation)
+            return json.loads(blob.download_as_bytes(if_generation_match=int(blob.generation), timeout=6)), int(blob.generation)
         except NotFound:
             return None
         except Exception:
@@ -92,7 +92,7 @@ class KeyStore:
         digest = hashlib.sha256(raw.encode()).hexdigest()
         if record is not None:
             item, _ = record
-            if hmac.compare_digest(digest, item["digest"]) and item["enabled"]:
+            if item["enabled"] and hmac.compare_digest(digest, item["digest"]):
                 return item["id"], item["revision"]
         return None
 
@@ -108,6 +108,8 @@ class KeyStore:
             if record is None:
                 return None
             item, generation = record
+            if item.get("request_state") in {"pending", "issued"}:
+                return None  # Only successful redemption activates a requested key.
             if item["enabled"] == enabled:
                 return self._public(item)
             update = dict(item, enabled=enabled, revision=secrets.token_hex(8), updated_at=timestamp())
@@ -136,7 +138,7 @@ class KeyStore:
         for name in self.objects.names(KEY_PREFIX):
             key_id = name.removeprefix(KEY_PREFIX).removesuffix(".json")
             record = self._read(key_id)
-            if record:
+            if record and record[0].get("request_state") not in {"pending", "issued"}:
                 entry = self._public(record[0])
                 entry.update(completed=0, failed=0, browser_completed=0, api_completed=0, last_used=None)
                 by_id[key_id] = entry

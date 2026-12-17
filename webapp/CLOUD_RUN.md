@@ -121,3 +121,45 @@ bash webapp/deploy_cloudrun.sh --stage-only "$STAGE"
 docker build --platform linux/amd64 -t nero-local "$STAGE"
 rm -rf "$STAGE"
 ```
+
+### In-app API key requests
+
+On the sign-in page, **Request an API key** opens a form instead of launching
+a mail app. Submissions store the email, the agreement version, and the UTC
+acknowledgment time in the existing private named-key bucket. No outgoing email
+or usable key is created by submitting the form. Repeat requests for the same
+email are deduplicated. NERO does not retain submitted documents after analysis.
+
+Open **Admin → Key requests → Generate & email** to approve and send the
+requester a one-time, 24-hour claim link. The link opens a NERO page; the recipient
+must explicitly click **Reveal API key** before the key is activated. The bearer
+key is displayed only once. Resending before it is claimed replaces the previous
+link, and there is a one-minute cooldown. Provider acceptance is not a delivery
+receipt. Email click/open tracking is disabled for these messages. The email
+contains the claim link, not the key itself.
+
+**First deployment with email enabled.** Make a [SendGrid Mail Send API key](https://www.twilio.com/docs/sendgrid/api-reference/mail-send/mail-send)
+and set up a [verified sender](https://www.twilio.com/docs/sendgrid/for-developers/sending-email/sender-identity).
+Use a sender you control. From the Dropbox-synced NERO checkout:
+
+```bash
+git switch nero-named-keys &&
+git pull --ff-only origin nero-named-keys &&
+NERO_KEY_BUCKET=pkcsaas-01-nero-keys \
+NERO_MAIL_FROM='YOUR_VERIFIED_SENDER_EMAIL' \
+NERO_PUBLIC_ORIGIN=https://nero-gp7m2nymma-ue.a.run.app \
+bash webapp/deploy_cloudrun.sh
+```
+
+Enter the SendGrid key at the hidden prompt. The deploy script stores it in
+Secret Manager as `nero-sendgrid` (or `<service>-sendgrid`) and pins the enabled
+version. Later deploys reuse the stored sender/origin and secret. The usual
+named-key deployment works without a mail provider: people can submit requests,
+but Admin cannot generate and email a key until a sender is configured.
+Manual key creation in Admin remains available either way.
+
+After deployment, submit a request using your own email, approve it in Admin,
+open the email, click **Reveal API key**, and use the revealed key at sign-in.
+Reopening the same claim link should not reveal another key. For a failed or
+unconfirmed email, correct the sender configuration, then use **Resend new link**
+on the existing request rather than creating another key.

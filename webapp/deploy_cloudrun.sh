@@ -17,6 +17,9 @@ PASSWORD_SECRET="${NERO_GCP_PASSWORD_SECRET:-${SERVICE}-password}"
 SESSION_SECRET="${NERO_GCP_SESSION_SECRET:-${SERVICE}-session-secret}"
 ADMIN_SECRET="${NERO_GCP_ADMIN_SECRET:-${SERVICE}-admin-password}"
 KEY_BUCKET="${NERO_KEY_BUCKET:-}"
+MAIL_SECRET="${SERVICE}-sendgrid"
+MAIL_FROM="${NERO_MAIL_FROM:-}"
+PUBLIC_ORIGIN="${NERO_PUBLIC_ORIGIN:-}"
 ALLOW_LEGACY="${NERO_ALLOW_LEGACY:-0}"
 [[ "$ALLOW_LEGACY" =~ ^[01]$ ]] || { echo "NERO_ALLOW_LEGACY must be 0 or 1." >&2; exit 2; }
 if [[ -n "$KEY_BUCKET" && ! "$KEY_BUCKET" =~ ^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$ ]]; then
@@ -101,7 +104,7 @@ PY
 # Explicit allowlist; this also excludes git history, environment files, raw
 # corpora, checkpoints, manuscripts, PDFs and other local model artifacts.
 for f in webapp/app.py webapp/auth.py webapp/key_store.py webapp/engine.py webapp/calibration.py \
-  webapp/examples.py webapp/example_profiles.json \
+  webapp/examples.py webapp/example_profiles.json webapp/key_requests.py webapp/static/key-access.js \
   webapp/requirements.txt webapp/static/index.html webapp/static/style.css webapp/static/app.js webapp/static/nero-visor.svg \
   entropy_calibration/lower_tail/run.py entropy_calibration/lower_tail/notebook012_features.py \
   entropy_calibration/expanded/common.py entropy_calibration/english/prepare_corpus.py; do
@@ -130,6 +133,12 @@ if [[ -n "$current_spec" ]]; then
     echo "This service already uses bucket $current_bucket. Set NERO_KEY_BUCKET to that bucket before redeploying." >&2
     exit 2
   fi
+  # Keep the mail configuration on deploys that don't supply these settings.
+  current_env() {
+    printf '%s' "$current_spec" | "$VENV/bin/python" -c 'import json,sys; spec=json.load(sys.stdin); env=spec.get("spec",{}).get("template",{}).get("spec",{}).get("containers",[{}])[0].get("env",[]); print(next((x.get("value","") for x in env if x.get("name")==sys.argv[1]),""))' "$1"
+  }
+  MAIL_FROM="${MAIL_FROM:-$(current_env NERO_MAIL_FROM)}"
+  PUBLIC_ORIGIN="${PUBLIC_ORIGIN:-$(current_env NERO_PUBLIC_ORIGIN)}"
 fi
 unset current_spec
 
@@ -188,6 +197,31 @@ if [[ -n "$KEY_BUCKET" ]]; then
   SECRETS_ARG+=",NERO_ADMIN_PASSWORD=$ADMIN_SECRET:$ADMIN_VERSION"
   ENV_ARG+=",NERO_KEY_BUCKET=$KEY_BUCKET,NERO_ALLOW_LEGACY=$ALLOW_LEGACY"
 fi
+if [[ -n "$MAIL_FROM" || -n "$PUBLIC_ORIGIN" ]]; then
+  [[ -n "$KEY_BUCKET" && -n "$MAIL_FROM" && -n "$PUBLIC_ORIGIN" ]] || {
+    echo "Set NERO_KEY_BUCKET, NERO_MAIL_FROM and NERO_PUBLIC_ORIGIN together." >&2; exit 2;
+  }
+  PYTHONPATH="$ROOT/webapp" "$VENV/bin/python" - "$MAIL_FROM" "$PUBLIC_ORIGIN" <<'PYMAIL'
+import sys
+from key_requests import SendGridMailer
+try:
+    SendGridMailer("validation-only", *sys.argv[1:])
+    assert "," not in sys.argv[2] and "," not in sys.argv[1]
+except (ValueError, AssertionError):
+    sys.exit("Use a verified sender email and an HTTPS origin without a path.")
+PYMAIL
+  if ! gcloud secrets describe "$MAIL_SECRET" --project "$PROJECT" >/dev/null 2>&1; then
+    [[ -t 0 ]] || { echo "Create $MAIL_SECRET interactively first." >&2; exit 2; }
+    IFS= read -rs -p "SendGrid Mail Send API key: " SENDGRID_KEY; echo
+    [[ "$SENDGRID_KEY" == SG.* ]] || { unset SENDGRID_KEY; echo "Expected a SendGrid API key." >&2; exit 2; }
+    printf '%s' "$SENDGRID_KEY" | gcloud secrets create "$MAIL_SECRET" --project "$PROJECT" --replication-policy automatic --data-file=-
+    unset SENDGRID_KEY
+  fi
+  MAIL_VERSION="$(version "$MAIL_SECRET")"
+  RUNTIME_SECRETS+=("$MAIL_SECRET")
+  SECRETS_ARG+=",NERO_SENDGRID_API_KEY=$MAIL_SECRET:$MAIL_VERSION"
+  ENV_ARG+=",NERO_MAIL_FROM=$MAIL_FROM,NERO_PUBLIC_ORIGIN=$PUBLIC_ORIGIN"
+fi
 for secret in "${RUNTIME_SECRETS[@]}"; do
   bound=0
   for attempt in {1..8}; do
@@ -222,6 +256,7 @@ code="$(curl -sS -o /dev/null -w '%{http_code}' "$URL/")"
 if [[ -n "$KEY_BUCKET" ]]; then
   code="$(curl -sS -o /dev/null -w '%{http_code}' "$URL/api/admin/keys")"
   [[ "$code" == 403 ]] || { echo "Unexpected unauthenticated admin response: $code" >&2; exit 1; }
+  curl -fsS "$URL/request-api-key" >/dev/null
   echo "Access gate verified. Open $URL/login?admin=1 to create the first named API key."
 else
   echo "Password gate verified. Open $URL, enter the password, check classifier readiness and analyze a PDF."

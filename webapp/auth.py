@@ -88,7 +88,7 @@ def login_page(failed: bool = False, *, keys: bool = False, admin: bool = False)
         label = "Admin password" if admin else "API key"
         warning = '<p class="error" role="alert">Invalid credentials. Try again.</p>' if failed else ""
         help_text = ('<p class="links"><a href="/login">Use an API key</a></p>' if admin else
-                     '<p class="links"><a href="mailto:ishanu.chattopadhyay@gmail.com?subject=NERO%20API%20key%20request">Request an API key</a> · <a href="/login?admin=1">Admin sign-in</a></p>')
+                     '<p class="links"><a href="/request-api-key">Request an API key</a> · <a href="/login?admin=1">Admin sign-in</a></p>')
     else:
         label = "Password"
         help_text = ""
