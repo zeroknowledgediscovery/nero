@@ -26,6 +26,12 @@ class LengthSweepTests(unittest.TestCase):
         self.assertTrue(all(r["archive_length"] == 80000 for r in a))
         with self.assertRaises(ValueError):
             sweep.select_rows(records, 5, 42, None)
+        # Full fold retains all eligible documents, even unequal class sizes.
+        records = [r for r in records if r["document"] != "0-0"]
+        all_rows = sweep.select_rows(records, None, 42, None)
+        self.assertEqual(len(all_rows), 7)
+        self.assertEqual(sum(r["label"] == 1 for r in all_rows), 4)
+        self.assertEqual(all_rows, sweep.select_rows(list(reversed(records)), None, 77, None))
 
     def test_prefixes_resume_baseline_and_source_verification(self):
         with tempfile.TemporaryDirectory() as td:
@@ -49,6 +55,22 @@ class LengthSweepTests(unittest.TestCase):
                 self.assertEqual(len(result), 3)
             with patch.object(sweep, "score_window", side_effect=AssertionError("must reuse cache")):
                 self.assertEqual(result, sweep.compute_profiles(row, crop, [1000, 4000, 80000], None, 120, out))
+            # Reuse only verified compatible profiles from a separate prior run.
+            (out/"protocol.json").write_text(json.dumps(dict(
+                archive_sha256=sweep.EXPECTED, model_sha256="model",
+                binary_sha256="binary", crop_policy=sweep.CROP_POLICY,
+                baseline_policy=sweep.BASELINE_POLICY, script_sha256=sweep.LEGACY_PROFILE_SCRIPT_SHA)))
+            model = SimpleNamespace(metadata={"model_sha256": "model"})
+            cache, protocol_hash = sweep.verify_reuse_directory(out, model, "binary")
+            self.assertEqual(cache, out/"profiles")
+            self.assertEqual(len(protocol_hash), 64)
+            reused = out/"second"
+            with patch.object(sweep, "score_window", side_effect=AssertionError("must reuse prior run")):
+                self.assertEqual(result, sweep.compute_profiles(
+                    row, crop, [1000,4000,80000], None,120,reused,[cache]))
+            self.assertEqual(len(list((reused/"profiles").glob("*.json"))),3)
+            with self.assertRaises(ValueError):
+                sweep.verify_reuse_directory(out, model, "different-binary")
             path.write_bytes(raw + b"x")
             with self.assertRaises(ValueError):
                 sweep.verify_source(row, [])
@@ -88,6 +110,23 @@ class LengthSweepTests(unittest.TestCase):
         self.assertEqual(a["auc_delta"], -1.)
         self.assertEqual(a["n_paired_human"], 1)
         self.assertGreater(a["bootstrap_valid"], 0)
+        ci = sweep.rate_intervals(short, 200, 42)
+        self.assertEqual(ci, sweep.rate_intervals(short, 200, 42))
+        self.assertGreater(ci["sensitivity_scored_bootstrap_valid"], 0)
+        # Both AI observations belong to one connected group; draw weights
+        # cannot separate them, yielding sensitivity .5 in every valid draw.
+        self.assertEqual(ci["sensitivity_scored_ci_low"], .5)
+        self.assertEqual(ci["sensitivity_scored_ci_high"], .5)
+        self.assertTrue(ci["sensitivity_scored_ci_degenerate"])
+        self.assertEqual(ci["coverage_human_ci_low"], 0.)
+        self.assertEqual(ci["coverage_human_ci_high"], 1.)
+        missing = [make("h0",0,None,0,1000), make("a0",1,None,1,1000)]
+        ci = sweep.rate_intervals(missing, 30, 42)
+        self.assertIsNone(ci["specificity_scored_ci_low"])
+        self.assertEqual(ci["specificity_scored_bootstrap_valid"], 0)
+        self.assertEqual(ci["coverage_ci_low"], 0.)
+        self.assertTrue(ci["coverage_ci_degenerate"])
+        self.assertIsNone(sweep.rate_intervals(short, 0, 42)["coverage_ci_low"])
 
 
 if __name__ == "__main__":
