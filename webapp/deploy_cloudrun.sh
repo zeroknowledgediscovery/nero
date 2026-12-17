@@ -41,10 +41,18 @@ fi
 if [[ "$MODEL" != *.txt ]]; then
   echo "NERO_MODEL must be the path to a calibrated .txt model." >&2; exit 2
 fi
-# Install dependencies locally only if necessary; respect the paper pins.
+# An executable venv is not proof that dependency installation finished.
+# Repair incomplete environments, reusing the same pinned requirements.
 if [[ ! -x "$VENV/bin/python" ]]; then
   "$PYTHON" -m venv "$VENV"
+fi
+if ! "$VENV/bin/python" -c 'import numpy, lightgbm, sklearn, fitz, fastapi, uvicorn, python_multipart' >/dev/null 2>&1; then
+  echo "Installing or repairing NERO web app dependencies..."
+  if ! "$VENV/bin/python" -m pip --version >/dev/null 2>&1; then
+    "$VENV/bin/python" -m ensurepip --upgrade
+  fi
   "$VENV/bin/python" -m pip install -r "$ROOT/webapp/requirements.txt"
+  "$VENV/bin/python" -c 'import numpy, lightgbm, sklearn, fitz, fastapi, uvicorn, python_multipart'
 fi
 if [[ ! -f "$MODEL" && ! -f "$META" && -z "${NERO_MODEL:-}" ]]; then
   echo "Building the calibrated model from the synced paper archive..."
