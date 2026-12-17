@@ -125,6 +125,40 @@ Short documents are scored under the variable-window archive protocol when all l
 
 ## API and configuration
 
+### Hosted API from Python
+
+The hosted app serves the same JSON as its **Download JSON** button. No new
+deployment or API key is required. This standard-library client signs in with
+the existing app password and keeps the session cookie in memory. Run from
+the repository root:
+
+```bash
+python3 webapp/nero_client.py document.pdf > result.json
+```
+
+The CLI prompts for the password or reads `NERO_PASSWORD` if your automation
+supplies it as a secret. Don't put the password on the command line or in Git.
+The PDF is uploaded to the configured NERO server.
+
+To call it from Python (with the repository root on the import path):
+
+```python
+from getpass import getpass
+from webapp.nero_client import NeroClient
+
+nero = NeroClient(password=getpass("NERO app password: "))
+result = nero.analyze_pdf("document.pdf")
+print(result["decision"], result["classifier_score"], result["q02"])
+```
+
+Reuse the client for sequential uploads. HTTP 429 means the server is busy;
+wait and retry. A successful response can still have a null score or decision;
+inspect `classifier_status`, `decision_status`, and `valid_letters`.
+For a local, unprotected instance use `--url http://127.0.0.1:8000 --no-auth`
+on the CLI, or pass that URL and omit the password in Python.
+
+### Local endpoints and server settings
+
 ```bash
 curl -F file=@document.pdf http://127.0.0.1:8000/api/analyze
 curl http://127.0.0.1:8000/api/status
