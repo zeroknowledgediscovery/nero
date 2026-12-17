@@ -1,5 +1,10 @@
 # NERO handoff
 
+## Long-form authorship positioning for the webapp (2026-12-17)
+
+- Reframed `webapp/static/index.html` ([commit `c9393211`](https://github.com/zeroknowledgediscovery/nero/commit/c9393211209b0b486f116de32484aafb56e9b511)) as long-form AI versus human authorship analysis: “AI or human? / Long-form authorship.” The introduction emphasizes statistical structure over sentence/phrase-level attribution. Added concise upload guidance requesting at least 80,000 normalized letters and spaces in an English PDF (approximately 30 single-spaced or 60 double-spaced pages; formatting varies). This is a recommendation, not a new hard minimum; existing variable-window scoring and warnings remain intact. Simplified the empty results state and example copy, retaining the manuscript provenance and existing specificity/calibration/score caveats. No model, API, authentication, assets, or manuscript changes.
+- Validated HTML parsing, all original DOM IDs and JavaScript references, asset URLs, and specificity target; confirmed the exact edited HTML on `main`. Live deployment remains pending: this environment has no authenticated `gcloud` or local model/archive; Cloud Run console access returned HTTP 403, and no deployment workflow is configured. On the authenticated deployment machine run `git pull --ff-only && bash webapp/deploy_cloudrun.sh`; verify the revised headline and length guidance at https://nero-gp7m2nymma-ue.a.run.app/ after login. No retraining is needed if the existing calibrated model pair is present.
+
 ## Simplify the document panel (2026-12-16)
 
 - Removed the redundant Analysis protocol section and unused protocol CSS in `webapp/static/index.html` and `webapp/static/style.css` ([commit `c30ae4a1`](https://github.com/zeroknowledgediscovery/nero/commit/c30ae4a188af138c14673ca84780f99df94807e6)). Verified all functional element IDs, upload/example controls and results markup preserved; no JavaScript references to the removed section. No changes to inference protocol, model, calibration, PDF upload or examples. Redeploy using `git pull --ff-only && bash webapp/deploy_cloudrun.sh`; live rendering not verified here.
