@@ -36,6 +36,48 @@ apply the same deployed 5,599-feature classifier to every complete profile.
 With 200 documents the nine new lengths require at most 46,800 native calls.
 Some calls are skipped when an anchor is absent. Runtime is machine dependent.
 
+## Expanded 5K–80K sweep (recommended after the initial pilot)
+
+Use all eligible human and AI documents in the deployed model's exact
+group-disjoint calibration fold. This preserves more data than forcing
+equal class counts. The script prints the exact class counts, document
+count, connected-group count and upper bound on native calls at startup.
+
+```bash
+git pull --ff-only
+R=entropy_calibration/lower_tail/runs/replacement_v1
+webapp/.venv/bin/python webapp/length_sweep.py \
+    --all-eligible --jobs 12 --bootstrap 2000 \
+    --path-map "/D1/Dropbox=$HOME/Dropbox" \
+    --reuse-profiles "$R/length_sweep" \
+    --out "$R/length_sweep_full_5k"
+```
+
+The expanded default length grid is 5K, 8K, 10K, 12K, 16K, 20K, 25K, 30K,
+40K, 50K, 60K, 70K, and 80K normalized characters. All documents are selected
+before running. Existing 80K profiles are reused from the frozen archive;
+`--reuse-profiles` also reuses compatible pilot reconstructions where the
+exact document ID, length and crop hash match. The prior output is untouched.
+If the pilot folder is unavailable, omit the reuse option. Run the same
+command again to resume from checkpoints. An optional `--prepare-only` run
+verifies eligible sources and prints final class counts without native calls.
+The expanded run is substantially more expensive than the pilot; native
+calls are bounded by 12 * 26 * selected documents before reuse.
+
+The main summary gives pointwise percentile 95% connected-group-bootstrap
+intervals for available-case AUC, paired difference versus matched 80K
+AUC, overall/class-specific coverage, sensitivity, specificity, and
+correct decisions per attempted document. The fixed operating threshold
+is unchanged. Rate denominators are recalculated in each group-bootstrap
+replicate; no scorable members of a class means the corresponding rate is
+undefined. The `*_ci_degenerate` flags identify percentile bounds with no
+empirical variation (e.g. 100% observed coverage); these are not proof of
+perfect population performance. Intervals are pointwise, not simultaneous,
+and conditional on the fixed fitted classifier and this source population.
+Increasing cohort size, not increasing bootstrap draws, is the principal
+means of improving precision. AUC remains undefined at lengths where no
+complete profiles from either class can be compared.
+
 ### Options
 
 Quick small pilot (separate output, then use a different output for the full run):
@@ -82,8 +124,7 @@ lengths the available-case AUC can describe a selective subset; interpret it
 with class-specific coverage and the paired 80k reference. At all lengths,
 the unchanged cutoff measures transfer of the deployed operating point, not
 sensitivity at a newly optimized 99% specificity. A single prefix per document
-does not measure variation across crop positions. The sample is balanced
-artificially; observed precision would not estimate a real-world prevalence.
+does not measure variation across crop positions. The pilot sample is balanced artificially; the expanded sample uses all eligible held-out texts. Neither sample's observed precision estimates a real-world prevalence.
 
 Smoke test:
 ```bash
