@@ -73,6 +73,24 @@ or retune during the pilot. Use a new output directory for each run.
 Test with `python3 experiments/humanization/test_run.py`. Its mocked API
 produces synthetic fixture scores only; they are not pilot results.
 
+
+## Hosted API check on complete originals
+
+From a Dropbox-synced repository root, with `NERO_PASSWORD` set:
+
+```bash
+python3 experiments/humanization/run_full_originals.py --out full_originals_scores
+```
+
+By default this reads the same 15 full unedited source documents from
+`api_data_collection/generated_txt/` (synced data, not Git-tracked).
+`--sources` also accepts the private originals ZIP or a flat directory.
+It submits one PDF per document without cropping in Python. The hosted app
+chooses its normal 80,000-character window from the complete upload.
+`full_originals.csv`, `summary.json`, and `raw/` record the results, including
+the actual window offset, decision, cutoff, and coverage. `--prepare-only`
+checks source hashes and PDF round trips without calling the hosted service.
+
 ## Length control: same 15 unedited originals
 
 The length control reconstructs the exact short inputs used for this pilot and
