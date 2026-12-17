@@ -138,3 +138,8 @@ contains both scores, decisions, Q02, cutoff and coverage. Exact responses
 are saved under `raw/`. Treat nonzero exit status as an incomplete run.
 This is an opening-prefix length control, not necessarily the same crop
 used for that document in the paper.
+
+## Full-length edited editions
+
+See [FULL_TEXT_EDITS.md](FULL_TEXT_EDITS.md) for the complete-story condition,
+provenance, and the scoring command for its private ZIP.

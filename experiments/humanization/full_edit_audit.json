@@ -1,0 +1,687 @@
+[
+  {
+    "name": "gpt_five89.txt",
+    "family": "gpt5",
+    "source_sha256": "51a5a328892967ff6b6f58dab7e42b7b0a0a30864dc91cf82f02ee6b74c41a5f",
+    "edit_sha256": "48f440b55e90d0035288961ec050884e5bcf38cf38303999f0a92c9f26400a21",
+    "original_normalized_chars": 157189,
+    "edited_normalized_chars": 153659,
+    "original_words": 30974,
+    "edited_words": 30195,
+    "deep_edit_spans": [
+      {
+        "original_para_start": 1,
+        "original_para_end": 56,
+        "edit_normalized_start": 0,
+        "edit_normalized_end": 13142,
+        "original_words": 2807,
+        "edited_words": 2628
+      },
+      {
+        "original_para_start": 173,
+        "original_para_end": 192,
+        "edit_normalized_start": 46282,
+        "edit_normalized_end": 54047,
+        "original_words": 1768,
+        "edited_words": 1538
+      },
+      {
+        "original_para_start": 276,
+        "original_para_end": 285,
+        "edit_normalized_start": 94857,
+        "edit_normalized_end": 102011,
+        "original_words": 1600,
+        "edited_words": 1388
+      }
+    ],
+    "other_paragraphs_light_copyedited": 98,
+    "rule_paragraph_counts": {
+      "25": 10,
+      "23": 14,
+      "24": 33,
+      "22": 53,
+      "21": 13,
+      "15": 1,
+      "27": 4,
+      "26": 2
+    }
+  },
+  {
+    "name": "gpt_five35.txt",
+    "family": "gpt5",
+    "source_sha256": "dde0ddc4785128c0092721d59faa79e02a52c778afdb77976e1c31b7665549e8",
+    "edit_sha256": "10d47857fcaeb67e937fb3b562d1812b002d3a5e2ee7b940a52967db2f70a863",
+    "original_normalized_chars": 167827,
+    "edited_normalized_chars": 163932,
+    "original_words": 32621,
+    "edited_words": 31764,
+    "deep_edit_spans": [
+      {
+        "original_para_start": 1,
+        "original_para_end": 54,
+        "edit_normalized_start": 0,
+        "edit_normalized_end": 12880,
+        "original_words": 2705,
+        "edited_words": 2489
+      },
+      {
+        "original_para_start": 178,
+        "original_para_end": 201,
+        "edit_normalized_start": 48974,
+        "edit_normalized_end": 56639,
+        "original_words": 1728,
+        "edited_words": 1501
+      },
+      {
+        "original_para_start": 291,
+        "original_para_end": 303,
+        "edit_normalized_start": 100932,
+        "edit_normalized_end": 108965,
+        "original_words": 1741,
+        "edited_words": 1525
+      }
+    ],
+    "other_paragraphs_light_copyedited": 126,
+    "rule_paragraph_counts": {
+      "24": 44,
+      "22": 65,
+      "25": 6,
+      "26": 1,
+      "23": 29,
+      "21": 11,
+      "27": 4,
+      "0": 1,
+      "29": 1
+    }
+  },
+  {
+    "name": "gpt_five122.txt",
+    "family": "gpt5",
+    "source_sha256": "61cf58889361cb792403ecc3da63d9f6e1db5600150476f6855dbd0fd64b1d0e",
+    "edit_sha256": "9dabfd4efb7a91476d0e4de8dbf9b0f79f58dc4320355ba9dcbf88e8c5d3a36b",
+    "original_normalized_chars": 161005,
+    "edited_normalized_chars": 157653,
+    "original_words": 32131,
+    "edited_words": 31389,
+    "deep_edit_spans": [
+      {
+        "original_para_start": 1,
+        "original_para_end": 83,
+        "edit_normalized_start": 0,
+        "edit_normalized_end": 12752,
+        "original_words": 2751,
+        "edited_words": 2524
+      },
+      {
+        "original_para_start": 232,
+        "original_para_end": 245,
+        "edit_normalized_start": 47010,
+        "edit_normalized_end": 55168,
+        "original_words": 1824,
+        "edited_words": 1609
+      },
+      {
+        "original_para_start": 320,
+        "original_para_end": 332,
+        "edit_normalized_start": 97003,
+        "edit_normalized_end": 105588,
+        "original_words": 1794,
+        "edited_words": 1669
+      }
+    ],
+    "other_paragraphs_light_copyedited": 107,
+    "rule_paragraph_counts": {
+      "22": 63,
+      "24": 46,
+      "25": 9,
+      "21": 4,
+      "27": 8,
+      "26": 2,
+      "23": 5,
+      "28": 3,
+      "29": 1
+    }
+  },
+  {
+    "name": "gpt_five66.txt",
+    "family": "gpt5",
+    "source_sha256": "c72fa38f9a925684f7cda6a3b3fac2cb060e87355603a1155cbb208e184c59c8",
+    "edit_sha256": "90ef8b612bf1927505e4cc2f556022dad1fcbaa87980403e4330a0032d47ca0e",
+    "original_normalized_chars": 160077,
+    "edited_normalized_chars": 156093,
+    "original_words": 31284,
+    "edited_words": 30422,
+    "deep_edit_spans": [
+      {
+        "original_para_start": 1,
+        "original_para_end": 76,
+        "edit_normalized_start": 0,
+        "edit_normalized_end": 13270,
+        "original_words": 2778,
+        "edited_words": 2588
+      },
+      {
+        "original_para_start": 166,
+        "original_para_end": 173,
+        "edit_normalized_start": 47503,
+        "edit_normalized_end": 55874,
+        "original_words": 1864,
+        "edited_words": 1678
+      },
+      {
+        "original_para_start": 213,
+        "original_para_end": 219,
+        "edit_normalized_start": 96839,
+        "edit_normalized_end": 103594,
+        "original_words": 1640,
+        "edited_words": 1332
+      }
+    ],
+    "other_paragraphs_light_copyedited": 95,
+    "rule_paragraph_counts": {
+      "22": 70,
+      "24": 31,
+      "27": 4,
+      "25": 2,
+      "21": 16,
+      "23": 16,
+      "28": 1
+    }
+  },
+  {
+    "name": "gpt_five157.txt",
+    "family": "gpt5",
+    "source_sha256": "1d1046e83a875bae91b1cf7b7b1b6ea88ffa810a7e74a4aa959c4c1b8796b469",
+    "edit_sha256": "5c3f0d470035545ca87993586f165586015c0272a7a0fe8ef901522b422d81f1",
+    "original_normalized_chars": 162546,
+    "edited_normalized_chars": 158620,
+    "original_words": 32042,
+    "edited_words": 31073,
+    "deep_edit_spans": [
+      {
+        "original_para_start": 1,
+        "original_para_end": 59,
+        "edit_normalized_start": 0,
+        "edit_normalized_end": 12875,
+        "original_words": 2691,
+        "edited_words": 2414
+      },
+      {
+        "original_para_start": 202,
+        "original_para_end": 230,
+        "edit_normalized_start": 47500,
+        "edit_normalized_end": 56009,
+        "original_words": 1837,
+        "edited_words": 1673
+      },
+      {
+        "original_para_start": 336,
+        "original_para_end": 353,
+        "edit_normalized_start": 98242,
+        "edit_normalized_end": 105965,
+        "original_words": 1715,
+        "edited_words": 1515
+      }
+    ],
+    "other_paragraphs_light_copyedited": 195,
+    "rule_paragraph_counts": {
+      "24": 63,
+      "25": 15,
+      "26": 4,
+      "22": 123,
+      "1": 1,
+      "23": 23,
+      "21": 14,
+      "28": 5,
+      "29": 3,
+      "0": 1,
+      "27": 2
+    }
+  },
+  {
+    "name": "gpt_five86.txt",
+    "family": "gpt5",
+    "source_sha256": "40cae98476a3d86c8f4760f0e6053c9fe30dac4e73715112a6f6a25d2e59d8f9",
+    "edit_sha256": "1020fa92f7a70f2e149198ea8da52a67b64fe41b1056ac767dc7cd30d55c1157",
+    "original_normalized_chars": 148072,
+    "edited_normalized_chars": 144865,
+    "original_words": 28950,
+    "edited_words": 28257,
+    "deep_edit_spans": [
+      {
+        "original_para_start": 1,
+        "original_para_end": 45,
+        "edit_normalized_start": 0,
+        "edit_normalized_end": 13094,
+        "original_words": 2705,
+        "edited_words": 2508
+      },
+      {
+        "original_para_start": 110,
+        "original_para_end": 120,
+        "edit_normalized_start": 42996,
+        "edit_normalized_end": 51467,
+        "original_words": 1822,
+        "edited_words": 1671
+      },
+      {
+        "original_para_start": 204,
+        "original_para_end": 212,
+        "edit_normalized_start": 89565,
+        "edit_normalized_end": 97074,
+        "original_words": 1686,
+        "edited_words": 1478
+      }
+    ],
+    "other_paragraphs_light_copyedited": 89,
+    "rule_paragraph_counts": {
+      "27": 2,
+      "23": 9,
+      "21": 19,
+      "24": 23,
+      "22": 61
+    }
+  },
+  {
+    "name": "gpt_five193.txt",
+    "family": "gpt5",
+    "source_sha256": "74258b82015bff6905e4a2e2f8f2f444f9306454573ccdcde55fc360be110609",
+    "edit_sha256": "f620db5da5f1d25638a9d167004c1d81bfea8f3af9aa9c82c2d89f0fda4dea41",
+    "original_normalized_chars": 159113,
+    "edited_normalized_chars": 156479,
+    "original_words": 30726,
+    "edited_words": 30145,
+    "deep_edit_spans": [
+      {
+        "original_para_start": 1,
+        "original_para_end": 53,
+        "edit_normalized_start": 0,
+        "edit_normalized_end": 13221,
+        "original_words": 2705,
+        "edited_words": 2550
+      },
+      {
+        "original_para_start": 158,
+        "original_para_end": 172,
+        "edit_normalized_start": 46645,
+        "edit_normalized_end": 54944,
+        "original_words": 1726,
+        "edited_words": 1635
+      },
+      {
+        "original_para_start": 231,
+        "original_para_end": 244,
+        "edit_normalized_start": 97093,
+        "edit_normalized_end": 105946,
+        "original_words": 1894,
+        "edited_words": 1709
+      }
+    ],
+    "other_paragraphs_light_copyedited": 97,
+    "rule_paragraph_counts": {
+      "24": 15,
+      "21": 36,
+      "22": 47,
+      "23": 31,
+      "0": 1
+    }
+  },
+  {
+    "name": "gpt_five197.txt",
+    "family": "gpt5",
+    "source_sha256": "c62de9319dd9a2df526040a76bcb8838803b70879e325f33b446a01ae504f384",
+    "edit_sha256": "5c45d2fc263c7a45e014dc44678b9bd2cbfef3222a36a56083320a122636559f",
+    "original_normalized_chars": 155367,
+    "edited_normalized_chars": 152406,
+    "original_words": 29835,
+    "edited_words": 29214,
+    "deep_edit_spans": [
+      {
+        "original_para_start": 1,
+        "original_para_end": 60,
+        "edit_normalized_start": 0,
+        "edit_normalized_end": 12888,
+        "original_words": 2766,
+        "edited_words": 2489
+      },
+      {
+        "original_para_start": 159,
+        "original_para_end": 170,
+        "edit_normalized_start": 45306,
+        "edit_normalized_end": 53633,
+        "original_words": 1737,
+        "edited_words": 1593
+      },
+      {
+        "original_para_start": 230,
+        "original_para_end": 243,
+        "edit_normalized_start": 94270,
+        "edit_normalized_end": 102934,
+        "original_words": 1783,
+        "edited_words": 1678
+      }
+    ],
+    "other_paragraphs_light_copyedited": 70,
+    "rule_paragraph_counts": {
+      "25": 5,
+      "24": 26,
+      "23": 13,
+      "22": 28,
+      "28": 1,
+      "27": 4,
+      "21": 6,
+      "0": 1,
+      "26": 1
+    }
+  },
+  {
+    "name": "gemini_25_pro795.txt",
+    "family": "gemini",
+    "source_sha256": "c6c9823bb3d059ead4bb84fbb63f55042ee543d018607dc4f447aae3cdeccc10",
+    "edit_sha256": "c9b1cf3f9ea7a1672c207f2512465ef0df994eac4494435c5668e66b36a8ec40",
+    "original_normalized_chars": 148020,
+    "edited_normalized_chars": 145671,
+    "original_words": 25842,
+    "edited_words": 25424,
+    "deep_edit_spans": [
+      {
+        "original_para_start": 1,
+        "original_para_end": 32,
+        "edit_normalized_start": 0,
+        "edit_normalized_end": 12339,
+        "original_words": 2514,
+        "edited_words": 2226
+      },
+      {
+        "original_para_start": 83,
+        "original_para_end": 93,
+        "edit_normalized_start": 42913,
+        "edit_normalized_end": 51822,
+        "original_words": 1550,
+        "edited_words": 1483
+      },
+      {
+        "original_para_start": 155,
+        "original_para_end": 163,
+        "edit_normalized_start": 89791,
+        "edit_normalized_end": 98449,
+        "original_words": 1516,
+        "edited_words": 1488
+      }
+    ],
+    "other_paragraphs_light_copyedited": 27,
+    "rule_paragraph_counts": {
+      "21": 7,
+      "22": 2,
+      "24": 18,
+      "23": 5
+    }
+  },
+  {
+    "name": "gemini_25_pro180.txt",
+    "family": "gemini",
+    "source_sha256": "ef0bbf724491c40802c9bc6333606c56f9a8a30166bbe9e29214a961fa71af5e",
+    "edit_sha256": "e5d5ef48773e7bb39900c2dc5a4b4ad326b845ee7d131cb7874d9acf6269137d",
+    "original_normalized_chars": 145728,
+    "edited_normalized_chars": 143986,
+    "original_words": 26523,
+    "edited_words": 26201,
+    "deep_edit_spans": [
+      {
+        "original_para_start": 1,
+        "original_para_end": 30,
+        "edit_normalized_start": 0,
+        "edit_normalized_end": 13772,
+        "original_words": 2628,
+        "edited_words": 2528
+      },
+      {
+        "original_para_start": 63,
+        "original_para_end": 71,
+        "edit_normalized_start": 43284,
+        "edit_normalized_end": 51610,
+        "original_words": 1597,
+        "edited_words": 1535
+      },
+      {
+        "original_para_start": 104,
+        "original_para_end": 111,
+        "edit_normalized_start": 88877,
+        "edit_normalized_end": 96827,
+        "original_words": 1549,
+        "edited_words": 1456
+      }
+    ],
+    "other_paragraphs_light_copyedited": 47,
+    "rule_paragraph_counts": {
+      "24": 24,
+      "23": 8,
+      "22": 15,
+      "21": 6,
+      "25": 1
+    }
+  },
+  {
+    "name": "gemini_25_pro127.txt",
+    "family": "gemini",
+    "source_sha256": "6a5f0276517bd064e67840858e4ed89aa8a9b63d5a277d34d161335fb0b4d48e",
+    "edit_sha256": "feb097c4b5ff0a6f612e57e02e7547e417476fa75daca091353d68d5674d3d93",
+    "original_normalized_chars": 147715,
+    "edited_normalized_chars": 145411,
+    "original_words": 27232,
+    "edited_words": 26867,
+    "deep_edit_spans": [
+      {
+        "original_para_start": 1,
+        "original_para_end": 16,
+        "edit_normalized_start": 0,
+        "edit_normalized_end": 13479,
+        "original_words": 2593,
+        "edited_words": 2495
+      },
+      {
+        "original_para_start": 49,
+        "original_para_end": 57,
+        "edit_normalized_start": 43467,
+        "edit_normalized_end": 51875,
+        "original_words": 1694,
+        "edited_words": 1590
+      },
+      {
+        "original_para_start": 98,
+        "original_para_end": 107,
+        "edit_normalized_start": 90217,
+        "edit_normalized_end": 98154,
+        "original_words": 1587,
+        "edited_words": 1492
+      }
+    ],
+    "other_paragraphs_light_copyedited": 54,
+    "rule_paragraph_counts": {
+      "24": 33,
+      "22": 15,
+      "23": 5,
+      "21": 6,
+      "29": 1,
+      "27": 2,
+      "28": 1,
+      "25": 1
+    }
+  },
+  {
+    "name": "gemini_25_pro218.txt",
+    "family": "gemini",
+    "source_sha256": "ed8ac79e7c42f7d8e4dc2975027a691274764c2b95b7c1f5529cf99f71f208f8",
+    "edit_sha256": "d386690258f2ad6321a056572975421adff7754d2312e1f4bc09b6aafe9ff6b3",
+    "original_normalized_chars": 155958,
+    "edited_normalized_chars": 152569,
+    "original_words": 28935,
+    "edited_words": 28433,
+    "deep_edit_spans": [
+      {
+        "original_para_start": 1,
+        "original_para_end": 47,
+        "edit_normalized_start": 0,
+        "edit_normalized_end": 13451,
+        "original_words": 2678,
+        "edited_words": 2538
+      },
+      {
+        "original_para_start": 124,
+        "original_para_end": 133,
+        "edit_normalized_start": 45593,
+        "edit_normalized_end": 53854,
+        "original_words": 1675,
+        "edited_words": 1585
+      },
+      {
+        "original_para_start": 181,
+        "original_para_end": 191,
+        "edit_normalized_start": 95438,
+        "edit_normalized_end": 103162,
+        "original_words": 1728,
+        "edited_words": 1496
+      }
+    ],
+    "other_paragraphs_light_copyedited": 33,
+    "rule_paragraph_counts": {
+      "24": 20,
+      "23": 3,
+      "22": 10,
+      "21": 3
+    }
+  },
+  {
+    "name": "gemini_25_pro836.txt",
+    "family": "gemini",
+    "source_sha256": "9f0eeb27454f442936ebc948feeeb2fb0f203ceacbd5ba20c787268aba199759",
+    "edit_sha256": "30a30322478f32a87cfe0e5c15db6953e12e1e067fe335c264904896c6a96e85",
+    "original_normalized_chars": 144765,
+    "edited_normalized_chars": 140236,
+    "original_words": 26526,
+    "edited_words": 25796,
+    "deep_edit_spans": [
+      {
+        "original_para_start": 1,
+        "original_para_end": 32,
+        "edit_normalized_start": 0,
+        "edit_normalized_end": 13227,
+        "original_words": 2641,
+        "edited_words": 2473
+      },
+      {
+        "original_para_start": 77,
+        "original_para_end": 87,
+        "edit_normalized_start": 41956,
+        "edit_normalized_end": 50329,
+        "original_words": 1765,
+        "edited_words": 1644
+      },
+      {
+        "original_para_start": 122,
+        "original_para_end": 128,
+        "edit_normalized_start": 87005,
+        "edit_normalized_end": 93985,
+        "original_words": 1612,
+        "edited_words": 1266
+      }
+    ],
+    "other_paragraphs_light_copyedited": 51,
+    "rule_paragraph_counts": {
+      "22": 22,
+      "24": 32,
+      "21": 10,
+      "25": 1,
+      "23": 6
+    }
+  },
+  {
+    "name": "gemini_25_pro75.txt",
+    "family": "gemini",
+    "source_sha256": "9e0c33cfd7bee12bc091add53e50b33748d7d63dce85752960325b4fbd27aaf9",
+    "edit_sha256": "d0f0788c27c4acbb3d62ccb1eb744b89a89cbec5a0b69325d259d178b92c2192",
+    "original_normalized_chars": 150979,
+    "edited_normalized_chars": 145384,
+    "original_words": 27393,
+    "edited_words": 26482,
+    "deep_edit_spans": [
+      {
+        "original_para_start": 1,
+        "original_para_end": 35,
+        "edit_normalized_start": 0,
+        "edit_normalized_end": 14010,
+        "original_words": 2798,
+        "edited_words": 2601
+      },
+      {
+        "original_para_start": 68,
+        "original_para_end": 74,
+        "edit_normalized_start": 43869,
+        "edit_normalized_end": 51406,
+        "original_words": 1740,
+        "edited_words": 1381
+      },
+      {
+        "original_para_start": 107,
+        "original_para_end": 111,
+        "edit_normalized_start": 89367,
+        "edit_normalized_end": 96384,
+        "original_words": 1566,
+        "edited_words": 1264
+      }
+    ],
+    "other_paragraphs_light_copyedited": 35,
+    "rule_paragraph_counts": {
+      "21": 3,
+      "23": 4,
+      "24": 26,
+      "22": 9,
+      "25": 1,
+      "27": 1
+    }
+  },
+  {
+    "name": "gemini_25_pro926.txt",
+    "family": "gemini",
+    "source_sha256": "e357c70f0e2eda2efe57f49d01351de892780d015581f7a2addd6d756b410809",
+    "edit_sha256": "e0d54344df3a929828e6b2ae1c809cac7d4031f10a37702dc999d6c9504c8b16",
+    "original_normalized_chars": 144017,
+    "edited_normalized_chars": 138255,
+    "original_words": 26214,
+    "edited_words": 25247,
+    "deep_edit_spans": [
+      {
+        "original_para_start": 1,
+        "original_para_end": 38,
+        "edit_normalized_start": 0,
+        "edit_normalized_end": 13174,
+        "original_words": 2659,
+        "edited_words": 2427
+      },
+      {
+        "original_para_start": 75,
+        "original_para_end": 84,
+        "edit_normalized_start": 40963,
+        "edit_normalized_end": 47831,
+        "original_words": 1656,
+        "edited_words": 1296
+      },
+      {
+        "original_para_start": 123,
+        "original_para_end": 133,
+        "edit_normalized_start": 85935,
+        "edit_normalized_end": 92572,
+        "original_words": 1625,
+        "edited_words": 1297
+      }
+    ],
+    "other_paragraphs_light_copyedited": 34,
+    "rule_paragraph_counts": {
+      "24": 21,
+      "22": 12,
+      "23": 1,
+      "21": 4,
+      "27": 1
+    }
+  }
+]
