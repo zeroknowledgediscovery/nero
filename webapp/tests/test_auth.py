@@ -96,7 +96,7 @@ class AuthEndpointTests(unittest.TestCase):
         from types import SimpleNamespace
         with patch.object(app, "REQUIRE_MODEL", True), patch.object(app, "binary_check"), \
              patch.object(app, "get_model", return_value=SimpleNamespace(calibration=None)):
-            with self.assertRaisesRegex(RuntimeError, "99%-specificity model"):
+            with self.assertRaisesRegex(RuntimeError, "model with reference calibration"):
                 with TestClient(app.app):
                     pass
 

@@ -6,14 +6,14 @@ Upload a text-bearing English PDF and obtain:
 
 - **Q02**: the manuscript's strict 26-letter, 2nd-percentile entropy-rate estimate (bits per normalized character).
 - **Full-profile classifier score**: LightGBM's continuous class-1 (machine-generated) score using the 5,599-feature `notebook012_all_letters` representation.
-- **Predicted Human or AI-generated** at a 99% empirical specificity operating point, with the threshold and calibration specificity/sensitivity.
+- **Predicted Human or AI-generated** at the 0.30 decision cutoff, with held-out specificity and sensitivity for that cutoff.
 - The 26 letter medians, crop and coverage information, and downloadable JSON containing all 26 × 41 reconstructed rates.
 
 
 
 ## Predictive value and uncertainty
 
-The displayed decision still uses the frozen 99%-specificity cutoff. The percentage
+The displayed decision uses a 0.30 score cutoff. The percentage
 instead uses the **submitted score**: the AI fraction among held-out scores at or above
 it for an AI prediction, or the human fraction among scores at or below it for a Human
 prediction. The 95% interval is a Wilson interval with an effective sample size based
@@ -151,13 +151,17 @@ python3 -m venv .venv
 
 The builder requires the **exact** paper inputs, including their byte hashes. Do not regenerate/rebase the frozen manifest just to build the model; the builder only reads the manifest for IDs and checkpoint keys and does not need the source paths in it to exist.
 
-The builder writes `webapp/models/full_profile_99sp.txt` (native LightGBM text format) and `full_profile_99sp.json` (provenance, feature schema, model hash and 99%-specificity calibration). Keep both together; the generated artifacts are ignored by Git. They can be copied to another trusted machine running the same app. Set `NERO_MODEL` to an absolute path to the text model file (the JSON must sit beside it) and restart the server. The older uncalibrated `full_profile.txt` model is preserved; start.sh builds the new default file once if absent. A custom old model may still supply a continuous score but cannot supply a 99%-specificity decision. Model and calibration readiness are displayed at the top of the page. If starting manually with no model file, the app returns Q02 only and explicitly marks the classifier unavailable; it never substitutes a heuristic or a dummy model.
+The builder writes `webapp/models/full_profile_99sp.txt` (native LightGBM text format) and `full_profile_99sp.json` (provenance, feature schema, model hash and 99%-specificity calibration). Keep both together; the generated artifacts are ignored by Git. They can be copied to another trusted machine running the same app. Set `NERO_MODEL` to an absolute path to the text model file (the JSON must sit beside it) and restart the server. The older uncalibrated `full_profile.txt` model is preserved; start.sh builds the new default file once if absent. A custom old model may still supply a continuous score but does not supply a decision without validated calibration metadata. Model and calibration readiness are displayed at the top of the page. If starting manually with no model file, the app returns Q02 only and explicitly marks the classifier unavailable; it never substitutes a heuristic or a dummy model.
 
-## Decision at 99% specificity
+## Authorship decision
 
-The positive class is AI-generated. Sort the continuous scores of the held-out human documents and choose the cutoff at zero-based index `n_human - floor(n_human/100) - 1`. The app predicts **AI-generated if score > cutoff**, otherwise **Human**. Ties at the cutoff are classified human, so the held-out human calibration false-positive count is at most `floor(n_human/100)`. The calibration fold's achieved specificity, sensitivity, cutoff and counts are frozen in the model metadata, displayed in the web UI and returned in the API JSON. The specificity is empirical **on the calibration fold used to set the cutoff**, not an independent test or a guarantee on new populations. The classifier score itself is not a calibrated probability of authorship.
-
-No threshold is transferred from a different fitted model or guessed when calibration is missing. The builder does not retrain on the held-out fold after setting the threshold.
+The app predicts **AI-generated if score > 0.30**, otherwise **Human**. The model,
+its scores, and its held-out reference calibration are unchanged. This is a serving
+cutoff, not a claim of 99% specificity. The API returns the actual cutoff in
+`decision_threshold` and held-out sensitivity and specificity at that cutoff in
+`operating_point`. The original 99%-targeted reference remains in `calibration`
+for backward compatibility and artifact verification. It is not used to label
+documents. The classifier score itself is not a calibrated probability of authorship.
 
 ### If the decision is missing
 
@@ -177,7 +181,7 @@ If it reports false, check that both `models/full_profile_99sp.txt` and
 `models/full_profile_99sp.json` exist under webapp/ and match. If either file is
 missing or invalid, move the incomplete pair out of the models directory and
 restart to build a fresh pair from the archive. An older custom model has no
-valid 99%-specificity threshold. Browser assets are versioned and new server
+valid reference calibration. Browser assets are versioned and new server
 responses disable caching to prevent a stale page from hiding the decision.
 
 ## Exact inference protocol

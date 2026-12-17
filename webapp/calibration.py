@@ -5,7 +5,8 @@ import math
 
 import numpy as np
 
-TARGET_SPECIFICITY = 0.99
+TARGET_SPECIFICITY = 0.99  # Frozen reference calibration, not the serving cutoff.
+DECISION_THRESHOLD = 0.30
 COMPARATOR = "score > threshold"
 SPLIT_SEED = 42
 N_SPLITS = 5
@@ -189,3 +190,18 @@ def score_predictive_value(score, decision, tails):
                 confidence_level=.95, interval_method="group_adjusted_wilson",
                 tail="at_or_above" if is_ai else "at_or_below",
                 reference="held_out_calibration_cohort")
+
+
+def decision_operating_point(cal, tails):
+    """Serving rule and held-out performance at 0.30; never copy stale metrics."""
+    from bisect import bisect_right
+    point = dict(threshold=DECISION_THRESHOLD, comparator=COMPARATOR,
+                 specificity=None, sensitivity=None,
+                 scope="group-disjoint calibration fold at the serving cutoff")
+    if tails is not None:
+        rows = tails["lower"]
+        i = bisect_right(rows, DECISION_THRESHOLD, key=lambda row: row[0]) - 1
+        _, total_below, human_below, _ = rows[i] if i >= 0 else (None, 0, 0, 0)
+        point["specificity"] = human_below / cal["n_human"]
+        point["sensitivity"] = (cal["n_ai"] - total_below + human_below) / cal["n_ai"]
+    return point

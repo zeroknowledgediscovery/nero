@@ -17,6 +17,7 @@ from starlette.concurrency import run_in_threadpool
 from urllib.parse import urlsplit
 
 from auth import Auth, COOKIE, TTL, login_page
+from calibration import DECISION_THRESHOLD
 from key_store import GCSObjects, KeyStore, KeyStorageError, KeyConflict
 from examples import load_examples, public_metadata, analyze_example
 from engine import (HERE, ROOT, MAX_PDF_BYTES, DEFAULT_MODEL, FEATURE_COUNT,
@@ -27,7 +28,7 @@ BINARY = Path(os.getenv("NERO_BINARY", str(ROOT / "bin" / "nero_new")))
 MODEL = Path(os.getenv("NERO_MODEL", str(DEFAULT_MODEL)))
 TIMEOUT = int(os.getenv("NERO_LETTER_TIMEOUT", "120"))
 SLOT = threading.BoundedSemaphore(1)
-APP_VERSION = "1.4.0"
+APP_VERSION = "1.4.4"
 AUTH = Auth.from_env()
 KEY_BUCKET = os.getenv("NERO_KEY_BUCKET", "")
 if KEY_BUCKET and (AUTH is None or AUTH.admin_password is None):
@@ -57,7 +58,7 @@ async def lifespan(_app):
         load_examples()
         binary_check(BINARY)
         if get_model().calibration is None:
-            raise RuntimeError("A hash-verified 99%-specificity model is required.")
+            raise RuntimeError("A hash-verified model with reference calibration is required.")
     yield
 
 
@@ -216,7 +217,8 @@ def readiness():
         # No fallback classifier or fabricated probabilities.
         pass
     return {"app_version": APP_VERSION, "binary_ready": binary_ok, "classifier_ready": model_ok,
-            "decision_ready": decision_ok, "feature_count": FEATURE_COUNT,
+            "decision_ready": decision_ok, "decision_threshold": DECISION_THRESHOLD if decision_ok else None,
+            "feature_count": FEATURE_COUNT,
             "auth_required": AUTH is not None, "max_pdf_bytes": UPLOAD_LIMIT}
 
 

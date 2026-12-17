@@ -44,7 +44,7 @@ secrets, and pins their enabled numeric versions in the deployed revision.
 The script uses `webapp/models/full_profile_99sp.txt` and its matching JSON
 sidecar. If neither exists, it builds the calibrated model from the frozen
 archive, as described in [README.md](README.md). If only one exists or the
-artifact is invalid, it aborts; no fallback cutoff is used. Optionally set
+artifact is invalid, it aborts; the app does not fall back to an uncalibrated model. Optionally set
 `NERO_MODEL` to the absolute path of another compatible calibrated model pair.
 No retraining occurs in Cloud Run.
 
@@ -62,7 +62,7 @@ The script builds the Linux x86-64 container, validates the frozen binary and
 calibration in the image, deploys the `nero` service, prints its URL, checks
 the public minimal health endpoint, and verifies that unauthenticated access
 to the root, status API and analysis API is blocked. Open the printed URL in
-a browser, enter the password, check the **99%-specificity classifier ready**
+a browser, enter the password, check the **Ready**
 status and upload a known PDF. Compare its Q02, score, cutoff and decision with
 the local app. Verify that all four “Try a cohort example” buttons return
 results with their known cohort and archived reconstruction provenance.

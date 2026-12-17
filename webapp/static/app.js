@@ -243,8 +243,7 @@ function render(r) {
     (r.classifier_status === "incomplete_profile" ? "Incomplete all-letter reconstruction; scores withheld." :
     "No deployment model is available. Q02 is computed using the frozen estimator.");
   const decided = r.decision_status === "scored" &&
-    ["Human", "AI-generated"].includes(r.decision) && r.calibration &&
-    [r.calibration.threshold, r.calibration.specificity, r.calibration.sensitivity].every(Number.isFinite);
+    ["Human", "AI-generated"].includes(r.decision) && Number.isFinite(r.decision_threshold);
   $("decision-box").className = "decision " + (decided ? (r.decision === "AI-generated" ? "decision-ai" : "decision-human") : "decision-unavailable");
   $("decision-label").textContent = decided ? r.decision : "Decision unavailable";
   $("decision-calibration").hidden = !decided;
@@ -261,16 +260,17 @@ function render(r) {
       "Estimate unavailable at this score.";
   }
   if (decided) {
-    const cal = r.calibration;
-    $("decision-threshold").textContent = cal.threshold.toFixed(8);
-    $("decision-specificity").textContent = (100 * cal.specificity).toFixed(2) + "%";
-    $("decision-sensitivity").textContent = (100 * cal.sensitivity).toFixed(2) + "%";
+    const point = r.operating_point || (r.calibration?.threshold === r.decision_threshold ? r.calibration : {});
+    const rate = x => Number.isFinite(x) ? (100 * x).toFixed(2) + "%" : "—";
+    $("decision-threshold").textContent = String(r.decision_threshold);
+    $("decision-specificity").textContent = rate(point.specificity);
+    $("decision-sensitivity").textContent = rate(point.sensitivity);
 
   } else {
     const reasons = {
       incomplete_profile: "All 26 letter estimates are required for a decision.",
       model_unavailable: "Classifier not built. Stop the server and run bash webapp/start.sh.",
-      calibration_unavailable: "The loaded classifier is uncalibrated. Stop the server, unset NERO_MODEL if set, and run bash webapp/start.sh to load the 99%-specificity model.",
+      calibration_unavailable: "The loaded classifier is uncalibrated. Stop the server, unset NERO_MODEL if set, and run bash webapp/start.sh to load the calibrated model.",
       scored: "The server returned incomplete decision data. Restart after updating the repository."
     };
     $("decision-info").textContent = reasons[r.decision_status] ||

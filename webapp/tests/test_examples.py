@@ -38,9 +38,31 @@ class ExampleTests(unittest.TestCase):
             r = analyze_example(key, model)
             self.assertEqual(r["classifier_score"], 1.0)
             self.assertEqual(r["decision"], "AI-generated")
-            self.assertEqual(r["decision_threshold"], cal["threshold"])
+            self.assertEqual(r["decision_threshold"], .30)
             self.assertEqual(model.predict.call_args.args[0].shape, (FEATURE_COUNT,))
         self.assertEqual(model.predict.call_count, 4)
+
+    def test_serving_cutoff_counts_ties_as_human(self):
+        from calibration import build_score_tails, validate_score_tails
+        scores = np.r_[[.2] * 98, .3, .8, .3, .5]
+        labels = np.r_[[0] * 100, 1, 1]
+        cal = calibrate_99sp(scores, labels)
+        tails = validate_score_tails(build_score_tails(scores, labels, range(102)), cal)
+        for score, label in [(.3, "Human"), (.300001, "AI-generated"), (.35, "AI-generated")]:
+            model = SimpleNamespace(predict=lambda _: score, calibration=cal, score_tails=tails)
+            result = analyze_example(IDS[0], model)
+            self.assertEqual(result["decision"], label)
+            self.assertEqual(result["decision_threshold"], .30)
+            self.assertEqual(result["operating_point"]["specificity"], .99)
+            self.assertEqual(result["operating_point"]["sensitivity"], .50)
+        self.assertEqual(result["calibration"], cal)
+        scores[97] = .4
+        cal = calibrate_99sp(scores, labels)
+        tails = validate_score_tails(build_score_tails(scores, labels, range(102)), cal)
+        model = SimpleNamespace(predict=lambda _: .35, calibration=cal, score_tails=tails)
+        result = analyze_example(IDS[0], model)
+        self.assertEqual(result["calibration"]["threshold"], .4)
+        self.assertEqual(result["operating_point"]["specificity"], .98)
 
 
 @unittest.skipIf(TestClient is None, "Install requirements-dev.txt for HTTP integration tests.")

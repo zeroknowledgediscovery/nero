@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Stage the frozen inference runtime and deploy to the same GCP project as DTAG.
 # The only data uploaded are the inference code, frozen native binary and fitted
-# 99%-specificity model + metadata and four numerical example profiles.
+# model + calibration metadata and four numerical example profiles.
 # Never submit the full research checkout.
 set -euo pipefail
 set +x  # Never trace password provisioning.
@@ -79,12 +79,16 @@ from pathlib import Path
 import sys
 from engine import ROOT, binary_check, FullProfileModel
 from examples import load_examples
+from calibration import decision_operating_point
 assert len(load_examples()) == 4
 binary_check(ROOT / "bin" / "nero_new")
 model = FullProfileModel(Path(sys.argv[1]))
 if model.calibration is None or model.score_tails is None:
     raise SystemExit("Refusing to deploy without fixed and score-specific calibration metadata.")
-print("Validated native binary, classifier, feature schema and 99%-specificity metadata.")
+point = decision_operating_point(model.calibration, model.score_tails)
+print("Validated native binary, classifier, feature schema and calibration metadata.")
+print(f"Decision cutoff: {point['threshold']:.2f}; held-out specificity "
+      f"{point['specificity']:.2%}; held-out sensitivity {point['sensitivity']:.2%}.")
 PY
 
 # Explicit allowlist; this also excludes git history, environment files, raw
