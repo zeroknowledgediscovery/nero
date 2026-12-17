@@ -1,5 +1,9 @@
 # NERO handoff
 
+## Simplify the document panel (2026-12-16)
+
+- Removed the redundant Analysis protocol section and unused protocol CSS in `webapp/static/index.html` and `webapp/static/style.css` ([commit `c30ae4a1`](https://github.com/zeroknowledgediscovery/nero/commit/c30ae4a188af138c14673ca84780f99df94807e6)). Verified all functional element IDs, upload/example controls and results markup preserved; no JavaScript references to the removed section. No changes to inference protocol, model, calibration, PDF upload or examples. Redeploy using `git pull --ff-only && bash webapp/deploy_cloudrun.sh`; live rendering not verified here.
+
 ## Recover incomplete webapp virtual environments (2026-12-16)
 
 - Author reported `ModuleNotFoundError: No module named 'numpy'` on redeployment, followed by `No module named pip` from the existing `webapp/.venv/bin/python`. [Commit `3f989b78`](https://github.com/zeroknowledgediscovery/nero/commit/3f989b78c23c0595a51212c388580843114fc4cb) changes `webapp/deploy_cloudrun.sh` and `webapp/start.sh` to check runtime dependency imports even when the venv executable exists; bootstrap pip with `ensurepip --upgrade` if absent, install unchanged pinned requirements only when imports fail, and verify imports again. Existing calibrated model, secrets, example data and analysis are unchanged. Shell syntax checks and mocked healthy/missing-NumPy/missing-pip branches passed for both scripts. Actual package installation on lightsabr and the live Cloud Run deployment remain unverified. Pull and rerun `bash webapp/deploy_cloudrun.sh`.
