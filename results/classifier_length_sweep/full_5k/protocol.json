@@ -1,0 +1,41 @@
+{
+  "all_eligible": true,
+  "archive_sha256": {
+    "eligibility": "0e91cb8177422617e30ff326f6ca9ed56407eed19427e90da2c6c89a029128d8",
+    "manifest": "4aa7b50470a039c7f7be22604816a7a297922dd6bdcf6305564bcfcfd5058348",
+    "scores": "57888fa9c0626299aac1554f887232ba11f11af2310745319db4bb6c59993b43",
+    "split": "c34350a2ca5e8a00efa919748b168318f6148a7410ead873dd19f7c473891410"
+  },
+  "baseline_policy": "reuse verified frozen 80k reconstruction checkpoint",
+  "binary_sha256": "9f8f5e4b128e3c6bcf96c8930f74de430bc2c42cffb322f9d8b7ff9346a20486",
+  "bootstrap": 2000,
+  "cohorts": null,
+  "crop_policy": "nested prefixes of exactly the original archived 80k window",
+  "cutoff": 0.4836291713838601,
+  "lengths": [
+    5000,
+    8000,
+    10000,
+    12000,
+    16000,
+    20000,
+    25000,
+    30000,
+    40000,
+    50000,
+    60000,
+    70000,
+    80000
+  ],
+  "model_metadata_sha256": "a7c620ed0486b71ec8c4276e13ff6f705f6963413ece0f69e0112285b551675e",
+  "model_sha256": "2ac9b5352115b5e9ab1d04dd5dc5907e1fbffb428e07870b45b85e585cdb66be",
+  "n_per_class": null,
+  "profile_schema": "nero-frozen-shared-26x41-v1",
+  "reused_protocol_sha256": [
+    "761e931903e3f0c4be29f44f4d41ccfa93e45dac3610d8d91ce3ed907e014426"
+  ],
+  "sampling_seed": 42,
+  "scope": "seed-42 grouped CV fold 1 training partition; calibration excluded",
+  "script_sha256": "5812c15e120a221f67ec57514d5f49f0dbb11c1e06ad8bb0ef0e7f7d0e853234",
+  "selection_sha256": "2c57305555c19943bb1ce40cfd6f29b61b8bdec5aa8f9fec8030d8601528df6e"
+}
