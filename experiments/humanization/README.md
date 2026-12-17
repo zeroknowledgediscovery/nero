@@ -72,3 +72,51 @@ or retune during the pilot. Use a new output directory for each run.
 
 Test with `python3 experiments/humanization/test_run.py`. Its mocked API
 produces synthetic fixture scores only; they are not pilot results.
+
+## Length control: same 15 unedited originals
+
+The length control reconstructs the exact short inputs used for this pilot and
+scores them against the first 80,000 normalized characters of the **same
+unedited story**. The long prefix is 79,999 characters if character 80,000
+would be a trailing space. Both variants start at offset zero and are sent
+to the same API instance. The runner verifies the original file hashes and
+checks returned offsets, normalized hashes, lengths, and calibration. No
+edited text is used for this control.
+
+Use the private `nero_length_control_originals.zip` directly (no unzip
+required), or give `--sources /path/to/api_data_collection/generated_txt`
+on a Dropbox-synced checkout.
+
+For a truly offline run, use the **same fitted model file and calibration
+sidecar deployed to Cloud Run** (`webapp/models/full_profile_99sp.{txt,json}`
+by default). Do not rebuild or recalibrate for this comparison. An alternate
+path can be provided with `NERO_MODEL` pointing to the model text file;
+the sidecar must be next to it. Once dependencies and artifacts are available,
+start the local server from the repo root:
+
+```bash
+env -u NERO_PASSWORD -u NERO_SESSION_SECRET -u NERO_REQUIRE_AUTH bash webapp/start.sh
+```
+
+In another terminal in the repo:
+
+```bash
+webapp/.venv/bin/python experiments/humanization/run_length_control.py \
+  --sources nero_length_control_originals.zip \
+  --out length_control_scores \
+  --expect-threshold 0.4836291713838601
+```
+
+The expected cutoff above is the one used by the original deployed pilot.
+The same cutoff does not prove identical model weights: use the same
+model artifact. To call the **hosted** version instead, pass
+`--url https://nero-gp7m2nymma-ue.a.run.app`; it uses `NERO_PASSWORD` and
+requires internet access. Use a fresh `--out` per run. `--prepare-only`
+verifies and renders all 30 inputs without contacting an API.
+
+`summary.json` counts Human → AI recoveries, AI → Human reversals, and
+unchanged or unscored pairs, pooled and by generator. `length_pairs.csv`
+contains both scores, decisions, Q02, cutoff and coverage. Exact responses
+are saved under `raw/`. Treat nonzero exit status as an incomplete run.
+This is an opening-prefix length control, not necessarily the same crop
+used for that document in the paper.
