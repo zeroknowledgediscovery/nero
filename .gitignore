@@ -3,3 +3,7 @@ __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
 apidoc.txt
+
+# Private native runtime (restore locally from authorized storage)
+/bin/nero
+/bin/nero_new
