@@ -99,16 +99,11 @@ $("remove").addEventListener("click", () => {
   showNotice(""); updateButton();
 });
 
-// Predictive value of the fixed decision on the held-out calibration cohort.
-// This uses confusion counts, never an uncalibrated classifier score.
-function validationPredictiveValue(decision, cal) {
-  const {n_human: human, n_ai: ai, false_positives: fp, true_positives: tp} = cal;
-  if (![human, ai, fp, tp].every(Number.isSafeInteger) ||
-      human <= 0 || ai <= 0 || fp < 0 || tp < 0 || fp > human || tp > ai ||
-      !["Human", "AI-generated"].includes(decision)) return null;
-  const correct = decision === "AI-generated" ? tp : human - fp;
-  const total = decision === "AI-generated" ? tp + fp : human - fp + ai - tp;
-  return total ? {correct, total, value: correct / total} : null;
+function resultPredictiveValue(result) {
+  const pv = result.predictive_value;
+  return pv && [pv.lower, pv.value, pv.upper].every(Number.isFinite) &&
+    0 <= pv.lower && pv.lower <= pv.value && pv.value <= pv.upper &&
+    pv.upper <= 1 && pv.confidence_level === 0.95 ? pv : null;
 }
 
 function selectView() {
@@ -254,14 +249,16 @@ function render(r) {
   $("decision-label").textContent = decided ? r.decision : "Decision unavailable";
   $("decision-calibration").hidden = !decided;
   $("decision-info").hidden = decided;
-  const pv = decided ? validationPredictiveValue(r.decision, r.calibration) : null;
-  $("decision-value").hidden = !pv;
-  if (pv) {
-    $("decision-value-number").textContent = (100 * pv.value).toFixed(1) + "%";
-    $("decision-value-label").textContent = r.decision === "AI-generated" ? "AI predictive value" : "Human predictive value";
-    $("decision-value-basis").textContent = fmt.format(pv.correct) + " of " + fmt.format(pv.total) +
-      (r.decision === "AI-generated" ? " AI predictions" : " Human predictions") +
-      " were correct in the held-out calibration cohort.";
+  const pv = decided ? resultPredictiveValue(r) : null;
+  $("decision-value").hidden = !decided;
+  if (decided) {
+    const pct = x => (100 * x).toFixed(1) + "%";
+    $("decision-value-number").textContent = pv ? pct(pv.value) : "—";
+    $("decision-value-label").textContent = r.decision === "AI-generated" ?
+      "AI predictive value at this score" : "Human predictive value at this score";
+    $("decision-value-basis").textContent = pv ?
+      "95% interval: " + pct(pv.lower) + "–" + pct(pv.upper) + " · Held-out calibration cohort" :
+      "Estimate unavailable at this score.";
   }
   if (decided) {
     const cal = r.calibration;

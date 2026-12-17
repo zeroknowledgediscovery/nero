@@ -68,6 +68,12 @@ fi
 if [[ ! -f "$MODEL" || ! -f "$META" ]]; then
   echo "Missing calibrated model or JSON sidecar. See webapp/README.md." >&2; exit 2
 fi
+# Legacy deployment sidecars carry only cutoff-level counts. Rescore the held-out
+# checkpoints with the existing booster before staging a score-specific rollout.
+if ! "$VENV/bin/python" -c 'import json,sys; sys.exit(0 if "score_predictive_values" in json.load(open(sys.argv[1])) else 1)' "$META"; then
+  echo "Adding score-specific predictive values from the frozen calibration fold (no refit)..."
+  "$VENV/bin/python" "$ROOT/webapp/build_model.py" --calibrate-existing "$MODEL"
+fi
 PYTHONPATH="$ROOT/webapp" "$VENV/bin/python" - "$MODEL" <<'PY'
 from pathlib import Path
 import sys
@@ -76,8 +82,8 @@ from examples import load_examples
 assert len(load_examples()) == 4
 binary_check(ROOT / "bin" / "nero_new")
 model = FullProfileModel(Path(sys.argv[1]))
-if model.calibration is None:
-    raise SystemExit("Refusing to deploy an uncalibrated classifier; unset NERO_MODEL and use the default model.")
+if model.calibration is None or model.score_tails is None:
+    raise SystemExit("Refusing to deploy without fixed and score-specific calibration metadata.")
 print("Validated native binary, classifier, feature schema and 99%-specificity metadata.")
 PY
 

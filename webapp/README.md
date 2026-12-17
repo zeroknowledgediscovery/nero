@@ -10,6 +10,28 @@ Upload a text-bearing English PDF and obtain:
 - The 26 letter medians, crop and coverage information, and downloadable JSON containing all 26 × 41 reconstructed rates.
 
 
+
+## Predictive value and uncertainty
+
+The displayed decision still uses the frozen 99%-specificity cutoff. The percentage
+instead uses the **submitted score**: the AI fraction among held-out scores at or above
+it for an AI prediction, or the human fraction among scores at or below it for a Human
+prediction. The 95% interval is a Wilson interval with an effective sample size based
+on document-group sizes in that tail. It describes uncertainty in the held-out reference
+cohort at that threshold, not a posterior probability for the individual input.
+An empty reference tail gives “Estimate unavailable,” not a default percentage.
+
+For a model built before this update, deploy updates the JSON sidecar by rescoring the
+original held-out calibration fold with the existing frozen booster. It requires the
+same Dropbox-synced checkpoints and pinned scikit-learn environment as the original
+build. It verifies the original cutoff and confusion counts before writing metadata.
+It does not refit the classifier, recompute NERO profiles, or replace the model file.
+To do just that step from the NERO checkout:
+
+```bash
+webapp/.venv/bin/python webapp/build_model.py --calibrate-existing webapp/models/full_profile_99sp.txt
+```
+
 ## Named API keys and usage
 
 To turn on named access, deploy from the authenticated NERO checkout:
