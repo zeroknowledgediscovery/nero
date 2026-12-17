@@ -158,10 +158,10 @@ if [[ -n "$KEY_BUCKET" ]]; then
     --member "serviceAccount:$SA_EMAIL" --role roles/storage.objectUser --project "$PROJECT" >/dev/null
   if ! gcloud secrets describe "$ADMIN_SECRET" --project "$PROJECT" >/dev/null 2>&1; then
     [[ -t 0 ]] || { echo "Create $ADMIN_SECRET interactively first." >&2; exit 2; }
-    IFS= read -rs -p "New NERO admin password (12+ characters): " APW; echo
+    IFS= read -rs -p "New NERO admin password (8+ characters): " APW; echo
     IFS= read -rs -p "Confirm NERO admin password: " ACONFIRM; echo
-    [[ "${#APW}" -ge 12 && "${#APW}" -le 1024 && "$APW" == "$ACONFIRM" ]] || {
-      unset APW ACONFIRM; echo "Admin passwords must match and be 12 to 1024 characters." >&2; exit 2;
+    [[ "${#APW}" -ge 8 && "${#APW}" -le 1024 && "$APW" == "$ACONFIRM" ]] || {
+      unset APW ACONFIRM; echo "Admin passwords must match and be 8 to 1024 characters." >&2; exit 2;
     }
     printf '%s' "$APW" | gcloud secrets create "$ADMIN_SECRET" --project "$PROJECT" --replication-policy automatic --data-file=-
     unset APW ACONFIRM

@@ -35,8 +35,8 @@ class Auth:
         # Bind sessions to both secrets so changing either invalidates old cookies.
         key = hmac.digest(secret.encode(), b"nero-password-v1\x00" + password.encode(), "sha256")
         if admin:
-            if not 12 <= len(admin) <= 1024 or hmac.compare_digest(admin.encode(), password.encode()):
-                raise RuntimeError("Use a separate NERO_ADMIN_PASSWORD of 12 to 1024 characters.")
+            if not 8 <= len(admin) <= 1024 or hmac.compare_digest(admin.encode(), password.encode()):
+                raise RuntimeError("Use a separate NERO_ADMIN_PASSWORD of 8 to 1024 characters.")
             key = hmac.digest(key, b"nero-admin-v1\x00" + admin.encode(), "sha256")
         return cls(password.encode(), key, required or os.environ.get("NERO_SECURE_COOKIE") == "1",
                    admin.encode() if admin else None)
