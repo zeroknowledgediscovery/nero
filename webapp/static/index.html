@@ -136,6 +136,12 @@
       <section class="card about-card" aria-labelledby="request-list-title">
         <div class="card-head"><h2 id="request-list-title">Key requests</h2><button id="requests-refresh" type="button" class="quiet">Refresh</button></div>
         <p id="requests-status" role="status"></p>
+        <div id="claim-created" class="key-created" hidden>
+          <p>Send this one-time link privately to <strong id="claim-recipient"></strong>. It expires in 24 hours and won’t be shown again.</p>
+          <code id="claim-link"></code>
+          <button class="quiet" type="button" id="claim-copy">Copy link</button>
+          <button class="quiet" type="button" id="claim-dismiss">Dismiss</button>
+        </div>
         <div class="key-table-scroll" tabindex="0" aria-label="API key requests table">
           <table><thead><tr><th scope="col">Email</th><th scope="col">Agreement (UTC)</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
             <tbody id="request-rows"></tbody>
@@ -154,6 +160,6 @@
     </section>
     <footer><span>PDF text is processed on this server; files are not retained by the app.</span><a href="https://github.com/zeroknowledgediscovery/nero" target="_blank" rel="noopener noreferrer">NERO repository ↗</a></footer>
   </main>
-  <script src="/static/app.js?v=1.4.7" defer></script>
+  <script src="/static/app.js?v=1.4.8" defer></script>
 </body>
 </html>

@@ -4,13 +4,9 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
-import json
-import os
 import re
 import secrets
 import time
-from urllib.parse import urlsplit
-from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from key_store import KEY_PREFIX, KeyConflict, timestamp
 
@@ -22,7 +18,7 @@ AGREEMENT_TEXT = (
     "acknowledgment, and API key usage, not submitted documents or their contents."
 )
 CLAIM_TTL = 24 * 60 * 60
-RESEND_DELAY = 60
+REPLACE_DELAY = 60
 EMAIL = re.compile(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,63}\Z")
 CLAIM = re.compile(r"([a-f0-9]{16})\.([A-Za-z0-9_-]{43})\Z")
 
@@ -75,7 +71,7 @@ class KeyRequests:
     @staticmethod
     def public(item):
         return {k: item.get(k) for k in ("id", "name", "request_state", "requested_at",
-                                         "agreement_version", "agreed_at", "expires_at", "mail_status")}
+                                         "agreement_version", "agreed_at", "expires_at")}
 
     def list(self):
         out = []
@@ -91,35 +87,21 @@ class KeyRequests:
         ).decode("ascii").rstrip("=")
         return f"nero_k1_{claim[:16]}.{body}"
 
-    def issue(self, key_id, send):
+    def issue(self, key_id):
         record = self.keys._read(key_id)
         if not record or record[0].get("request_state") not in {"pending", "issued"}:
             raise RequestError(404, "No unclaimed request found.")
         item, generation = record
         now = int(self.now())
-        if item.get("issued_at", 0) > now - RESEND_DELAY:
-            raise RequestError(429, "Wait one minute before sending another link.")
+        if item.get("issued_at", 0) > now - REPLACE_DELAY:
+            raise RequestError(429, "Wait one minute before replacing the link.")
         claim = f"{key_id}.{secrets.token_urlsafe(32)}"
         updated = dict(item, request_state="issued", enabled=False, issued_at=now,
                        expires_at=now + CLAIM_TTL, claim_digest=digest(claim),
-                       digest=digest(self._raw(claim)), mail_status="sending")
-        name = f"{KEY_PREFIX}{key_id}.json"
-        self.keys.objects.write(name, updated, generation)
-        try:
-            send(item["name"], claim)
-            status = "accepted"
-        except MailError:
-            status = "not_confirmed"
-        current = self.keys._read(key_id)
-        if current and current[0].get("claim_digest") == updated["claim_digest"]:
-            try:
-                self.keys.objects.write(name, dict(current[0], mail_status=status), current[1])
-            except KeyConflict:
-                pass  # The recipient may already have consumed the link.
-        if status != "accepted":
-            raise RequestError(502, "Email delivery wasn’t confirmed. The request is saved. "
-                               "Check the mail configuration, then resend after one minute.")
-        return self.public(dict(updated, mail_status=status))
+                       digest=digest(self._raw(claim)))
+        updated.pop("mail_status", None)  # Old approved requests can be replaced without migration.
+        self.keys.objects.write(f"{KEY_PREFIX}{key_id}.json", updated, generation)
+        return self.public(updated), claim
 
     def claim(self, token):
         match = CLAIM.fullmatch(token) if isinstance(token, str) else None
@@ -141,49 +123,5 @@ class KeyRequests:
                 self.keys.objects.write(f"{KEY_PREFIX}{match[1]}.json", updated, generation)
                 return raw
             except KeyConflict:
-                continue  # Re-check after concurrent delivery, claim, or resend.
+                continue  # Re-check after a concurrent claim or link replacement.
         raise RequestError(410, "This link has expired, has been replaced, or was already used.")
-
-
-class MailError(RuntimeError):
-    pass
-
-
-class NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
-
-
-class SendGridMailer:
-    def __init__(self, key, sender, origin):
-        parts = urlsplit(origin)
-        if (parts.scheme != "https" or not parts.hostname or parts.username or parts.password
-            or parts.path not in {"", "/"} or parts.query or parts.fragment
-            or any(c.isspace() for c in origin)):
-            raise ValueError("Set NERO_PUBLIC_ORIGIN to the full HTTPS origin (no path).")
-        self.key, self.sender, self.origin = key, normalize_email(sender), origin.rstrip("/")
-
-    @classmethod
-    def from_env(cls):
-        values = [os.getenv(k, "") for k in ("NERO_SENDGRID_API_KEY", "NERO_MAIL_FROM", "NERO_PUBLIC_ORIGIN")]
-        return cls(*values) if all(values) else None
-
-    def send(self, email, token):
-        url = self.origin + "/claim-api-key#" + token
-        body = dict(personalizations=[{"to": [{"email": email}]}],
-                    **{"from": {"email": self.sender, "name": "NERO"}},
-                    subject="Claim your NERO API key",
-                    content=[{"type": "text/plain", "value":
-                              f"Your NERO access request was approved. Open this one-time link "
-                              f"within 24 hours, then click Reveal API key:\n\n{url}\n\n"
-                              "If you didn’t request NERO access, ignore this email."}],
-                    tracking_settings={"click_tracking": {"enable": False, "enable_text": False},
-                                       "open_tracking": {"enable": False}})
-        req = Request("https://api.sendgrid.com/v3/mail/send", data=json.dumps(body).encode(),
-                      headers={"Authorization": "Bearer " + self.key, "Content-Type": "application/json"})
-        try:
-            with build_opener(NoRedirect()).open(req, timeout=10) as rsp:
-                if rsp.status != 202:
-                    raise MailError("Email was not accepted.")
-        except Exception:
-            raise MailError("Email was not accepted.") from None

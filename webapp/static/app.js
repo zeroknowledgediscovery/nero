@@ -117,6 +117,7 @@ function selectView() {
   $("analyze-view").hidden = about || admin;
   if (!admin) {
     clearNewKey();
+    clearClaimLink();
     if (!administrator) adminLoaded = false;
   } else if (!adminLoaded && !keyBusy) {
     refreshKeys();
@@ -196,16 +197,21 @@ async function paintKeys() {
   }
   adminLoaded = true;
 }
+function clearClaimLink() {
+  $("claim-link").textContent = "";
+  $("claim-recipient").textContent = "";
+  $("claim-created").hidden = true;
+}
 async function paintRequests() {
-  const {requests, mail_ready: mailReady} = await adminRequest("", "GET", undefined, "requests");
-  $("requests-status").textContent = !mailReady ? "Set up the mail sender to approve requests." :
-    requests.length ? "Keys activate only after the recipient claims them." : "No pending requests.";
+  const {requests} = await adminRequest("", "GET", undefined, "requests");
+  $("requests-status").textContent = requests.length ?
+    "Generate a claim link and share it privately. Keys activate only after they are claimed." : "No pending requests.";
   const rows = $("request-rows");
   rows.replaceChildren();
   for (const r of requests) {
     const expired = r.expires_at && r.expires_at * 1000 <= Date.now();
     const status = r.request_state === "pending" ? "Pending" : expired ? "Link expired" :
-      r.mail_status === "accepted" ? "Awaiting claim" : "Email not confirmed";
+      "Link created, awaiting claim";
     const row = document.createElement("tr");
     [r.name, r.agreed_at + " · " + r.agreement_version, status].forEach((value, i) => {
       const cell = document.createElement(i === 0 ? "th" : "td");
@@ -216,16 +222,19 @@ async function paintRequests() {
     const action = document.createElement("td"), button = document.createElement("button");
     button.type = "button";
     button.className = "quiet";
-    button.textContent = r.request_state === "pending" ? "Generate & email" : "Resend new link";
-    button.disabled = !mailReady;
+    button.textContent = r.request_state === "pending" ? "Generate link" : "Replace link";
     button.setAttribute("aria-label", button.textContent + " for " + r.name);
     button.addEventListener("click", () => withAdmin(async () => {
-      try {
-        await adminRequest("/" + encodeURIComponent(r.id) + "/issue", "POST", undefined, "requests");
-      } finally {
-        await paintRequests();
+      clearClaimLink();
+      const data = await adminRequest("/" + encodeURIComponent(r.id) + "/issue", "POST", undefined, "requests");
+      if (location.hash === "#admin" && administrator) {
+        $("claim-recipient").textContent = data.request.name;
+        $("claim-link").textContent = location.origin + data.claim_path;
+        $("claim-created").hidden = false;
+        $("claim-copy").focus();
       }
-      keyNotice("Claim email accepted for delivery.");
+      await paintRequests();
+      keyNotice("Claim link generated. No email was sent.");
     }));
     action.append(button);
     row.append(action);
@@ -256,6 +265,13 @@ $("key-create").addEventListener("submit", e => {
   });
 });
 $("keys-refresh").addEventListener("click", refreshKeys);
+$("claim-dismiss").addEventListener("click", clearClaimLink);
+$("claim-copy").addEventListener("click", async () => {
+  const link = $("claim-link").textContent;
+  if (!link) return;
+  try { await navigator.clipboard.writeText(link); keyNotice("Claim link copied."); }
+  catch { keyNotice("Copy the displayed link manually.", true); }
+});
 $("requests-refresh").addEventListener("click", refreshKeys);
 $("key-dismiss").addEventListener("click", clearNewKey);
 $("key-copy").addEventListener("click", async () => {

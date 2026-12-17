@@ -28,7 +28,7 @@ if (form) {
       });
       form.reset();
       form.hidden = true;
-      statusLine.textContent = "Request received. If approved, you’ll get a one-time key link by email.";
+      statusLine.textContent = "Request received. If approved, the NERO administrator will send you a one-time claim link.";
     } catch (error) {
       statusLine.textContent = error.message;
       button.disabled = false;
