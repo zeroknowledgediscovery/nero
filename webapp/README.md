@@ -157,6 +157,42 @@ inspect `classifier_status`, `decision_status`, and `valid_letters`.
 For a local, unprotected instance use `--url http://127.0.0.1:8000 --no-auth`
 on the CLI, or pass that URL and omit the password in Python.
 
+### Use the Python client without repository access
+
+GitHub access and NERO app access are separate. If the repository is private,
+there are two ways to get the client:
+
+- **With GitHub access:** Clone the private repository with your authorized
+  GitHub account and use `from webapp.nero_client import NeroClient` from the
+  repository root, as shown above.
+- **Without GitHub access:** Ask the NERO maintainer for a copy of
+  `webapp/nero_client.py`. Put it next to your Python script and import it
+  as a standalone module:
+
+  ```python
+  from getpass import getpass
+  from nero_client import NeroClient
+
+  nero = NeroClient(password=getpass("NERO app password: "))
+  result = nero.analyze_pdf("document.pdf")
+  print(result["decision"], result["classifier_score"], result["q02"])
+  ```
+
+  The same standalone file also works from the command line:
+  `python3 nero_client.py document.pdf > result.json`.
+
+Either way, you need Python 3, network access to the hosted service, and its
+app password, which the maintainer supplies separately. The default hosted
+URL is built into the client; use `NeroClient(base_url=..., password=...)`
+if you have a different deployment. No GitHub token is sent to NERO, and
+you don't need the server code, the model, or any third-party Python packages.
+
+**PyPI is optional.** Share the single file for occasional or internal use.
+If users need a versioned `pip install` workflow, package just the client and
+distribute it as a wheel or through a private package index. Public PyPI is
+only useful if you want anyone to be able to install the client; publishing
+it would not grant access to the hosted service. Never bundle the app password.
+
 ### Local endpoints and server settings
 
 ```bash
