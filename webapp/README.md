@@ -9,6 +9,52 @@ Upload a text-bearing English PDF and obtain:
 - **Predicted Human or AI-generated** at a 99% empirical specificity operating point, with the threshold and calibration specificity/sensitivity.
 - The 26 letter medians, crop and coverage information, and downloadable JSON containing all 26 × 41 reconstructed rates.
 
+
+## Named API keys and usage
+
+To turn on named access, deploy from the authenticated NERO checkout:
+
+```bash
+NERO_KEY_BUCKET=pkcsaas-01-nero-keys bash webapp/deploy_cloudrun.sh
+```
+
+Choose a globally unique bucket name if that one is unavailable. The script creates
+a dedicated bucket in the NERO project with uniform access and enforced public-access
+prevention, grants the Cloud Run service account object access **on that bucket**,
+and prompts for a distinct admin password in Secret Manager. Keep using the same
+`NERO_KEY_BUCKET` on later deployments. With named keys enabled, the prior shared
+password is disabled unless the deployer explicitly sets `NERO_ALLOW_LEGACY=1`.
+That exception is untracked and never grants admin access.
+
+1. Open `/login?admin=1`, sign in with the separate admin password, and select **Admin**.
+2. Enter a person or lab name and generate a key. Copy it from the one-time display.
+3. A recipient uses the key on the sign-in page or sends it as
+   `Authorization: Bearer <key>` in API requests.
+4. Use **Disable** to reject future requests under that key, including existing
+   browser sessions. **Enable** restores the key without restoring old sessions.
+   For rotation, make a new key and disable the old one.
+
+```python
+import os
+from webapp.nero_client import NeroClient
+client = NeroClient(api_key=os.environ["NERO_API_KEY"])
+result = client.analyze_pdf("example.pdf")
+```
+
+The admin view derives exact totals from immutable objects under `usage/` in
+the dedicated bucket. Separate concurrent requests write separate objects. A
+successful API response counts as completed, including results that abstain from
+an authorship decision; HTTP errors count as failed. Both PDF analysis and built-in
+examples are included. The log stores key ID, UTC time, browser or API, operation,
+and HTTP status, not keys, document text, names of uploaded files, or scores.
+Only the key's SHA-256 digest, display name, and operational metadata are persisted.
+This deployment does not impose quotas. Dashboard refresh scans usage object
+names, so if traffic grows substantially, add time-partitioned summaries before
+making it a high-traffic dashboard. Do not expire the usage prefix if you need
+lifetime totals. The request link on sign-in opens a pre-addressed email for the
+visitor to send; it does not send email from Cloud Run.
+
+
 ## One-click cohort examples
 
 The app includes four **actual** documents from the strict, shared-window

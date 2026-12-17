@@ -15,6 +15,13 @@ SA_NAME="${SERVICE}-runtime"
 SA_EMAIL="${SA_NAME}@${PROJECT}.iam.gserviceaccount.com"
 PASSWORD_SECRET="${NERO_GCP_PASSWORD_SECRET:-${SERVICE}-password}"
 SESSION_SECRET="${NERO_GCP_SESSION_SECRET:-${SERVICE}-session-secret}"
+ADMIN_SECRET="${NERO_GCP_ADMIN_SECRET:-${SERVICE}-admin-password}"
+KEY_BUCKET="${NERO_KEY_BUCKET:-}"
+ALLOW_LEGACY="${NERO_ALLOW_LEGACY:-0}"
+[[ "$ALLOW_LEGACY" =~ ^[01]$ ]] || { echo "NERO_ALLOW_LEGACY must be 0 or 1." >&2; exit 2; }
+if [[ -n "$KEY_BUCKET" && ! "$KEY_BUCKET" =~ ^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$ ]]; then
+  echo "NERO_KEY_BUCKET must be a bucket name, not a gs:// URL." >&2; exit 2
+fi
 MODEL="${NERO_MODEL:-$ROOT/webapp/models/full_profile_99sp.txt}"
 META="${MODEL%.txt}.json"
 VENV="$ROOT/webapp/.venv"
@@ -76,7 +83,7 @@ PY
 
 # Explicit allowlist; this also excludes git history, environment files, raw
 # corpora, checkpoints, manuscripts, PDFs and other local model artifacts.
-for f in webapp/app.py webapp/auth.py webapp/engine.py webapp/calibration.py \
+for f in webapp/app.py webapp/auth.py webapp/key_store.py webapp/engine.py webapp/calibration.py \
   webapp/examples.py webapp/example_profiles.json \
   webapp/requirements.txt webapp/static/index.html webapp/static/style.css webapp/static/app.js \
   entropy_calibration/lower_tail/run.py entropy_calibration/lower_tail/notebook012_features.py \
@@ -97,7 +104,17 @@ REV="$(git rev-parse --short HEAD)"
 IMAGE="${REGION}-docker.pkg.dev/${PROJECT}/${REGISTRY}/${SERVICE}:${REV}-$(date -u +%Y%m%d%H%M%S)"
 echo "Project: $PROJECT | Region: $REGION | Service: $SERVICE"
 gcloud services enable run.googleapis.com cloudbuild.googleapis.com \
-  artifactregistry.googleapis.com secretmanager.googleapis.com --project "$PROJECT"
+  artifactregistry.googleapis.com secretmanager.googleapis.com storage.googleapis.com --project "$PROJECT"
+# Prevent accidentally disabling named authentication on later redeployments.
+current_spec="$(gcloud run services describe "$SERVICE" --project "$PROJECT" --region "$REGION" --format=json 2>/dev/null || true)"
+if [[ -n "$current_spec" ]]; then
+  current_bucket="$(printf '%s' "$current_spec" | "$VENV/bin/python" -c 'import json,sys; spec=json.load(sys.stdin); env=spec.get("spec",{}).get("template",{}).get("spec",{}).get("containers",[{}])[0].get("env",[]); print(next((x.get("value","") for x in env if x.get("name")=="NERO_KEY_BUCKET"),""))')"
+  if [[ -n "$current_bucket" && "$KEY_BUCKET" != "$current_bucket" ]]; then
+    echo "This service already uses bucket $current_bucket. Set NERO_KEY_BUCKET to that bucket before redeploying." >&2
+    exit 2
+  fi
+fi
+unset current_spec
 
 # Unique NERO secrets, provision once. Password never appears in a command
 # argument or the checkout. Pin enabled numeric versions on each deployment.
@@ -126,7 +143,35 @@ SESSION_VERSION="$(version "$SESSION_SECRET")"
 if ! gcloud iam service-accounts describe "$SA_EMAIL" --project "$PROJECT" >/dev/null 2>&1; then
   gcloud iam service-accounts create "$SA_NAME" --project "$PROJECT" --display-name "NERO Cloud Run runtime"
 fi
-for secret in "$PASSWORD_SECRET" "$SESSION_SECRET"; do
+RUNTIME_SECRETS=("$PASSWORD_SECRET" "$SESSION_SECRET")
+SECRETS_ARG="NERO_PASSWORD=$PASSWORD_SECRET:$PASS_VERSION,NERO_SESSION_SECRET=$SESSION_SECRET:$SESSION_VERSION"
+ENV_ARG="NERO_REQUIRE_AUTH=1,NERO_REQUIRE_CALIBRATED_MODEL=1,NERO_MAX_PDF_MIB=30"
+if [[ -n "$KEY_BUCKET" ]]; then
+  if ! gcloud storage buckets describe "gs://$KEY_BUCKET" --project "$PROJECT" >/dev/null 2>&1; then
+    gcloud storage buckets create "gs://$KEY_BUCKET" --project "$PROJECT" --location "$REGION" \
+      --uniform-bucket-level-access --public-access-prevention
+  fi
+  project_number="$(gcloud projects describe "$PROJECT" --format='value(projectNumber)')"
+  gcloud storage buckets describe "gs://$KEY_BUCKET" --project "$PROJECT" --raw --format=json | \
+    "$VENV/bin/python" -c 'import json,sys; b=json.load(sys.stdin); iam=b.get("iamConfiguration",{}); u=iam.get("uniformBucketLevelAccess",{}).get("enabled"); app=iam.get("publicAccessPrevention"); owner=b.get("projectNumber"); sys.exit(0 if str(owner)==sys.argv[1] and u is True and app=="enforced" else "Use a dedicated bucket in this project with uniform access and public-access prevention enforced.")' "$project_number"
+  gcloud storage buckets add-iam-policy-binding "gs://$KEY_BUCKET" \
+    --member "serviceAccount:$SA_EMAIL" --role roles/storage.objectUser --project "$PROJECT" >/dev/null
+  if ! gcloud secrets describe "$ADMIN_SECRET" --project "$PROJECT" >/dev/null 2>&1; then
+    [[ -t 0 ]] || { echo "Create $ADMIN_SECRET interactively first." >&2; exit 2; }
+    IFS= read -rs -p "New NERO admin password (16+ characters): " APW; echo
+    IFS= read -rs -p "Confirm NERO admin password: " ACONFIRM; echo
+    [[ "${#APW}" -ge 16 && "${#APW}" -le 1024 && "$APW" == "$ACONFIRM" ]] || {
+      unset APW ACONFIRM; echo "Admin passwords must match and be 16 to 1024 characters." >&2; exit 2;
+    }
+    printf '%s' "$APW" | gcloud secrets create "$ADMIN_SECRET" --project "$PROJECT" --replication-policy automatic --data-file=-
+    unset APW ACONFIRM
+  fi
+  ADMIN_VERSION="$(version "$ADMIN_SECRET")"
+  RUNTIME_SECRETS+=("$ADMIN_SECRET")
+  SECRETS_ARG+=",NERO_ADMIN_PASSWORD=$ADMIN_SECRET:$ADMIN_VERSION"
+  ENV_ARG+=",NERO_KEY_BUCKET=$KEY_BUCKET,NERO_ALLOW_LEGACY=$ALLOW_LEGACY"
+fi
+for secret in "${RUNTIME_SECRETS[@]}"; do
   bound=0
   for attempt in {1..8}; do
     if gcloud secrets add-iam-policy-binding "$secret" --project "$PROJECT" \
@@ -144,8 +189,8 @@ gcloud builds submit "$STAGE" --project "$PROJECT" --tag "$IMAGE" --timeout 1200
 gcloud run deploy "$SERVICE" --project "$PROJECT" --region "$REGION" --image "$IMAGE" \
   --allow-unauthenticated --service-account "$SA_EMAIL" --port 8080 \
   --cpu 2 --memory 4Gi --concurrency 4 --min-instances 0 --max-instances 1 --timeout 3600 \
-  --set-env-vars 'NERO_REQUIRE_AUTH=1,NERO_REQUIRE_CALIBRATED_MODEL=1,NERO_MAX_PDF_MIB=30' \
-  --set-secrets "NERO_PASSWORD=$PASSWORD_SECRET:$PASS_VERSION,NERO_SESSION_SECRET=$SESSION_SECRET:$SESSION_VERSION"
+  --set-env-vars "$ENV_ARG" \
+  --set-secrets "$SECRETS_ARG"
 
 URL="$(gcloud run services describe "$SERVICE" --project "$PROJECT" --region "$REGION" --format='value(status.url)')"
 echo "NERO URL: $URL"
@@ -157,4 +202,10 @@ for endpoint in /api/status /api/analyze /api/examples /api/examples/gutenberg/a
 done
 code="$(curl -sS -o /dev/null -w '%{http_code}' "$URL/")"
 [[ "$code" == 303 ]] || { echo "Expected login redirect: $code" >&2; exit 1; }
-echo "Password gate verified. Open $URL, enter the password, check classifier readiness and analyze a PDF."
+if [[ -n "$KEY_BUCKET" ]]; then
+  code="$(curl -sS -o /dev/null -w '%{http_code}' "$URL/api/admin/keys")"
+  [[ "$code" == 403 ]] || { echo "Unexpected unauthenticated admin response: $code" >&2; exit 1; }
+  echo "Access gate verified. Open $URL/login?admin=1 to create the first named API key."
+else
+  echo "Password gate verified. Open $URL, enter the password, check classifier readiness and analyze a PDF."
+fi
