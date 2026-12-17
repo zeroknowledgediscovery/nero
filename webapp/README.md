@@ -13,15 +13,17 @@ Upload a text-bearing English PDF and obtain:
 
 ## Predictive value and uncertainty
 
-The decision card aligns the estimate with the decision cutoff, **0.30**.
-AI predictive value (PPV) is the AI fraction among held-out scores **above 0.30**.
-Human predictive value (NPV) is the human fraction among scores **at or below 0.30**.
-Each appears with a 95% group-adjusted Wilson interval using the effective number
-of document groups in the corresponding tail. These are class-level calibration
-estimates at the serving cutoff, not individual document probabilities. An empty
-calibration tail has no estimate. The API returns both in `operating_point.ppv`
-and `operating_point.npv`. The separate API field `predictive_value` keeps the
-score-specific estimate for clients that use it; it is not shown in the decision card.
+The **0.30 decision cutoff** sets the label: AI-generated for a score strictly above
+0.30, Human otherwise. It does not set the threshold for the percentage in the
+result card. For an AI result, the card uses the AI fraction among held-out
+documents scoring **at or above that document’s own score**. For a Human result,
+it uses the human fraction among those scoring **at or below that document’s own
+score**. These estimates and 95% group-adjusted Wilson intervals are returned in
+`predictive_value`, together with the exact query score. The card does not show
+counts or substitute a value from a different score when the corresponding tail
+is empty. These are calibration-cohort tail estimates, not individual posterior
+probabilities. Separately, the API and deployment diagnostics keep PPV/NPV at
+the fixed serving cutoff in `operating_point` for evaluating the decision rule.
 
 For a model built before this update, deploy updates the JSON sidecar by rescoring the
 original held-out calibration fold with the existing frozen booster. It requires the

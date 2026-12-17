@@ -63,6 +63,15 @@ class ExampleTests(unittest.TestCase):
         result = analyze_example(IDS[0], model)
         self.assertEqual(result["calibration"]["threshold"], .4)
         self.assertEqual(result["operating_point"]["specificity"], .98)
+        first_pv = result["predictive_value"]
+        model.predict = lambda _: .65
+        another = analyze_example(IDS[0], model)
+        self.assertEqual(another["decision"], result["decision"])
+        self.assertEqual(another["decision_threshold"], .30)
+        self.assertEqual(another["operating_point"], result["operating_point"])
+        self.assertEqual(first_pv["score"], .35)
+        self.assertEqual(another["predictive_value"]["score"], .65)
+        self.assertNotEqual(first_pv["lower"], another["predictive_value"]["lower"])
 
 
 @unittest.skipIf(TestClient is None, "Install requirements-dev.txt for HTTP integration tests.")

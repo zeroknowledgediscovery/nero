@@ -179,7 +179,8 @@ def score_predictive_value(score, decision, tails):
     index = bisect_left(levels, score) if is_ai else bisect_right(levels, score) - 1
     if not 0 <= index < len(rows):
         return None
-    return _tail_predictive_value(rows[index], is_ai, "at_or_above" if is_ai else "at_or_below")
+    return dict(_tail_predictive_value(rows[index], is_ai,
+                                       "at_or_above" if is_ai else "at_or_below"), score=score)
 
 
 def _tail_predictive_value(row, is_ai, tail):
