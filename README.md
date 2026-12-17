@@ -12,7 +12,9 @@ Ross Schmidt, Ishanu Chattopadhyay (2026)
 NERO is a **model-agnostic, training-free framework** for characterizing long-form text by estimating its **entropy rate** under a fixed symbolization, and using that estimate as an intrinsic complexity signature to distinguish human-authored prose from LLM-generated text.
 
 This repository is **not** a Python library.  
-The **core entropy-rate estimator is provided as a compiled binary**, and all paper results are reproduced via analysis notebooks that invoke this binary and operate on the generated datasets.
+The **core entropy-rate estimator runs as a separately distributed compiled binary**, and all paper results are reproduced via analysis notebooks that invoke this binary and operate on the generated datasets.
+
+**Native executables are distributed separately.** The public repository does not include `bin/nero` or `bin/nero_new`. Authorized users should copy the required Linux executable from the private project storage into `bin/` before running the notebooks or deploying the app. Keep the local executable out of Git.
 
 ## Binary manual:
 
