@@ -15,6 +15,7 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from auth import Auth, COOKIE, TTL, login_page
+from examples import load_examples, public_metadata, analyze_example
 from engine import (HERE, ROOT, MAX_PDF_BYTES, DEFAULT_MODEL, FEATURE_COUNT,
                     FullProfileModel, InputError, analyze_pdf, binary_check)
 
@@ -23,7 +24,7 @@ BINARY = Path(os.getenv("NERO_BINARY", str(ROOT / "bin" / "nero_new")))
 MODEL = Path(os.getenv("NERO_MODEL", str(DEFAULT_MODEL)))
 TIMEOUT = int(os.getenv("NERO_LETTER_TIMEOUT", "120"))
 SLOT = threading.BoundedSemaphore(1)
-APP_VERSION = "1.2.0"
+APP_VERSION = "1.3.0"
 AUTH = Auth.from_env()
 REQUIRE_MODEL = os.getenv("NERO_REQUIRE_CALIBRATED_MODEL", "0") == "1" or bool(os.getenv("K_SERVICE"))
 UPLOAD_LIMIT = int(os.getenv("NERO_MAX_PDF_MIB", str(MAX_PDF_BYTES // (1024 * 1024)))) * 1024 * 1024
@@ -35,6 +36,7 @@ if not 0 < UPLOAD_LIMIT <= MAX_PDF_BYTES:
 async def lifespan(_app):
     # Never accept cloud traffic with an absent or uncalibrated classifier.
     if REQUIRE_MODEL:
+        load_examples()
         binary_check(BINARY)
         if get_model().calibration is None:
             raise RuntimeError("A hash-verified 99%-specificity model is required.")
@@ -181,4 +183,36 @@ def analyze(file: UploadFile = File(...)):
         raise HTTPException(500, "NERO analysis failed. Check server logs.") from exc
     finally:
         file.file.close()
+        SLOT.release()
+
+
+@app.get("/api/examples")
+def examples():
+    """List the four fixed research-cohort examples (no scores or raw text)."""
+    try:
+        return {"examples": [public_metadata(e) for e in load_examples().values()]}
+    except (OSError, ValueError) as exc:
+        LOG.exception("Example bundle validation failed")
+        raise HTTPException(503, "Archived examples are unavailable.") from exc
+
+
+@app.post("/api/examples/{example_id}/analyze")
+def example_analysis(example_id: str):
+    """Replay real archived profiles with the live deployment classifier."""
+    if not SLOT.acquire(blocking=False):
+        raise HTTPException(429, "The estimator is busy. Wait and retry.")
+    try:
+        if example_id not in load_examples():
+            raise HTTPException(404, "Unknown example.")
+        try:
+            model = get_model()
+        except (ImportError, FileNotFoundError):
+            model = None
+        return analyze_example(example_id, model)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        LOG.exception("Example analysis failed")
+        raise HTTPException(503, "Archived example or classifier failed validation.") from exc
+    finally:
         SLOT.release()

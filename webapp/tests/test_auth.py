@@ -60,6 +60,8 @@ class AuthEndpointTests(unittest.TestCase):
                 self.assertEqual(client.get("/static/app.js").status_code, 303)
                 self.assertEqual(client.get("/api/status").status_code, 401)
                 self.assertEqual(client.post("/api/analyze").status_code, 401)
+                self.assertEqual(client.get("/api/examples").status_code, 401)
+                self.assertEqual(client.post("/api/examples/gutenberg/analyze").status_code, 401)
                 self.assertEqual(client.get("/login").status_code, 200)
                 bad = client.post("/login", data={"password": "wrong"})
                 self.assertEqual(bad.status_code, 401)
@@ -73,7 +75,8 @@ class AuthEndpointTests(unittest.TestCase):
                 for field in ("httponly", "secure", "samesite=strict", "max-age=28800"):
                     self.assertIn(field, cookie)
                 self.assertEqual(client.get("/").status_code, 200)
-                self.assertEqual(client.get("/static/app.js?v=1.2.0").headers["cache-control"], "no-store")
+                self.assertEqual(client.get("/static/app.js?v=1.3.0").headers["cache-control"], "no-store")
+                self.assertEqual(client.get("/api/examples").status_code, 200)
                 status = client.get("/api/status")
                 self.assertEqual(status.status_code, 200)
                 self.assertTrue(status.json()["auth_required"])

@@ -1,6 +1,6 @@
 "use strict";
 const $ = id => document.getElementById(id);
-let selected = null, busy = false, result = null, ready = false;
+let selected = null, selectedExample = null, busy = false, result = null, ready = false;
 let maxUploadBytes = 40 * 1024 * 1024;
 const fmt = new Intl.NumberFormat("en-US");
 const LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
@@ -15,8 +15,12 @@ function updateButton() {
   $("analyze").disabled = !selected || busy || !ready;
   $("remove").disabled = busy;
   $("file").disabled = busy;
-  $("button-text").textContent = busy ? "Analyzing…" : "Analyze PDF";
-  $("spinner").hidden = !busy;
+  $("button-text").textContent = busy && !selectedExample ? "Analyzing…" : "Analyze PDF";
+  $("spinner").hidden = !busy || !!selectedExample;
+  for (const button of $("example-list").querySelectorAll("button")) {
+    button.disabled = busy || !ready;
+    button.setAttribute("aria-pressed", String(button.dataset.exampleId === selectedExample));
+  }
 }
 
 async function checkStatus() {
@@ -53,6 +57,7 @@ function selectFile(file) {
     showNotice("This file exceeds " + (maxUploadBytes / 1048576) + " MiB.", true); return;
   }
   selected = file;
+  selectedExample = null;
   result = null;
   $("file-name").textContent = file.name;
   $("file-size").textContent = (file.size / 1048576).toFixed(2) + " MiB";
@@ -77,7 +82,7 @@ for (const event of ["dragleave", "drop"]) {
 }
 $("drop").addEventListener("drop", e => selectFile(e.dataTransfer.files[0]));
 $("remove").addEventListener("click", () => {
-  selected = result = null; $("file").value = ""; $("file-info").hidden = true;
+  selected = result = selectedExample = null; $("file").value = ""; $("file-info").hidden = true;
   $("drop-title").textContent = "Drop a PDF here";
   $("drop-description").textContent = "or click to choose a file";
   $("empty").hidden = false; $("output").hidden = $("download").hidden = true;
@@ -86,6 +91,12 @@ $("remove").addEventListener("click", () => {
 
 function render(r) {
   $("empty").hidden = true; $("output").hidden = $("download").hidden = false;
+  $("example-source").hidden = !r.example;
+  if (r.example) {
+    $("example-title").textContent = r.example.title;
+    $("example-origin").textContent = r.example.cohort + " · Known source: " +
+      r.example.known_authorship + " · Archived reconstruction";
+  }
   $("q02").textContent = Number.isFinite(r.q02) ? r.q02.toFixed(4) : "—";
   $("score").textContent = Number.isFinite(r.classifier_score) ? r.classifier_score.toFixed(8) : "—";
   $("score-meter").hidden = !Number.isFinite(r.classifier_score);
@@ -117,7 +128,7 @@ function render(r) {
     $("decision-info").textContent = reasons[r.decision_status] ||
       "The running server is outdated: stop it, run git pull and bash webapp/start.sh, then reload and analyze again.";
   }
-  $("pages").textContent = fmt.format(r.pages);
+  $("pages").textContent = Number.isFinite(r.pages) ? fmt.format(r.pages) : "—";
   $("length").textContent = fmt.format(r.normalized_length);
   $("window").textContent = fmt.format(r.window_length);
   $("letters").textContent = r.valid_letters + " / 26";
@@ -150,12 +161,18 @@ $("analyze").addEventListener("click", async () => {
   if (selected.size > maxUploadBytes) {
     showNotice("This file exceeds " + (maxUploadBytes / 1048576) + " MiB.", true); return;
   }
+  selectedExample = null;
+  const form = new FormData(); form.append("file", selected);
+  await runAnalysis("/api/analyze", form,
+    "Extracting the PDF and evaluating 26 reconstruction profiles. This may take a few seconds.");
+});
+
+async function runAnalysis(url, body, message) {
   busy = true; result = null; updateButton();
   $("output").hidden = $("download").hidden = true; $("empty").hidden = false;
-  showNotice("Extracting the PDF and evaluating 26 reconstruction profiles. This may take a few seconds.");
-  const form = new FormData(); form.append("file", selected);
+  showNotice(message);
   try {
-    const res = await fetch("/api/analyze", {method: "POST", body: form, cache: "no-store"});
+    const res = await fetch(url, {method: "POST", body, cache: "no-store"});
     if (res.status === 401) { window.location.assign("/login"); return; }
     const payload = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(typeof payload.detail === "string" ? payload.detail : "Analysis failed.");
@@ -163,14 +180,50 @@ $("analyze").addEventListener("click", async () => {
     render(payload); showNotice("");
   } catch (error) {showNotice(error.message || "Analysis failed.", true);}
   finally {busy = false; updateButton(); checkStatus();}
-});
+}
+
+async function loadExamples() {
+  try {
+    const res = await fetch("/api/examples", {cache: "no-store"});
+    if (res.status === 401) {window.location.assign("/login"); return;}
+    if (!res.ok) throw new Error("Examples unavailable");
+    const payload = await res.json();
+    const list = $("example-list");
+    list.replaceChildren();
+    for (const e of payload.examples) {
+      const button = document.createElement("button");
+      button.className = "example-button"; button.type = "button";
+      button.dataset.exampleId = e.id;
+      const title = document.createElement("strong");
+      title.textContent = e.title;
+      const subtitle = document.createElement("span");
+      subtitle.textContent = e.subtitle;
+      button.append(title, subtitle);
+      button.addEventListener("click", async () => {
+        if (busy || !ready) return;
+        selected = null; selectedExample = e.id;
+        $("file").value = ""; $("file-info").hidden = true;
+        $("drop-title").textContent = "Drop a PDF here";
+        $("drop-description").textContent = "or click to choose a file";
+        await runAnalysis("/api/examples/" + encodeURIComponent(e.id) + "/analyze", null,
+          "Loading the original cohort reconstruction and scoring with the current classifier…");
+      });
+      list.append(button);
+    }
+    $("example-unavailable").hidden = true;
+  } catch {
+    $("example-unavailable").hidden = false;
+  }
+  updateButton();
+}
 
 $("download").addEventListener("click", () => {
   if (!result) return;
   const url = URL.createObjectURL(new Blob([JSON.stringify(result, null, 2)], {type: "application/json"}));
   const a = document.createElement("a");
-  a.href = url; a.download = (selected?.name || "document").replace(/\.pdf$/i, "") + ".nero.json";
+  a.href = url; a.download = (result.example?.id || selected?.name || "document").replace(/\.pdf$/i, "") + ".nero.json";
   a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
 checkStatus();
+loadExamples();

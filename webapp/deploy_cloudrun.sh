@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Stage the frozen inference runtime and deploy to the same GCP project as DTAG.
 # The only data uploaded are the inference code, frozen native binary and fitted
-# 99%-specificity model + metadata. Never submit the full research checkout.
+# 99%-specificity model + metadata and four numerical example profiles.
+# Never submit the full research checkout.
 set -euo pipefail
 set +x  # Never trace password provisioning.
 cd "$(dirname "$0")/.."
@@ -56,6 +57,8 @@ PYTHONPATH="$ROOT/webapp" "$VENV/bin/python" - "$MODEL" <<'PY'
 from pathlib import Path
 import sys
 from engine import ROOT, binary_check, FullProfileModel
+from examples import load_examples
+assert len(load_examples()) == 4
 binary_check(ROOT / "bin" / "nero_new")
 model = FullProfileModel(Path(sys.argv[1]))
 if model.calibration is None:
@@ -66,6 +69,7 @@ PY
 # Explicit allowlist; this also excludes git history, environment files, raw
 # corpora, checkpoints, manuscripts, PDFs and other local model artifacts.
 for f in webapp/app.py webapp/auth.py webapp/engine.py webapp/calibration.py \
+  webapp/examples.py webapp/example_profiles.json \
   webapp/requirements.txt webapp/static/index.html webapp/static/style.css webapp/static/app.js \
   entropy_calibration/lower_tail/run.py entropy_calibration/lower_tail/notebook012_features.py \
   entropy_calibration/expanded/common.py entropy_calibration/english/prepare_corpus.py; do
@@ -138,8 +142,8 @@ gcloud run deploy "$SERVICE" --project "$PROJECT" --region "$REGION" --image "$I
 URL="$(gcloud run services describe "$SERVICE" --project "$PROJECT" --region "$REGION" --format='value(status.url)')"
 echo "NERO URL: $URL"
 curl -fsS --retry 4 --retry-delay 2 "$URL/api/health"; echo
-for endpoint in /api/status /api/analyze; do
-  method=GET; [[ "$endpoint" == /api/analyze ]] && method=POST
+for endpoint in /api/status /api/analyze /api/examples /api/examples/gutenberg/analyze; do
+  method=GET; [[ "$endpoint" == */analyze ]] && method=POST
   code="$(curl -sS -o /dev/null -w '%{http_code}' -X "$method" "$URL$endpoint")"
   [[ "$code" == 401 ]] || { echo "Unexpected unauthenticated $endpoint: $code" >&2; exit 1; }
 done

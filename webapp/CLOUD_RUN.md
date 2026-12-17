@@ -49,9 +49,10 @@ artifact is invalid, it aborts; no fallback cutoff is used. Optionally set
 No retraining occurs in Cloud Run.
 
 Cloud Build receives only an allowlisted temporary inference bundle: the
-exact binary, the four paper inference helpers, web code, model and metadata.
-No raw corpora, checkpoints, manuscripts, local PDFs, Git history or secrets
-are uploaded. The trained model is included in the project container image
+exact binary, the four paper inference helpers, web code, model and metadata,
+and four hash-verified numerical example profiles from the frozen manuscript
+archive. No raw corpora, full checkpoint archive, manuscripts, local PDFs,
+Git history or secrets are uploaded. The trained model is included in the project container image
 and Cloud Build's staged source archive; restrict access to that project and
 registry, and review build staging retention if needed. Do not make the
 registry or staging bucket publicly readable. The temporary local staging
@@ -63,7 +64,8 @@ the public minimal health endpoint, and verifies that unauthenticated access
 to the root, status API and analysis API is blocked. Open the printed URL in
 a browser, enter the password, check the **99%-specificity classifier ready**
 status and upload a known PDF. Compare its Q02, score, cutoff and decision with
-the local app.
+the local app. Verify that all four “Try a cohort example” buttons return
+results with their known cohort and archived reconstruction provenance.
 
 ## Later updates
 
@@ -92,7 +94,7 @@ gcloud run services logs read nero --project pkcsaas-01 --region us-east1 --limi
 ```
 
 Only `GET /api/health` and the sign-in endpoints are intentionally public.
-The PDF app, upload API, result/status API, static assets and API docs require
+The PDF app, upload API, example list/analysis APIs, result/status API, static assets and API docs require
 authentication. Signed sessions expire after eight hours and use Secure,
 HttpOnly, SameSite=Strict cookies on Cloud Run. Sign out removes the browser
 cookie. A password or session-secret rotation invalidates previously issued

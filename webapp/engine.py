@@ -183,6 +183,17 @@ def analyze_pdf(pdf: bytes, binary: Path, model: FullProfileModel | None = None,
     normalized = normalize_input(text.encode("utf-8"), "arxiv_text")
     window, start, key = choose_window(normalized, crop_key)
     profiles = score_window(window, binary, timeout)
+    return result_from_profiles(profiles, model, {
+        "normalized_length": len(normalized), "window_length": len(window),
+        "window_start": start, "crop_key": key, "crop_seed": SEED,
+        "pages": pages, "pdf_sha256": sha256(pdf),
+        "normalized_sha256": sha256(normalized), "window_sha256": sha256(window),
+    })
+
+
+def result_from_profiles(profiles: dict, model: FullProfileModel | None,
+                         provenance: dict) -> dict:
+    """Identical Q02, feature extraction and current-model scoring for every source."""
     agg = aggregate(profiles, "q")
     result = {
         "q02": agg["q02"], "classifier_score": None,
@@ -190,18 +201,15 @@ def analyze_pdf(pdf: bytes, binary: Path, model: FullProfileModel | None = None,
         "decision": None, "decision_status": "incomplete_profile",
         "decision_threshold": None, "calibration": None,
         "feature_count": FEATURE_COUNT,
-        "normalized_length": len(normalized), "window_length": len(window),
-        "window_start": start, "crop_key": key, "crop_seed": SEED,
-        "pages": pages, "pdf_sha256": sha256(pdf),
-        "normalized_sha256": sha256(normalized), "window_sha256": sha256(window),
+        **provenance,
         "binary_sha256": BINARY_SHA, "valid_letters": agg["valid_letters"],
         "letter_medians": agg["letter_medians"], "rank1": agg["rank1"],
         "rank2": agg["rank2"], "profiles": profiles,
         "warnings": [],
     }
-    if len(window) < WINDOW:
+    if result["window_length"] < WINDOW:
         result["warnings"].append(
-            f"Short passage: {len(window):,} normalized characters. "
+            f"Short passage: {result['window_length']:,} normalized characters. "
             "The manuscript also scored shorter texts, but estimates are length-sensitive."
         )
     if agg["valid_letters"] < len(LETTERS):

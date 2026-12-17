@@ -9,6 +9,34 @@ Upload a text-bearing English PDF and obtain:
 - **Predicted Human or AI-generated** at a 99% empirical specificity operating point, with the threshold and calibration specificity/sensitivity.
 - The 26 letter medians, crop and coverage information, and downloadable JSON containing all 26 × 41 reconstructed rates.
 
+## One-click cohort examples
+
+The app includes four **actual** documents from the strict, shared-window
+manuscript archive. Click a card under “Try a cohort example” (no upload needed):
+
+| Cohort | Document | Archive ID |
+|---|---|---|
+| Gutenberg | Jane Austen, *Pride and Prejudice* | `gutenberg:Guten_index1342.txt` |
+| US public-domain corpus | William Howard Taft, *Popular Government* (1913) | `us_pd:populargovernmen00taft.txt` |
+| GPT-5 | Generated prose, archive 0 | `gpt5:gpt_five0.txt` |
+| Gemini 2.5 Pro | Generated prose, archive 0 | `gemini:gemini_25_pro0.txt` |
+
+The original 80,000-character shared-window reconstruction profiles (26 × 41)
+are bundled in `example_profiles.json`, with frozen checkpoint keys, source/crop
+hashes, crop positions and expected archive summaries. They are real cached
+NERO outputs, not synthetic data or hard-coded classifications. Each click
+recomputes Q02 and the 5,599 features and scores them using the **currently loaded
+deployment classifier and its calibration**. No native binary calls are needed
+for these examples, so results appear quickly. Uploaded PDFs still run the full
+native reconstruction. The examples do not store raw text/PDFs, and are not
+independent validation. The archive cohort labels are shown separately from
+predicted authorship; no outcome is forced to match the cohort label.
+
+The authenticated API supports `GET /api/examples` and
+`POST /api/examples/{example_id}/analyze` with IDs `gutenberg`, `us_pd`,
+`gpt5`, and `gemini`. JSON includes the standard analysis result, provenance
+and an example metadata object; PDF-specific fields are null.
+
 ## Quick start (Linux x86-64)
 
 From a NERO checkout containing the synced paper analysis archive:

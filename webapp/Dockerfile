@@ -14,7 +14,7 @@ COPY entropy_calibration/ /opt/nero/entropy_calibration/
 COPY webapp/ /opt/nero/webapp/
 WORKDIR /opt/nero/webapp
 RUN chmod 755 /opt/nero/bin/nero_new \
-    && python -c 'from engine import ROOT, DEFAULT_MODEL, binary_check, FullProfileModel; binary_check(ROOT / "bin" / "nero_new"); assert FullProfileModel(DEFAULT_MODEL).calibration is not None'
+    && python -c 'from engine import ROOT, DEFAULT_MODEL, binary_check, FullProfileModel; binary_check(ROOT / "bin" / "nero_new"); assert FullProfileModel(DEFAULT_MODEL).calibration is not None; from examples import load_examples; assert len(load_examples()) == 4'
 USER nero
 EXPOSE 8080
 CMD ["sh", "-c", "exec python -m uvicorn app:app --host 0.0.0.0 --port ${PORT:-8080} --workers 1"]
