@@ -40,6 +40,14 @@ class MemoryObjects:
 
 
 class StoreTests(unittest.TestCase):
+    def test_admin_password_minimum(self):
+        env = {"NERO_PASSWORD": "legacy", "NERO_SESSION_SECRET": "test secret" * 5}
+        with patch.dict(os.environ, {**env, "NERO_ADMIN_PASSWORD": "a" * 11}, clear=True):
+            with self.assertRaisesRegex(RuntimeError, "12 to 1024"):
+                Auth.from_env()
+        with patch.dict(os.environ, {**env, "NERO_ADMIN_PASSWORD": "a" * 12}, clear=True):
+            self.assertTrue(Auth.from_env().check_admin("a" * 12))
+
     def test_concurrent_usage_events_are_all_counted(self):
         objs = MemoryObjects()
         store = KeyStore(objs)
