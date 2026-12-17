@@ -1,5 +1,9 @@
 # NERO handoff
 
+## Recover incomplete webapp virtual environments (2026-12-16)
+
+- Author reported `ModuleNotFoundError: No module named 'numpy'` on redeployment, followed by `No module named pip` from the existing `webapp/.venv/bin/python`. [Commit `3f989b78`](https://github.com/zeroknowledgediscovery/nero/commit/3f989b78c23c0595a51212c388580843114fc4cb) changes `webapp/deploy_cloudrun.sh` and `webapp/start.sh` to check runtime dependency imports even when the venv executable exists; bootstrap pip with `ensurepip --upgrade` if absent, install unchanged pinned requirements only when imports fail, and verify imports again. Existing calibrated model, secrets, example data and analysis are unchanged. Shell syntax checks and mocked healthy/missing-NumPy/missing-pip branches passed for both scripts. Actual package installation on lightsabr and the live Cloud Run deployment remain unverified. Pull and rerun `bash webapp/deploy_cloudrun.sh`.
+
 ## Four one-click cohort examples (2026-12-16)
 
 - Added NERO web app 1.3.0 ([commit `b462a0ef`](https://github.com/zeroknowledgediscovery/nero/commit/b462a0efe75697960a57550876a237ee4d5c3d83)). The Document panel offers Pride and Prejudice (Gutenberg, `gutenberg:Guten_index1342.txt`), Popular Government by William Howard Taft (US public-domain cohort, `us_pd:populargovernmen00taft.txt`), GPT-5 (`gpt5:gpt_five0.txt`), and Gemini 2.5 Pro (`gemini:gemini_25_pro0.txt`). One click returns exact archive-profile Q02, current model score/decision and downloadable JSON, with distinct known cohort and predicted authorship.
