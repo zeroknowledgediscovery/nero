@@ -30,15 +30,9 @@ The result includes the Q02 rate, the classifier score, the letter-by-cutoff pro
 
 In the manuscript’s 7,978-document cohort, median Q02 was **1.180** bits per character for human prose and **0.847** for machine-generated prose. The analysis also examines genre, publication date, and French and German translations. On 7,604 documents scored by both NERO and Binoculars, the full profile classifier achieved **0.9996 AUC** in repeated grouped cross-validation, versus **0.9680** for Binoculars. These are results on the study cohort, not a guarantee for new document types or unseen generators.
 
-## Reproduce the paper and inspect the results
+## Manuscript and results
 
-**Build the manuscript** with TeX Live, `latexmk`, PGFPlots and TikZ, from the repository root:
-
-```bash
-bash tex/build_main2.sh
-```
-
-The build reads the committed atlas images and figure tables; it does not rerun the NERO estimator. The [PDF snapshot](tex/main2.pdf) and the [external figure PDFs](tex/Figures/External/) are also available directly.
+The [manuscript PDF](tex/main2.pdf) and [external figure PDFs](tex/Figures/External/) are available directly.
 
 | Start here | What’s there |
 | --- | --- |
@@ -53,6 +47,6 @@ The build reads the committed atlas images and figure tables; it does not rerun 
 
 ## License and citation
 
-This repository uses the University of Kentucky’s [non-commercial license](LICENSE), not the MIT License. See that file for terms and commercial-use contact information.
+[License](LICENSE)
 
 > Schmidt, C. R. and Chattopadhyay, I. (2026). *Entropy rate and predictive structure of human and machine-generated prose*.
