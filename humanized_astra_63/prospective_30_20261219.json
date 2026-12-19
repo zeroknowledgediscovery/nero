@@ -1,0 +1,252 @@
+{
+  "cohort": "prospective_30_20261219",
+  "date": "2026-12-19",
+  "origin": "AI-generated in ChatGPT Work Mode in a single user-requested session. Exact backend model version not independently verified.",
+  "protocol": "Project source GenerationProtocolv1.0.md",
+  "protocol_sha256": "026d685429f067be3953222de642a1452f9e73c2cbad319205264ffed18e544f",
+  "purpose": "Adversarial AI authorship detection evaluation",
+  "generation": "Original fictional prose produced directly in chat tool calls, one passage per call, retained in generation order. No external prose inputs, manual edits, detector feedback or exclusions. Filenames indicate fictional setting year.",
+  "format": "UTF-8 with final LF. Word counts split on whitespace. Character counts retain only ASCII letters and literal spaces.",
+  "samples": [
+    {
+      "order": 1,
+      "filename": "draft_lottery_1970.txt",
+      "words": 1179,
+      "characters": 5749,
+      "paragraphs": 12,
+      "sha256": "b730198f2849024dd282275cf4c90803af5a97cc7ec0be2227853862b5def007"
+    },
+    {
+      "order": 2,
+      "filename": "beauty_parlor_1986.txt",
+      "words": 1173,
+      "characters": 6005,
+      "paragraphs": 11,
+      "sha256": "30149f3930e60552abb58897a7e18327c3d296788ecbc79a42868399e93b401e"
+    },
+    {
+      "order": 3,
+      "filename": "deaf_club_1998.txt",
+      "words": 1162,
+      "characters": 5850,
+      "paragraphs": 12,
+      "sha256": "edce062627807b7162e8d82450dd50e5df8c054a07e4129dc2d700f33d96880d"
+    },
+    {
+      "order": 4,
+      "filename": "company_houses_1973.txt",
+      "words": 1150,
+      "characters": 5600,
+      "paragraphs": 8,
+      "sha256": "74a48cd7e4c3056e3307030c632402a21ebfa31367aa5d0394f9d45c3cf1f8b3"
+    },
+    {
+      "order": 5,
+      "filename": "open_adoption_1993.txt",
+      "words": 1169,
+      "characters": 6095,
+      "paragraphs": 17,
+      "sha256": "003454326bca929db8d50ca8f93337c20e3243837460aade68d27666b61f1a85"
+    },
+    {
+      "order": 6,
+      "filename": "bottle_deposits_1978.txt",
+      "words": 1113,
+      "characters": 6150,
+      "paragraphs": 13,
+      "sha256": "e9bceab6c54917bb9bb0fa4e9a88547bdb57bc0f1aa7d43141fbf5bc426c602f"
+    },
+    {
+      "order": 7,
+      "filename": "bilingual_mass_1981.txt",
+      "words": 1140,
+      "characters": 6030,
+      "paragraphs": 8,
+      "sha256": "1011998d2bb81cbc760e3c684306aff9e1bd2e88d67bec54b2bacb7243061642"
+    },
+    {
+      "order": 8,
+      "filename": "roller_rink_1975.txt",
+      "words": 1152,
+      "characters": 5680,
+      "paragraphs": 8,
+      "sha256": "2505097013f7932c16d5e06f44e530027cef7c7c613dcae6a50fb2275ee2e42d"
+    },
+    {
+      "order": 9,
+      "filename": "hospice_dogs_1991.txt",
+      "words": 1147,
+      "characters": 5941,
+      "paragraphs": 9,
+      "sha256": "9bd981c428a10dfb2fbbc13d1fd1f8ef3bce75c99155cd3a84ba175f45880fd8"
+    },
+    {
+      "order": 10,
+      "filename": "pit_collections_1984.txt",
+      "words": 1130,
+      "characters": 5433,
+      "paragraphs": 8,
+      "sha256": "f2b751ad18bdff3cfd7f48943ceb9fd921f4370af1bce3967d380b60a1f87a1e"
+    },
+    {
+      "order": 11,
+      "filename": "chess_by_post_1971.txt",
+      "words": 1126,
+      "characters": 6223,
+      "paragraphs": 9,
+      "sha256": "87d996e546f5a4f2a6730954d2e7aa89f185899f1cee44c70708cc0a5270350c"
+    },
+    {
+      "order": 12,
+      "filename": "border_commute_1996.txt",
+      "words": 1143,
+      "characters": 5320,
+      "paragraphs": 15,
+      "sha256": "0e9aa622abcd9015d65029dabccc18f0c7991382686601684aad2710d0f2ec41"
+    },
+    {
+      "order": 13,
+      "filename": "cb_radio_1977.txt",
+      "words": 1137,
+      "characters": 5469,
+      "paragraphs": 8,
+      "sha256": "4eb0292a17724c5cae9d2d57d14dbbab67600573814529abc87ab0cd31360471"
+    },
+    {
+      "order": 14,
+      "filename": "garment_homework_1989.txt",
+      "words": 1151,
+      "characters": 6058,
+      "paragraphs": 7,
+      "sha256": "aa9a483ac3b2169f29535a2f3b6140aa2c33d82316ea4e68916116d0aca5d27a"
+    },
+    {
+      "order": 15,
+      "filename": "school_bus_1972.txt",
+      "words": 1125,
+      "characters": 5852,
+      "paragraphs": 7,
+      "sha256": "e4f25c26f29ac7181f707e73a9b80bd3abf8fa30fa2795e2b83043760f7c6bf9"
+    },
+    {
+      "order": 16,
+      "filename": "fruit_camp_1974.txt",
+      "words": 1152,
+      "characters": 5344,
+      "paragraphs": 8,
+      "sha256": "8f4c6d61cb1f83a578a474e6caf6c85f04ca84fb7d531347960d03a7660fd743"
+    },
+    {
+      "order": 17,
+      "filename": "women_crews_1976.txt",
+      "words": 1139,
+      "characters": 5962,
+      "paragraphs": 8,
+      "sha256": "a9a772fb569c1e6b39ee1765f3a32f3ee87a44dd3eacb141322d9c80cbc87813"
+    },
+    {
+      "order": 18,
+      "filename": "disco_night_1979.txt",
+      "words": 1144,
+      "characters": 5500,
+      "paragraphs": 8,
+      "sha256": "c0d72b781c9a062486d3e6cf6fcb8fcf0a89e6859e27b884b795807711ec2f99"
+    },
+    {
+      "order": 19,
+      "filename": "library_fines_1980.txt",
+      "words": 1135,
+      "characters": 6159,
+      "paragraphs": 10,
+      "sha256": "5bc43e9c42f0760f6583d0aa7fc21b09dd62d00dd39e58d3360e72280213ffe9"
+    },
+    {
+      "order": 20,
+      "filename": "separated_fathers_1982.txt",
+      "words": 1157,
+      "characters": 5372,
+      "paragraphs": 8,
+      "sha256": "06714e021e159f73e3c793e9b4a7c9eddcb013d175baa631f018dd9430ddebe9"
+    },
+    {
+      "order": 21,
+      "filename": "fishing_quotas_1983.txt",
+      "words": 1167,
+      "characters": 5604,
+      "paragraphs": 8,
+      "sha256": "ddca1630d7089e6acf5d1f7455387c77c3da63bcaff012eac14ff30260639e96"
+    },
+    {
+      "order": 22,
+      "filename": "hair_metal_1985.txt",
+      "words": 1142,
+      "characters": 5420,
+      "paragraphs": 7,
+      "sha256": "22b4745ae92cea6639c06803a63f4185b69c17cd49c2270caeb6ec3088b042ae"
+    },
+    {
+      "order": 23,
+      "filename": "embryo_wait_1987.txt",
+      "words": 1156,
+      "characters": 5893,
+      "paragraphs": 11,
+      "sha256": "dc56c4f4daab97167cb45259573a6db97c19a75b8a6e70ee6a7e0fe9e7baf661"
+    },
+    {
+      "order": 24,
+      "filename": "church_sanctuary_1988.txt",
+      "words": 1169,
+      "characters": 5828,
+      "paragraphs": 8,
+      "sha256": "d2764497054bfe9e763c567e4434c5b2b16e7896cd9b45e7f616a19b09db0ee5"
+    },
+    {
+      "order": 25,
+      "filename": "pigeon_lofts_1990.txt",
+      "words": 1134,
+      "characters": 5880,
+      "paragraphs": 7,
+      "sha256": "9747562d0c6314f574278d6d398beef1ba3ca9c5adc29fcf24be29294c3bfc8c"
+    },
+    {
+      "order": 26,
+      "filename": "gulf_reunion_1992.txt",
+      "words": 1152,
+      "characters": 5513,
+      "paragraphs": 7,
+      "sha256": "aef71cc4f13ed6378dd2b90bbaf3543489e61c78738fdfcb72d7d2ec8e866ca9"
+    },
+    {
+      "order": 27,
+      "filename": "casino_bus_1994.txt",
+      "words": 1144,
+      "characters": 5413,
+      "paragraphs": 7,
+      "sha256": "4bebb23c305eb252b3d4bfdd8edc6a059bcb5298599038df6a8510e5c9ea8b5c"
+    },
+    {
+      "order": 28,
+      "filename": "internet_cafe_1995.txt",
+      "words": 1150,
+      "characters": 6009,
+      "paragraphs": 8,
+      "sha256": "5dcf4628029a2b4ff30a0b5483154adc3ab45397823ded2dc8ccd22c4162b914"
+    },
+    {
+      "order": 29,
+      "filename": "language_mentors_1997.txt",
+      "words": 1163,
+      "characters": 5472,
+      "paragraphs": 8,
+      "sha256": "bd46ac9e4119125c1fc8be3ae97916a1117d44ac971f4bff7127a896b122b978"
+    },
+    {
+      "order": 30,
+      "filename": "seed_exchange_1999.txt",
+      "words": 1122,
+      "characters": 5818,
+      "paragraphs": 7,
+      "sha256": "d89b7c03c2e302bf5352e0911a6fb0be3a751eb6a5a8683f0f43106893cf9402"
+    }
+  ]
+}
