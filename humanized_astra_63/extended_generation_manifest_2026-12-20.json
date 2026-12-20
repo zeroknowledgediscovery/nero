@@ -1,0 +1,21 @@
+{
+  "cohort": "humanized_astra_63_long",
+  "generation_date": "2026-12-20",
+  "generator": "ChatGPT",
+  "protocol": "GenerationProtocolv1.0.md",
+  "selection_note": "The ten source passages were nominated by the researcher on the basis of prior detector results; this is a targeted extension cohort, not an independently sampled holdout.",
+  "generation_note": "Prose continued from the original machine-generated text in two sequential continuation blocks. No external passages, padding, or post-generation detector-driven revisions were used. Original source retained unchanged.",
+  "target": "At least 60000 characters including spaces",
+  "samples": [
+    {
+      "source": "girls_softball_1976.txt",
+      "source_blob_sha": "7d06714cba4115a0dce6382d8444eb1605519c60",
+      "output": "girls_softball_1976-_extened.txt",
+      "characters": 64207,
+      "letters_and_spaces_count": 63009,
+      "words_whitespace": 13003,
+      "sha256": "ee67ac67e0d3126129bd72ab8d92ee8a11f64878dd92dfe9fb1e88f42ddcb5bd",
+      "output_blob_sha": "de6480b98733974694f8f325834a274b043d0717"
+    }
+  ]
+}
