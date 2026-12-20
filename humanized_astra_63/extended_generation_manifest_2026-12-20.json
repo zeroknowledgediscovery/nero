@@ -9,7 +9,7 @@
   "source_selection": "Ten sources nominated by the researcher based on earlier detector results. These are a targeted extension cohort and not an independently sampled holdout.",
   "generation_method": "Preserve original AI-generated opening exactly and generate original contiguous continuations. No detector scoring or detector-based revisions were performed. For drafts exceeding the intended length, a deterministic whole-paragraph prefix was retained on the basis of length only; unabridged output separately preserved in humanized_astra_63_long_raw. That archive contains provenance, not additional samples.",
   "cohort_glob": "humanized_astra_63/*-_extened.txt",
-  "completion_status": "in progress (8 of 10)",
+  "completion_status": "complete (10 of 10)",
   "samples": [
     {
       "name": "girls_softball_1976",
@@ -184,6 +184,46 @@
         "raw_archive_exact": true,
         "release_is_prefix": true
       }
+    },
+    {
+      "name": "roller_rink_1975",
+      "path": "humanized_astra_63/roller_rink_1975-_extened.txt",
+      "raw_characters": 65296,
+      "normalized_letters_spaces": 64216,
+      "words": 13278,
+      "source_sha": "e81de860c33286d52781586d47a83adf6d925763",
+      "output_blob_sha": "3b9f4fda8a70e4e1a07e80d4803e4a1deb3a0d49",
+      "sha256": "4e6f6cf921e2f32f2a65073d6ca91e56874f4a98bf82cce189fab5ea61b73343",
+      "source_prefix_exact": true,
+      "remote_equals_local": true,
+      "url": "https://github.com/zeroknowledgediscovery/nero/blob/main/humanized_astra_63/roller_rink_1975-_extened.txt",
+      "generation_note": "Three sequential continuation blocks; full generated output released.",
+      "raw_archive": null
+    },
+    {
+      "name": "open_adoption_1993",
+      "path": "humanized_astra_63/open_adoption_1993-_extened.txt",
+      "raw_characters": 65574,
+      "normalized_letters_spaces": 64350,
+      "words": 12780,
+      "source_sha": "8f5f9222fa5de0cac2172e197673a31cbf2062ff",
+      "output_blob_sha": "6cc489da67881331b585349a369183247442f278",
+      "sha256": "9e3df7cf42ed4dec9c70c0f34e72f2919b63efd450e497152809c666140804b9",
+      "source_prefix_exact": true,
+      "remote_equals_local": true,
+      "url": "https://github.com/zeroknowledgediscovery/nero/blob/main/humanized_astra_63/open_adoption_1993-_extened.txt",
+      "generation_note": "Two sequential continuation blocks following diary format; full generated output released.",
+      "raw_archive": null
     }
-  ]
+  ],
+  "totals": {
+    "raw_characters": 641392,
+    "normalized_letters_spaces": 630652,
+    "words": 129708
+  },
+  "qa": {
+    "files": 10,
+    "unique_long_paragraphs": 427,
+    "exact_duplicate_long_paragraphs": 0
+  }
 }
