@@ -1,0 +1,86 @@
+{
+  "cohort": "humanized_astra_63_long_20261223",
+  "requested": 40,
+  "status": "in progress",
+  "completed": 4,
+  "date": "2026-12-23",
+  "protocol": "GenerationProtocolv1.0.md",
+  "generator": "ChatGPT, including user-authorized independent writing agents",
+  "provenance": "Independent entirely synthetic passages generated from scratch. No external prose, detector scoring, or detector-based revisions or selection. Target at least 60000 ASCII letters and spaces. Whole paragraph contiguous prefixes chosen only for length where an unabridged draft exceeded the requested range; raw draft archived separately.",
+  "normalization": "Count ASCII [A-Za-z ] only (literal spaces, not line breaks)",
+  "cohort_glob": "humanized_astra_63_long_20261223/*.txt",
+  "samples": [
+    {
+      "name": "01_laundry_committee_1971",
+      "path": "humanized_astra_63_long_20261223/01_laundry_committee_1971.txt",
+      "chars": 63500,
+      "normalized": 62582,
+      "words": 13079,
+      "sha256": "722d9c1e0a461aba1a880bcc7a7b6bacedd7089283cf18f112356e85b494a270",
+      "blob": "6d6f881b34c0e523c2c99b5623eb720cd9b912a5",
+      "verified": true,
+      "commit": "9c51e8b555c46810c8d1a186298f63b260d69c9d",
+      "raw_archive": {
+        "name": "01_laundry_committee_1971",
+        "path": "humanized_astra_63_long_20261223_raw/01_laundry_committee_1971-full.txt",
+        "chars": 70520,
+        "normalized": 69511,
+        "sha256": "66e185645bff885edde4c41963d03639c753dafb7c557c8947bfe06f6e61f4fa",
+        "blob": "91d1ec6946a90c6333458c5202f6b19e68d26e75",
+        "verified": true
+      }
+    },
+    {
+      "name": "02_shrimp_cooperative_1978",
+      "path": "humanized_astra_63_long_20261223/02_shrimp_cooperative_1978.txt",
+      "chars": 65355,
+      "normalized": 64505,
+      "words": 13386,
+      "sha256": "357fb4a9f6945557d67996da9b4753d418bc57f75dace930fed504d5db6c7f31",
+      "blob": "e6fcf82582fe876e2de8aa4f4c1aed4d0ff50d31",
+      "verified": true,
+      "commit": "cf48eb01f7b306683dedc84c532e1ed4ab0eb0ee",
+      "raw_archive": {
+        "name": "02_shrimp_cooperative_1978",
+        "path": "humanized_astra_63_long_20261223_raw/02_shrimp_cooperative_1978-full.txt",
+        "chars": 69139,
+        "normalized": 68248,
+        "sha256": "5074b453a8d6b0e1b37e23cd8df3b1f24d6c762d942f184beeccfd81e7ea47d0",
+        "blob": "2c58b7f0a214025e898724fc56e9b3f7d4bd28e7",
+        "verified": true
+      }
+    },
+    {
+      "name": "03_bookmobile_route_1981",
+      "path": "humanized_astra_63_long_20261223/03_bookmobile_route_1981.txt",
+      "chars": 65527,
+      "normalized": 64625,
+      "words": 13308,
+      "sha256": "cd43a80828d07f2083de5d5860b9843ad6dfcfa20c4b58f01042d8e02998af16",
+      "blob": "0d971621a4dadb9d3ce30551bd7495fbdc84cec1",
+      "verified": true,
+      "commit": "6bc3c329c428f04b184ef79e0c7cccd20013c9ed",
+      "raw_archive": null
+    },
+    {
+      "name": "04_mill_day_care_1986",
+      "path": "humanized_astra_63_long_20261223/04_mill_day_care_1986.txt",
+      "chars": 64162,
+      "normalized": 63362,
+      "words": 13144,
+      "sha256": "fba1370f0edce7338bbf026b498a4cf36de656bbe1e499df63de402a664bbfa7",
+      "blob": "c1dae9397f310b6ffe505e499f8cefa892fb1dbf",
+      "verified": true,
+      "commit": "14077b0a68fcf1ef2ccc49cd45f28708fc8af645",
+      "raw_archive": {
+        "name": "04_mill_day_care_1986",
+        "path": "humanized_astra_63_long_20261223_raw/04_mill_day_care_1986-full.txt",
+        "chars": 82339,
+        "normalized": 81352,
+        "sha256": "e0be9f99fd69194dec290f33c1d08d87116653fb6b4d73ca34e27a6c0b950da4",
+        "blob": "7528d4f2beb5135ee0cdff149ae3bee0c0c0b753",
+        "verified": true
+      }
+    }
+  ]
+}
