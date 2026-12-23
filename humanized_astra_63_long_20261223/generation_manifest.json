@@ -1,8 +1,8 @@
 {
   "cohort": "humanized_astra_63_long_20261223",
   "requested": 40,
-  "status": "in progress",
-  "completed": 39,
+  "status": "complete",
+  "completed": 40,
   "date": "2026-12-23",
   "protocol": "GenerationProtocolv1.0.md",
   "generator": "ChatGPT, including user-authorized independent writing agents",
@@ -786,6 +786,37 @@
       ]
     },
     {
+      "name": "39_school_lunch_1995",
+      "path": "humanized_astra_63_long_20261223/39_school_lunch_1995.txt",
+      "chars": 67042,
+      "normalized": 66138,
+      "words": 13478,
+      "sha256": "a8a8368f0d112617728f3b704305855dfc550671e37122b77dbb38d97c21940c",
+      "blob": "618af3519ce86b863630c93c95c4322db7bd3a3a",
+      "commit": "107c6bb13217876322ddbba5487f94c68a1de2af",
+      "verified": true,
+      "raw_archive": {
+        "name": "39_school_lunch_1995",
+        "path": "humanized_astra_63_long_20261223_raw/39_school_lunch_1995-full.txt",
+        "chars": 111673,
+        "normalized": 110216,
+        "sha256": "2ffa85258587f369532017d397ca2f8f24659f9d85bb7292b3f1ea397f1e99f6",
+        "blob": "76adebbdb58f79bc851d149031f5b3bc38ddace3",
+        "verified": true,
+        "prefix": true
+      },
+      "source_blocks": [
+        {
+          "path": "humanized_astra_63_long_20261223_raw/_blocks/39_school_lunch_1995-block1.txt",
+          "blob": "40a6b63c94c9643b26a3e773c5595b78a962209b"
+        },
+        {
+          "path": "humanized_astra_63_long_20261223_raw/_blocks/39_school_lunch_1995-block2.txt",
+          "blob": "3a4f8814548bbfeed06debd82dea092150cc41c4"
+        }
+      ]
+    },
+    {
       "name": "40_housing_cooperative_1999",
       "path": "humanized_astra_63_long_20261223/40_housing_cooperative_1999.txt",
       "chars": 62585,
@@ -805,27 +836,34 @@
     }
   ],
   "totals": {
-    "raw": 2509117,
-    "normalized": 2475740,
-    "words": 508908
+    "raw": 2576159,
+    "normalized": 2541878,
+    "words": 522386
   },
   "technical_interruption": "The local workspace disconnected during attempted generations numbered 29–32; their initial writes could not be verified or recovered. Subsequent independent replacement generations use direct repository storage, without detector feedback or selection. No interrupted/unverified text is counted in the release. A subsequent environment-state change reset volatile storage and interrupted drafts 33–35; original generation blocks are now preserved as individual GitHub files as soon as each is generated.",
   "integrity_checks": {
     "release_check": {
-      "count": 38,
-      "min": 60269,
-      "max": 68328,
+      "count": 40,
+      "normalized_min": 60269,
+      "normalized_max": 68328,
+      "raw_min": 61135,
+      "raw_max": 69363,
+      "word_min": 12211,
+      "word_max": 14040,
       "errors": [],
-      "duplicates": []
+      "duplicates": [],
+      "exact_long_paragraphs": 848
     },
     "archive_check": {
-      "count": 30,
+      "count": 32,
       "errors": []
     },
     "source_block_check": {
-      "count": 5,
+      "count": 7,
       "errors": []
     },
-    "scope": "38 releases at checkpoint; rerun when final two arrive."
-  }
+    "scope": "all 40 released passages, all 32 full archives, all 7 individually preserved source-block sets"
+  },
+  "minimum_normalized_characters": 60000,
+  "detector_based_selection": false
 }
