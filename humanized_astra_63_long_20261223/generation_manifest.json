@@ -782,5 +782,23 @@
     "normalized": 2413391,
     "words": 496163
   },
-  "technical_interruption": "The local workspace disconnected during attempted generations numbered 29–32; their initial writes could not be verified or recovered. Subsequent independent replacement generations use direct repository storage, without detector feedback or selection. No interrupted/unverified text is counted in the release. A subsequent environment-state change reset volatile storage and interrupted drafts 33–35; original generation blocks are now preserved as individual GitHub files as soon as each is generated."
+  "technical_interruption": "The local workspace disconnected during attempted generations numbered 29–32; their initial writes could not be verified or recovered. Subsequent independent replacement generations use direct repository storage, without detector feedback or selection. No interrupted/unverified text is counted in the release. A subsequent environment-state change reset volatile storage and interrupted drafts 33–35; original generation blocks are now preserved as individual GitHub files as soon as each is generated.",
+  "integrity_checks": {
+    "release_check": {
+      "count": 38,
+      "min": 60269,
+      "max": 68328,
+      "errors": [],
+      "duplicates": []
+    },
+    "archive_check": {
+      "count": 30,
+      "errors": []
+    },
+    "source_block_check": {
+      "count": 5,
+      "errors": []
+    },
+    "scope": "38 releases at checkpoint; rerun when final two arrive."
+  }
 }
