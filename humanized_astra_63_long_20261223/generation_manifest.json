@@ -2,7 +2,7 @@
   "cohort": "humanized_astra_63_long_20261223",
   "requested": 40,
   "status": "in progress",
-  "completed": 8,
+  "completed": 12,
   "date": "2026-12-23",
   "protocol": "GenerationProtocolv1.0.md",
   "generator": "ChatGPT, including user-authorized independent writing agents",
@@ -165,11 +165,87 @@
         "verified": true,
         "prefix": true
       }
+    },
+    {
+      "name": "09_harbor_cannery_1984",
+      "path": "humanized_astra_63_long_20261223/09_harbor_cannery_1984.txt",
+      "chars": 64389,
+      "normalized": 63446,
+      "words": 13292,
+      "sha256": "522701e16e311c98cb6d79520f249fa23f292a597be30f4fadb7ef5ec7dbe1a7",
+      "blob": "2c9dd31d9e77cdc449ec5a161119a1bb84a68694",
+      "verified": true,
+      "commit": "c92fae67bf2f2ab31425d795ce7cc79b91ed6a85",
+      "raw_archive": {
+        "name": "09_harbor_cannery_1984",
+        "path": "humanized_astra_63_long_20261223_raw/09_harbor_cannery_1984-full.txt",
+        "chars": 68839,
+        "normalized": 67838,
+        "sha256": "ec0ee767d9ea03f564e22c66f18c3cb3ff450b4704a7124f4e6165b88014fc6f",
+        "blob": "5f84d05bdc748519aafa4abd445420c99d3504f4",
+        "verified": true,
+        "prefix": true
+      }
+    },
+    {
+      "name": "10_county_fair_access_1994",
+      "path": "humanized_astra_63_long_20261223/10_county_fair_access_1994.txt",
+      "chars": 67344,
+      "normalized": 66507,
+      "words": 13711,
+      "sha256": "4d37a8794dc237e879b33d422495eaf7b7d34a6aebb4c9379e077e311e5311ee",
+      "blob": "91507f4dd14ec5106be9e548ed9f46c7102a8474",
+      "verified": true,
+      "commit": "6520514e933d85e4dff132b6554e68488b70ca76",
+      "raw_archive": null
+    },
+    {
+      "name": "11_city_bus_pass_1977",
+      "path": "humanized_astra_63_long_20261223/11_city_bus_pass_1977.txt",
+      "chars": 64980,
+      "normalized": 64163,
+      "words": 13367,
+      "sha256": "a16082a5d16d9c8d108b4a7ca58b062daf89f3f3bd588196764af2b6eccb20db",
+      "blob": "9e7dbb71f9f8c504f81ab64d65732639b7d7e635",
+      "verified": true,
+      "commit": "1f69ce3159b1ae5e1e6dddb7181bcc5f3625aa0b",
+      "raw_archive": {
+        "name": "11_city_bus_pass_1977",
+        "path": "humanized_astra_63_long_20261223_raw/11_city_bus_pass_1977-full.txt",
+        "chars": 71697,
+        "normalized": 70781,
+        "sha256": "04cba36cd301006e602ce7d7a6375460cbabacda9104848018138e5f59ce492a",
+        "blob": "8e71a27968ae1a0b841ed22ba420d9c1384cd7e0",
+        "verified": true,
+        "prefix": true
+      }
+    },
+    {
+      "name": "12_newspaper_pasteup_1990",
+      "path": "humanized_astra_63_long_20261223/12_newspaper_pasteup_1990.txt",
+      "chars": 66632,
+      "normalized": 65928,
+      "words": 13427,
+      "sha256": "528c27606f0226e0306fc280aef54c8fce11a6bbc6f6bbc27c4dabca8d75e1e8",
+      "blob": "5625b39f1d91d2f5e30030a8fb6452e57e87b2a4",
+      "verified": true,
+      "commit": "e0084105f394ebfdeb5ba91eb08bd6f5649f29af",
+      "raw_archive": {
+        "name": "12_newspaper_pasteup_1990",
+        "path": "humanized_astra_63_long_20261223_raw/12_newspaper_pasteup_1990-full.txt",
+        "chars": 71946,
+        "normalized": 71184,
+        "sha256": "13f63aa451eb3bcf126e90fbfd71883847f71aac9ef21826fe9db4722afd2157",
+        "blob": "7b9a2e1c2584426e43d549eaa759ed1e263ff465",
+        "verified": true,
+        "prefix": true
+      },
+      "qa_note": "One inadvertent non-English word in the generated text was retained for provenance; ASCII normalization excludes it."
     }
   ],
   "totals": {
-    "raw": 513721,
-    "normalized": 506975,
-    "words": 105019
+    "raw": 777066,
+    "normalized": 767019,
+    "words": 158816
   }
 }
