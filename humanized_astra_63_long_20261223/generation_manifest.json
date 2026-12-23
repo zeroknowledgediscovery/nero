@@ -2,7 +2,7 @@
   "cohort": "humanized_astra_63_long_20261223",
   "requested": 40,
   "status": "in progress",
-  "completed": 38,
+  "completed": 39,
   "date": "2026-12-23",
   "protocol": "GenerationProtocolv1.0.md",
   "generator": "ChatGPT, including user-authorized independent writing agents",
@@ -759,6 +759,33 @@
       "qa_note": "Full unabridged output retained as release (68,437 characters); no eligible paragraph boundary within preferred raw cap."
     },
     {
+      "name": "38_catalog_warehouse_1981",
+      "path": "humanized_astra_63_long_20261223/38_catalog_warehouse_1981.txt",
+      "chars": 63160,
+      "normalized": 62349,
+      "words": 12745,
+      "sha256": "818874ac2f0b8cfd7978b0950db6f9f533a665e4e5308fb70f76558d90aa6ecb",
+      "blob": "bdc285c7979c52a9085ad0f4b05aef49cfbdf3cf",
+      "commit": "42e86371bed671a2cb3baff25f998cd23301a62e",
+      "verified": true,
+      "raw_archive": {
+        "name": "38_catalog_warehouse_1981",
+        "path": "humanized_astra_63_long_20261223_raw/38_catalog_warehouse_1981-full.txt",
+        "chars": 121710,
+        "normalized": 120278,
+        "sha256": "5fdbddaf1363cc042ee56255b4fd4eaf283b62b4f763734ae4d0771840f41747",
+        "blob": "120248430000e6e815115b51d07cf06002d590ab",
+        "verified": true,
+        "prefix": true
+      },
+      "source_blocks": [
+        {
+          "path": "humanized_astra_63_long_20261223_raw/_blocks/38_catalog_warehouse_1981-block1.txt",
+          "blob": "120248430000e6e815115b51d07cf06002d590ab"
+        }
+      ]
+    },
+    {
       "name": "40_housing_cooperative_1999",
       "path": "humanized_astra_63_long_20261223/40_housing_cooperative_1999.txt",
       "chars": 62585,
@@ -778,9 +805,9 @@
     }
   ],
   "totals": {
-    "raw": 2445957,
-    "normalized": 2413391,
-    "words": 496163
+    "raw": 2509117,
+    "normalized": 2475740,
+    "words": 508908
   },
   "technical_interruption": "The local workspace disconnected during attempted generations numbered 29–32; their initial writes could not be verified or recovered. Subsequent independent replacement generations use direct repository storage, without detector feedback or selection. No interrupted/unverified text is counted in the release. A subsequent environment-state change reset volatile storage and interrupted drafts 33–35; original generation blocks are now preserved as individual GitHub files as soon as each is generated.",
   "integrity_checks": {
