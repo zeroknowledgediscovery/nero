@@ -2,7 +2,7 @@
   "cohort": "humanized_astra_63_long_20261223",
   "requested": 40,
   "status": "in progress",
-  "completed": 4,
+  "completed": 8,
   "date": "2026-12-23",
   "protocol": "GenerationProtocolv1.0.md",
   "generator": "ChatGPT, including user-authorized independent writing agents",
@@ -81,6 +81,95 @@
         "blob": "7528d4f2beb5135ee0cdff149ae3bee0c0c0b753",
         "verified": true
       }
+    },
+    {
+      "name": "05_church_sponsorship_1991",
+      "path": "humanized_astra_63_long_20261223/05_church_sponsorship_1991.txt",
+      "chars": 64562,
+      "normalized": 63610,
+      "words": 13144,
+      "sha256": "f2c89fc4b9ab2ca913c0c14fc1335c0b1a6657c30b3122774dca6a6389559007",
+      "blob": "1d46a39370d177caa5d46ffc650e0cd9c83cde7b",
+      "verified": true,
+      "commit": "65fdbdbd8d86d3fb6bcdb44eab86efb284517bf8",
+      "raw_archive": {
+        "name": "05_church_sponsorship_1991",
+        "path": "humanized_astra_63_long_20261223_raw/05_church_sponsorship_1991-full.txt",
+        "chars": 76493,
+        "normalized": 75381,
+        "sha256": "b524b08682d4d5ebcabb568e53c990736cb1ac3622fe3b74a767e5a614fc0a7b",
+        "blob": "f25fbf1e32f2a65bed963f77fb07a74a91a22088",
+        "verified": true,
+        "prefix": true
+      }
+    },
+    {
+      "name": "06_school_consolidation_1973",
+      "path": "humanized_astra_63_long_20261223/06_school_consolidation_1973.txt",
+      "chars": 62871,
+      "normalized": 62148,
+      "words": 12996,
+      "sha256": "c4fe871fb38ab8d0e2c387e946f15fdf6fe5d6bb375bdafbfb3050b4367eda9f",
+      "blob": "b5c3c137856f7d32f7fc873e535e2d61507f4190",
+      "verified": true,
+      "commit": "e8e7163e4a30b1f61b72e1881a2b2fa5e22ce707",
+      "raw_archive": {
+        "name": "06_school_consolidation_1973",
+        "path": "humanized_astra_63_long_20261223_raw/06_school_consolidation_1973-full.txt",
+        "chars": 72025,
+        "normalized": 71187,
+        "sha256": "5554a72233be3a7c5636a8431859440f2852ca192cbea861af5cd83872206467",
+        "blob": "0c66c1a11a0094346585aa3d2f09dfffe0222253",
+        "verified": true,
+        "prefix": true
+      }
+    },
+    {
+      "name": "07_community_radio_1996",
+      "path": "humanized_astra_63_long_20261223/07_community_radio_1996.txt",
+      "chars": 63424,
+      "normalized": 62593,
+      "words": 12737,
+      "sha256": "677f856f0cf4dcdde28bcc4396ed751f6becda4870325b4c47f36f7195f1a8bf",
+      "blob": "476a0012a4a19e1d7d70a76c4b8647d0816d5ec3",
+      "verified": true,
+      "commit": "edda65f2853a422d317c17ee2866d200504d9828",
+      "raw_archive": {
+        "name": "07_community_radio_1996",
+        "path": "humanized_astra_63_long_20261223_raw/07_community_radio_1996-full.txt",
+        "chars": 78102,
+        "normalized": 77092,
+        "sha256": "1107892e9d0cfdc3ddb0bea93e3030b0d8637bd6e2df15fbeea0bf3ccf0b2fc1",
+        "blob": "785a9aaba2733b2990d38c7c6e7323bb104ad249",
+        "verified": true,
+        "prefix": true
+      }
+    },
+    {
+      "name": "08_pharmacy_cards_1995",
+      "path": "humanized_astra_63_long_20261223/08_pharmacy_cards_1995.txt",
+      "chars": 64320,
+      "normalized": 63550,
+      "words": 13225,
+      "sha256": "a52dd97400f91ade1c85495b3e72b6ca0aab0edcff6f828b0e45f6bfb3a35332",
+      "blob": "126c3d4b2790e4b9bf63c427b84db194aaaee683",
+      "verified": true,
+      "commit": "c6120ddcf8bad0f964d9872f5a630e4cb0ef798f",
+      "raw_archive": {
+        "name": "08_pharmacy_cards_1995",
+        "path": "humanized_astra_63_long_20261223_raw/08_pharmacy_cards_1995-full.txt",
+        "chars": 91457,
+        "normalized": 90416,
+        "sha256": "ebefc28f5392ca8b317187951647f231c8d260a10ace718f729a00d8b4d4feee",
+        "blob": "f50b28b3719e35359ff74a207459aaa999215817",
+        "verified": true,
+        "prefix": true
+      }
     }
-  ]
+  ],
+  "totals": {
+    "raw": 513721,
+    "normalized": 506975,
+    "words": 105019
+  }
 }
