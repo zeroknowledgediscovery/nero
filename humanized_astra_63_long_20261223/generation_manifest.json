@@ -2,7 +2,7 @@
   "cohort": "humanized_astra_63_long_20261223",
   "requested": 40,
   "status": "in progress",
-  "completed": 24,
+  "completed": 28,
   "date": "2026-12-23",
   "protocol": "GenerationProtocolv1.0.md",
   "generator": "ChatGPT, including user-authorized independent writing agents",
@@ -459,11 +459,95 @@
         "verified": true,
         "prefix": true
       }
+    },
+    {
+      "name": "25_clinic_appointments_1989",
+      "path": "humanized_astra_63_long_20261223/25_clinic_appointments_1989.txt",
+      "chars": 61206,
+      "normalized": 60319,
+      "words": 12467,
+      "sha256": "908782429b3827ed4f12e980fe09a0a421efca68f9ef3646c582a437060b3b69",
+      "blob": "3f98150018acef01039f7915919a4219838ed98a",
+      "verified": true,
+      "commit": "9dbe7b6918cdec4a2ff9d588620867e454334b56",
+      "raw_archive": {
+        "name": "25_clinic_appointments_1989",
+        "path": "humanized_astra_63_long_20261223_raw/25_clinic_appointments_1989-full.txt",
+        "chars": 69551,
+        "normalized": 68557,
+        "sha256": "0ef0f85432ba73b7b303c953f1405588e2d480ed1669cc6d8c380f64d26cad66",
+        "blob": "66f7a70eba0d794bf3c0b6802e7bd834286428e5",
+        "verified": true,
+        "prefix": true
+      }
+    },
+    {
+      "name": "26_coal_town_motel_1983",
+      "path": "humanized_astra_63_long_20261223/26_coal_town_motel_1983.txt",
+      "chars": 62403,
+      "normalized": 61375,
+      "words": 12730,
+      "sha256": "4cc68a49b0c4873b6c336b7fdeb3bf4cdf6c321f5ab02503b754ad61f29a3b40",
+      "blob": "6264376e1c5d08107ba2fb0463f2c5450768831c",
+      "verified": true,
+      "commit": "088630dc1e44bb8906c767f561ef494ab5515086",
+      "raw_archive": {
+        "name": "26_coal_town_motel_1983",
+        "path": "humanized_astra_63_long_20261223_raw/26_coal_town_motel_1983-full.txt",
+        "chars": 68301,
+        "normalized": 67170,
+        "sha256": "9e119c879a459d7e63e78fa38aa2c1ca433a5d49ba80aa991c2611d3bdcb47b9",
+        "blob": "da8525bbe42ca13dc7d9ca2c1c89b84d690a6c0f",
+        "verified": true,
+        "prefix": true
+      }
+    },
+    {
+      "name": "27_senior_lunch_bus_1998",
+      "path": "humanized_astra_63_long_20261223/27_senior_lunch_bus_1998.txt",
+      "chars": 61135,
+      "normalized": 60269,
+      "words": 12468,
+      "sha256": "33f9ae58f9f006279249348eb473d4e01f6754948cd2559ede290172325ce6ba",
+      "blob": "c8e27fcd7c21363a545d20a47b4b968e5cc5166a",
+      "verified": true,
+      "commit": "bae5397b7b54d6328a8452e91847e9fb2a9f95f5",
+      "raw_archive": {
+        "name": "27_senior_lunch_bus_1998",
+        "path": "humanized_astra_63_long_20261223_raw/27_senior_lunch_bus_1998-full.txt",
+        "chars": 68689,
+        "normalized": 67719,
+        "sha256": "d709f0b83f294ffde0d43270ae6a36c3dd9c1c4ea941466b4ea1f95ff18ec6ce",
+        "blob": "7ae55b50dca2454fa1f4d192831faf677371f030",
+        "verified": true,
+        "prefix": true
+      }
+    },
+    {
+      "name": "28_ham_radio_weather_1974",
+      "path": "humanized_astra_63_long_20261223/28_ham_radio_weather_1974.txt",
+      "chars": 66090,
+      "normalized": 65257,
+      "words": 13220,
+      "sha256": "8d7e70e57f0b50d5ba51b2fc30661a1a2767e19827040775fb90ece6f93d1fc6",
+      "blob": "e150bd41f988388402a28f01c72548d2aafdb6fc",
+      "verified": true,
+      "commit": "bc6f2f040e3652b82412dcbd14178ffd4e004d4f",
+      "raw_archive": {
+        "name": "28_ham_radio_weather_1974",
+        "path": "humanized_astra_63_long_20261223_raw/28_ham_radio_weather_1974-full.txt",
+        "chars": 98207,
+        "normalized": 96974,
+        "sha256": "41280736330037e861d820ef421174dc077345696667c21ec784e580acdbf10e",
+        "blob": "9acca966e578aa1890f40aa38bba6ecf36f57bee",
+        "verified": true,
+        "prefix": true
+      }
     }
   ],
   "totals": {
-    "raw": 1552451,
-    "normalized": 1531967,
-    "words": 316892
+    "raw": 1803285,
+    "normalized": 1779187,
+    "words": 367777
   }
 }
