@@ -2,7 +2,7 @@
   "cohort": "humanized_astra_63_long_20261223",
   "requested": 40,
   "status": "in progress",
-  "completed": 16,
+  "completed": 20,
   "date": "2026-12-23",
   "protocol": "GenerationProtocolv1.0.md",
   "generator": "ChatGPT, including user-authorized independent writing agents",
@@ -317,11 +317,69 @@
         "verified": true,
         "prefix": true
       }
+    },
+    {
+      "name": "17_video_rental_1992",
+      "path": "humanized_astra_63_long_20261223/17_video_rental_1992.txt",
+      "chars": 63834,
+      "normalized": 62706,
+      "words": 13104,
+      "sha256": "55c9b90401cd320c35b4bb141005e9c24d20299964b991371607c067db6729b6",
+      "blob": "26c7da9098a75a645a88ccb1e04419ddc471a7e1",
+      "verified": true,
+      "commit": "170151642698e901a6ed03843586f8defcbdb8dd",
+      "raw_archive": null
+    },
+    {
+      "name": "18_prison_visiting_1980",
+      "path": "humanized_astra_63_long_20261223/18_prison_visiting_1980.txt",
+      "chars": 64536,
+      "normalized": 63598,
+      "words": 12971,
+      "sha256": "27be2d04129cbe165fe471f411d039003730626c6f3cca6767c92bedeb53ab79",
+      "blob": "644b7d03fb479abd30ea1df52c536e2951c04914",
+      "verified": true,
+      "commit": "186579738c5ed222329658ee5a616ef5958bfda1",
+      "raw_archive": null
+    },
+    {
+      "name": "19_football_boosters_1987",
+      "path": "humanized_astra_63_long_20261223/19_football_boosters_1987.txt",
+      "chars": 62972,
+      "normalized": 62088,
+      "words": 12879,
+      "sha256": "ceddef219d7f83d86f32ffacbd7451a10c511929e62aa34015f61960358d4637",
+      "blob": "d6b8d1ab774f7e7d9ba677fd516d0accab06b6c2",
+      "verified": true,
+      "commit": "c975165091bea72d830e2abde0d0863e2e57f956",
+      "raw_archive": {
+        "name": "19_football_boosters_1987",
+        "path": "humanized_astra_63_long_20261223_raw/19_football_boosters_1987-full.txt",
+        "chars": 71466,
+        "normalized": 70475,
+        "sha256": "d1ba2a26f77a68a4cc838542c9646902eea970074b0b796d4b3c1c43ef493835",
+        "blob": "ff04f548dd05463e4edaccc43772c461a92fa81f",
+        "verified": true,
+        "prefix": true
+      }
+    },
+    {
+      "name": "20_commuter_rail_1999",
+      "path": "humanized_astra_63_long_20261223/20_commuter_rail_1999.txt",
+      "chars": 65013,
+      "normalized": 63998,
+      "words": 12696,
+      "sha256": "9752c789923c5d0334aef7687604a046e8c921f9652bf1273c663a70c18ddd73",
+      "blob": "acccbd57418cd7b77fb5d2e0fde7150e0d178d2b",
+      "verified": true,
+      "commit": "f70966a8288f2eafb642d27c6c2c0ebd7ebabae3",
+      "raw_archive": null,
+      "qa_note": "The narrator's January 3 weekday recollections are internally inconsistent; retained as generated."
     }
   ],
   "totals": {
-    "raw": 1038107,
-    "normalized": 1025010,
-    "words": 212453
+    "raw": 1294462,
+    "normalized": 1277400,
+    "words": 264103
   }
 }
