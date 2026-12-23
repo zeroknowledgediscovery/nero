@@ -2,7 +2,7 @@
   "cohort": "humanized_astra_63_long_20261223",
   "requested": 40,
   "status": "in progress",
-  "completed": 12,
+  "completed": 16,
   "date": "2026-12-23",
   "protocol": "GenerationProtocolv1.0.md",
   "generator": "ChatGPT, including user-authorized independent writing agents",
@@ -241,11 +241,87 @@
         "prefix": true
       },
       "qa_note": "One inadvertent non-English word in the generated text was retained for provenance; ASCII normalization excludes it."
+    },
+    {
+      "name": "13_mobile_home_water_1982",
+      "path": "humanized_astra_63_long_20261223/13_mobile_home_water_1982.txt",
+      "chars": 62747,
+      "normalized": 61797,
+      "words": 13054,
+      "sha256": "146d6050b69dc890d8e0d7a1e5b848b8b771ed3a7f8d54853d95015a1076f53d",
+      "blob": "e7a7f67bdcf5e23362bddaa96469279c173f2f83",
+      "verified": true,
+      "commit": "72c5f1aecf118d2ddae4ec6de68ca9d0db7c6373",
+      "raw_archive": {
+        "name": "13_mobile_home_water_1982",
+        "path": "humanized_astra_63_long_20261223_raw/13_mobile_home_water_1982-full.txt",
+        "chars": 74334,
+        "normalized": 73249,
+        "sha256": "a422439160bbc2780c948b2c87f047743e2267c1dfe0f0ffdc74372cebb639b6",
+        "blob": "937e219a1113df01b39fc44ea418e8159d5167bf",
+        "verified": true,
+        "prefix": true
+      },
+      "qa_note": "A potentially anachronistic use of the term 'internet' for an intercom was retained without revision."
+    },
+    {
+      "name": "14_party_line_1970",
+      "path": "humanized_astra_63_long_20261223/14_party_line_1970.txt",
+      "chars": 67237,
+      "normalized": 66489,
+      "words": 13814,
+      "sha256": "393af6b83d545cb388e3f624ee90ed04134a1a63c676b78497c7cdcc68d2d034",
+      "blob": "88b71c2add2ce886106551e55bf049f1148e698f",
+      "verified": true,
+      "commit": "52162a4350a34558aa9a877452bd4de028e92e7f",
+      "raw_archive": null
+    },
+    {
+      "name": "15_public_pool_1975",
+      "path": "humanized_astra_63_long_20261223/15_public_pool_1975.txt",
+      "chars": 66612,
+      "normalized": 65848,
+      "words": 13640,
+      "sha256": "19796f1ecdb518e1f6fcd11e57411ba48ccd016f3bd44682bb042ad8f9345323",
+      "blob": "9696e24f34c41e2b1a9b1098cf42d517dfa56114",
+      "verified": true,
+      "commit": "49b64d480b799830a660a4ae19000063e908b954",
+      "raw_archive": {
+        "name": "15_public_pool_1975",
+        "path": "humanized_astra_63_long_20261223_raw/15_public_pool_1975-full.txt",
+        "chars": 68867,
+        "normalized": 68068,
+        "sha256": "05242f1e868ef75a070426fa003d2591a9eb7f4803ca713b6a58211ab4604635",
+        "blob": "2329ecf2bc1d0d539f5bcf074f245b42ffa168b2",
+        "verified": true,
+        "prefix": true
+      }
+    },
+    {
+      "name": "16_school_screening_1988",
+      "path": "humanized_astra_63_long_20261223/16_school_screening_1988.txt",
+      "chars": 64445,
+      "normalized": 63857,
+      "words": 13129,
+      "sha256": "d8e719b4b5ec4000f71332dd9cf26dfaa2f177884f93d577f8cbd0af5891ce40",
+      "blob": "7c0e803290fbccca7570cebb16dbda662ce0d82c",
+      "verified": true,
+      "commit": "c27c23cb1775faffa882452c3fd6e263dd6f14d6",
+      "raw_archive": {
+        "name": "16_school_screening_1988",
+        "path": "humanized_astra_63_long_20261223_raw/16_school_screening_1988-full.txt",
+        "chars": 74049,
+        "normalized": 73374,
+        "sha256": "4d3698d5b2182077d603b2a481d6255e42d62efc2af8070c4b520df7281a138b",
+        "blob": "8344536259288d6881fce2083f9e9d20cb9a9a5b",
+        "verified": true,
+        "prefix": true
+      }
     }
   ],
   "totals": {
-    "raw": 777066,
-    "normalized": 767019,
-    "words": 158816
+    "raw": 1038107,
+    "normalized": 1025010,
+    "words": 212453
   }
 }
