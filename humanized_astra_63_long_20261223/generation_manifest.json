@@ -2,7 +2,7 @@
   "cohort": "humanized_astra_63_long_20261223",
   "requested": 40,
   "status": "in progress",
-  "completed": 33,
+  "completed": 34,
   "date": "2026-12-23",
   "protocol": "GenerationProtocolv1.0.md",
   "generator": "ChatGPT, including user-authorized independent writing agents",
@@ -640,12 +640,30 @@
       "commit": "08983a8dd6fa8c4fbb4034660bb91dd0faa6b9a4",
       "verified": true,
       "raw_archive": null
+    },
+    {
+      "name": "40_housing_cooperative_1999",
+      "path": "humanized_astra_63_long_20261223/40_housing_cooperative_1999.txt",
+      "chars": 62585,
+      "normalized": 61871,
+      "words": 12285,
+      "sha256": "bb32603b685f0db4cba8bc1570ea59e536b18b213a3f37acf7bf01c1d6110d71",
+      "blob": "e6dd96758f73cefaaa25c444e9ea43cdb1a49d92",
+      "commit": "0b111d4d341973dcd365ea49c7dcb5ca10b85b96",
+      "verified": true,
+      "raw_archive": null,
+      "source_blocks": [
+        {
+          "path": "humanized_astra_63_long_20261223_raw/_blocks/40_housing_cooperative_1999-block1.txt",
+          "blob": "e6dd96758f73cefaaa25c444e9ea43cdb1a49d92"
+        }
+      ]
     }
   ],
   "totals": {
-    "raw": 2124267,
-    "normalized": 2095652,
-    "words": 432249
+    "raw": 2186852,
+    "normalized": 2157523,
+    "words": 444534
   },
-  "technical_interruption": "The local workspace disconnected during attempted generations numbered 29–32; their initial writes could not be verified or recovered. Subsequent independent replacement generations use direct repository storage, without detector feedback or selection. No interrupted/unverified text is counted in the release."
+  "technical_interruption": "The local workspace disconnected during attempted generations numbered 29–32; their initial writes could not be verified or recovered. Subsequent independent replacement generations use direct repository storage, without detector feedback or selection. No interrupted/unverified text is counted in the release. A subsequent environment-state change reset volatile storage and interrupted drafts 33–35; original generation blocks are now preserved as individual GitHub files as soon as each is generated."
 }
