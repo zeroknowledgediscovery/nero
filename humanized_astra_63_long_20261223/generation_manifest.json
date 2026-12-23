@@ -2,7 +2,7 @@
   "cohort": "humanized_astra_63_long_20261223",
   "requested": 40,
   "status": "in progress",
-  "completed": 36,
+  "completed": 38,
   "date": "2026-12-23",
   "protocol": "GenerationProtocolv1.0.md",
   "generator": "ChatGPT, including user-authorized independent writing agents",
@@ -657,6 +657,64 @@
       ]
     },
     {
+      "name": "34_record_shop_1978",
+      "path": "humanized_astra_63_long_20261223/34_record_shop_1978.txt",
+      "chars": 65657,
+      "normalized": 64744,
+      "words": 13205,
+      "sha256": "f7b23a2865630a40a1e14e668c46b23f0f89833e28024b023d87f9be8d2895fd",
+      "blob": "8b8ca410e2fe0a46996f11108cde6ca7ebc4beae",
+      "commit": "0b407341612327113099ab7a8609896a1a8f45cc",
+      "verified": true,
+      "raw_archive": {
+        "name": "34_record_shop_1978",
+        "path": "humanized_astra_63_long_20261223_raw/34_record_shop_1978-full.txt",
+        "chars": 79757,
+        "normalized": 78654,
+        "sha256": "ce3402b8adaa6b66bd9fbde3c0301afd2846f27344709070bc9a4088ded5b999",
+        "blob": "a87647f88285878d3f05e8263902b84dcfe67362",
+        "verified": true,
+        "prefix": true
+      },
+      "source_blocks": [
+        {
+          "path": "humanized_astra_63_long_20261223_raw/_blocks/34_record_shop_1978-block1.txt",
+          "blob": "c17707e8c7af6f7168baec106185f2e39341e8e9"
+        },
+        {
+          "path": "humanized_astra_63_long_20261223_raw/_blocks/34_record_shop_1978-block2.txt",
+          "blob": "07347d1377660df24ceaf2f351a8b6d5e229be5c"
+        }
+      ]
+    },
+    {
+      "name": "35_rural_post_office_1994",
+      "path": "humanized_astra_63_long_20261223/35_rural_post_office_1994.txt",
+      "chars": 63647,
+      "normalized": 62791,
+      "words": 12616,
+      "sha256": "14338eb8a55afed5857ac1b6d4486a7eb4dacd34eacbfaee22b64d5953c80295",
+      "blob": "34a90985d629e19ec3b6319f67055fed0c03e50f",
+      "commit": "b50a92d61a3df2e39a0ca56f6eba2b8205756b97",
+      "verified": true,
+      "raw_archive": {
+        "name": "35_rural_post_office_1994",
+        "path": "humanized_astra_63_long_20261223_raw/35_rural_post_office_1994-full.txt",
+        "chars": 81193,
+        "normalized": 80095,
+        "sha256": "2e61dc068bc4e0c2b0dcb995dd75de304e505db14b9b8173ecc7835b9c1cf846",
+        "blob": "5d48a92bad7ab7c0c539bcadbbd32a874a910941",
+        "verified": true,
+        "prefix": true
+      },
+      "source_blocks": [
+        {
+          "path": "humanized_astra_63_long_20261223_raw/_blocks/35_rural_post_office_1994-block1.txt",
+          "blob": "5d48a92bad7ab7c0c539bcadbbd32a874a910941"
+        }
+      ]
+    },
+    {
       "name": "36_migrant_school_1992",
       "path": "humanized_astra_63_long_20261223/36_migrant_school_1992.txt",
       "chars": 61196,
@@ -720,9 +778,9 @@
     }
   ],
   "totals": {
-    "raw": 2316653,
-    "normalized": 2285856,
-    "words": 470342
+    "raw": 2445957,
+    "normalized": 2413391,
+    "words": 496163
   },
   "technical_interruption": "The local workspace disconnected during attempted generations numbered 29–32; their initial writes could not be verified or recovered. Subsequent independent replacement generations use direct repository storage, without detector feedback or selection. No interrupted/unverified text is counted in the release. A subsequent environment-state change reset volatile storage and interrupted drafts 33–35; original generation blocks are now preserved as individual GitHub files as soon as each is generated."
 }
