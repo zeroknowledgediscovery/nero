@@ -2,7 +2,7 @@
   "cohort": "humanized_astra_63_long_20261223",
   "requested": 40,
   "status": "in progress",
-  "completed": 20,
+  "completed": 24,
   "date": "2026-12-23",
   "protocol": "GenerationProtocolv1.0.md",
   "generator": "ChatGPT, including user-authorized independent writing agents",
@@ -375,11 +375,95 @@
       "commit": "f70966a8288f2eafb642d27c6c2c0ebd7ebabae3",
       "raw_archive": null,
       "qa_note": "The narrator's January 3 weekday recollections are internally inconsistent; retained as generated."
+    },
+    {
+      "name": "21_union_apprenticeship_1979",
+      "path": "humanized_astra_63_long_20261223/21_union_apprenticeship_1979.txt",
+      "chars": 64531,
+      "normalized": 63756,
+      "words": 13253,
+      "sha256": "64cecc99a49190b6e8dd4ca8d79a5bfb4df86b33abdbc935819f0a4ee8a949e4",
+      "blob": "973946efabbe535ea481db55ca8c53414e2e79d3",
+      "verified": true,
+      "commit": "9ee6940f37e22ef9cb466eba69cc393c97b46719",
+      "raw_archive": {
+        "name": "21_union_apprenticeship_1979",
+        "path": "humanized_astra_63_long_20261223_raw/21_union_apprenticeship_1979-full.txt",
+        "chars": 70168,
+        "normalized": 69324,
+        "sha256": "920f9a90415bbaf7eb3725142a35e381daa7c1d113136dc34536b3b1e14b2dcf",
+        "blob": "f39989e9a5414daeddfcdde73691f2b7f3cb8e36",
+        "verified": true,
+        "prefix": true
+      }
+    },
+    {
+      "name": "22_thrift_clothing_1993",
+      "path": "humanized_astra_63_long_20261223/22_thrift_clothing_1993.txt",
+      "chars": 64745,
+      "normalized": 64024,
+      "words": 13272,
+      "sha256": "ffa0757b4ccb8b32ed4ee80e56e6ad6d96c60beae4848f399cc1523697b89d9e",
+      "blob": "3ab75140ab59007fbe218beb44a22d752b92e664",
+      "verified": true,
+      "commit": "5300552d5a46ecca561b21cd2b0dafc6f8a16e6d",
+      "raw_archive": {
+        "name": "22_thrift_clothing_1993",
+        "path": "humanized_astra_63_long_20261223_raw/22_thrift_clothing_1993-full.txt",
+        "chars": 80845,
+        "normalized": 79957,
+        "sha256": "5bc34bd85ea5ce6c73bafe16f7a6bd6917f01a21204978a5d339caef903f4f7b",
+        "blob": "f7f298133c118fdd597574e3cfe222deb7ae8e9a",
+        "verified": true,
+        "prefix": true
+      }
+    },
+    {
+      "name": "23_truck_dispatch_1985",
+      "path": "humanized_astra_63_long_20261223/23_truck_dispatch_1985.txt",
+      "chars": 64090,
+      "normalized": 63175,
+      "words": 13202,
+      "sha256": "a499972258d7afbd0054a18da56a7c5cdb4de155ef6a70d838560e81e695da7e",
+      "blob": "7fa5aaf21c87ed97848bfa9015c86b8c390e17f4",
+      "verified": true,
+      "commit": "11955ae91de49c6404b2589047935478e492894a",
+      "raw_archive": {
+        "name": "23_truck_dispatch_1985",
+        "path": "humanized_astra_63_long_20261223_raw/23_truck_dispatch_1985-full.txt",
+        "chars": 98202,
+        "normalized": 96853,
+        "sha256": "b6adfc24ba79fcd24db65ec2bb77865f001be13e484c25acae42d562b0fc7bd1",
+        "blob": "4978a9123b50a4b620f8717a5153a4ba34ff61cf",
+        "verified": true,
+        "prefix": true
+      }
+    },
+    {
+      "name": "24_drought_garden_1976",
+      "path": "humanized_astra_63_long_20261223/24_drought_garden_1976.txt",
+      "chars": 64623,
+      "normalized": 63612,
+      "words": 13062,
+      "sha256": "3efed2e3ca91a06ec9e2e2dc017f60eb85e7d7aaad4fc1fe0e9c12dc17fb2913",
+      "blob": "84f498df1233c4ecb83da9cc8ca19050827dbd07",
+      "verified": true,
+      "commit": "fc25321bc257c7252c977635456401a62ffdc198",
+      "raw_archive": {
+        "name": "24_drought_garden_1976",
+        "path": "humanized_astra_63_long_20261223_raw/24_drought_garden_1976-full.txt",
+        "chars": 68152,
+        "normalized": 67092,
+        "sha256": "5faaa149fe514a3a258f198c81f65ead545af1663250fb9c4c6fda00cc8840fb",
+        "blob": "96778f955224ea6fa631b65a34e80c653c2980b0",
+        "verified": true,
+        "prefix": true
+      }
     }
   ],
   "totals": {
-    "raw": 1294462,
-    "normalized": 1277400,
-    "words": 264103
+    "raw": 1552451,
+    "normalized": 1531967,
+    "words": 316892
   }
 }
