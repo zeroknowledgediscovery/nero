@@ -2,7 +2,7 @@
   "cohort": "humanized_astra_63_long_20261223",
   "requested": 40,
   "status": "in progress",
-  "completed": 29,
+  "completed": 33,
   "date": "2026-12-23",
   "protocol": "GenerationProtocolv1.0.md",
   "generator": "ChatGPT, including user-authorized independent writing agents",
@@ -545,6 +545,70 @@
       }
     },
     {
+      "name": "29_night_custodians_1990",
+      "path": "humanized_astra_63_long_20261223/29_night_custodians_1990.txt",
+      "chars": 69363,
+      "normalized": 68328,
+      "words": 14040,
+      "sha256": "fd068682fbc5d5469b2ab7ce468b3fc98cd3dfb16eccdd79bc59ea8ddaa5c52b",
+      "blob": "a9959a652b4319a5edcf824ce5233c4bd0c6b19f",
+      "commit": "a66ccb9c5be3ec7d639b683b5f6d5808b87fcf48",
+      "verified": true,
+      "raw_archive": {
+        "name": "29_night_custodians_1990",
+        "path": "humanized_astra_63_long_20261223_raw/29_night_custodians_1990-full.txt",
+        "chars": 106776,
+        "normalized": 105242,
+        "sha256": "6c144522d5b2776e16820b0c8e3e307cf9dba9e0ee1341b565d59497ed001fb9",
+        "blob": "ae49f196366f37991bcc89ec78733e6374ead112",
+        "verified": true,
+        "prefix": true
+      },
+      "qa_note": "Released text exceeds preferred 68K raw limit because the preceding paragraph boundary was below the 60K normalized minimum."
+    },
+    {
+      "name": "30_curbside_recycling_1997",
+      "path": "humanized_astra_63_long_20261223/30_curbside_recycling_1997.txt",
+      "chars": 63747,
+      "normalized": 62922,
+      "words": 12660,
+      "sha256": "a01f13685c198d8d3571bd7b47e728ae29b693668f62e921e81cbc0d555ab61d",
+      "blob": "7081a2f303bcfbc03e07cd23a03009496e442dd5",
+      "commit": "dcefec9cd3b66eafc464dadc3189669b31650958",
+      "verified": true,
+      "raw_archive": {
+        "name": "30_curbside_recycling_1997",
+        "path": "humanized_astra_63_long_20261223_raw/30_curbside_recycling_1997-full.txt",
+        "chars": 86616,
+        "normalized": 85490,
+        "sha256": "d9e486849b7317a6e9ea25ebbf2f2febeb1cf20cce217f47ff1ceb1c4c5ef127",
+        "blob": "2e4d0963fe5a3f36970b8e8596d992ab92f96d93",
+        "verified": true,
+        "prefix": true
+      }
+    },
+    {
+      "name": "31_bowling_league_1982",
+      "path": "humanized_astra_63_long_20261223/31_bowling_league_1982.txt",
+      "chars": 61857,
+      "normalized": 60943,
+      "words": 12519,
+      "sha256": "379f4c42c0edce8c84ae077dff357a965ffad7ec152f4c4061128e31010069e3",
+      "blob": "8063d60cfa8c58baf82beb83073e241d9ad140c6",
+      "commit": "96f21d610ccfc9be833c0af560ce542fe743c160",
+      "verified": true,
+      "raw_archive": {
+        "name": "31_bowling_league_1982",
+        "path": "humanized_astra_63_long_20261223_raw/31_bowling_league_1982-full.txt",
+        "chars": 105480,
+        "normalized": 104032,
+        "sha256": "fe9341c364798a67cd7fb6cffbf95672bd85b30e6d4bdefc399e66d11728d5ca",
+        "blob": "9c03e54b8bd3b97a1c7095f225d0a822c4779f2e",
+        "verified": true,
+        "prefix": true
+      }
+    },
+    {
       "name": "32_hospital_visitors_1972",
       "path": "humanized_astra_63_long_20261223/32_hospital_visitors_1972.txt",
       "chars": 64819,
@@ -564,12 +628,24 @@
         "sha256": "8afa37ca8b82cb977965acb231aad05b03e5567a44742795ad3bcfec1d2df4dd"
       },
       "sha256": "f64c85e04195802af3d7393f62bb78f9128ea1c0fbacba6cb61c8d4888bd9f86"
+    },
+    {
+      "name": "36_migrant_school_1992",
+      "path": "humanized_astra_63_long_20261223/36_migrant_school_1992.txt",
+      "chars": 61196,
+      "normalized": 60393,
+      "words": 12519,
+      "sha256": "884fea05178a07b2831418a889d5391918a0beaa2d3432c8841b7e20eb1295cb",
+      "blob": "a10c368f9d16a4cf13031b7914c44b120b6fd067",
+      "commit": "08983a8dd6fa8c4fbb4034660bb91dd0faa6b9a4",
+      "verified": true,
+      "raw_archive": null
     }
   ],
   "totals": {
-    "raw": 1868104,
-    "normalized": 1843066,
-    "words": 380511
+    "raw": 2124267,
+    "normalized": 2095652,
+    "words": 432249
   },
   "technical_interruption": "The local workspace disconnected during attempted generations numbered 29–32; their initial writes could not be verified or recovered. Subsequent independent replacement generations use direct repository storage, without detector feedback or selection. No interrupted/unverified text is counted in the release."
 }
