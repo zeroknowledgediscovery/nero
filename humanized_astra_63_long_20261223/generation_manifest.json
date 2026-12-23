@@ -2,7 +2,7 @@
   "cohort": "humanized_astra_63_long_20261223",
   "requested": 40,
   "status": "in progress",
-  "completed": 28,
+  "completed": 29,
   "date": "2026-12-23",
   "protocol": "GenerationProtocolv1.0.md",
   "generator": "ChatGPT, including user-authorized independent writing agents",
@@ -543,11 +543,33 @@
         "verified": true,
         "prefix": true
       }
+    },
+    {
+      "name": "32_hospital_visitors_1972",
+      "path": "humanized_astra_63_long_20261223/32_hospital_visitors_1972.txt",
+      "chars": 64819,
+      "normalized": 63879,
+      "words": 12734,
+      "blob": "82d5469ddd2475aca1f0a2080f71414ef88b7234",
+      "commit": "9b288f0e08e91126a6e72cb93bf76324fd93dc43",
+      "verified": true,
+      "raw_archive": {
+        "name": "32_hospital_visitors_1972",
+        "path": "humanized_astra_63_long_20261223_raw/32_hospital_visitors_1972-full.txt",
+        "chars": 81958,
+        "normalized": 80819,
+        "blob": "2f4e9cad0e80362ba5f8caaad5424141a7c2592b",
+        "verified": true,
+        "prefix": true,
+        "sha256": "8afa37ca8b82cb977965acb231aad05b03e5567a44742795ad3bcfec1d2df4dd"
+      },
+      "sha256": "f64c85e04195802af3d7393f62bb78f9128ea1c0fbacba6cb61c8d4888bd9f86"
     }
   ],
   "totals": {
-    "raw": 1803285,
-    "normalized": 1779187,
-    "words": 367777
-  }
+    "raw": 1868104,
+    "normalized": 1843066,
+    "words": 380511
+  },
+  "technical_interruption": "The local workspace disconnected during attempted generations numbered 29–32; their initial writes could not be verified or recovered. Subsequent independent replacement generations use direct repository storage, without detector feedback or selection. No interrupted/unverified text is counted in the release."
 }
