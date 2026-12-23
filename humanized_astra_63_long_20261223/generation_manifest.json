@@ -2,7 +2,7 @@
   "cohort": "humanized_astra_63_long_20261223",
   "requested": 40,
   "status": "in progress",
-  "completed": 34,
+  "completed": 36,
   "date": "2026-12-23",
   "protocol": "GenerationProtocolv1.0.md",
   "generator": "ChatGPT, including user-authorized independent writing agents",
@@ -630,6 +630,33 @@
       "sha256": "f64c85e04195802af3d7393f62bb78f9128ea1c0fbacba6cb61c8d4888bd9f86"
     },
     {
+      "name": "33_street_trees_1986",
+      "path": "humanized_astra_63_long_20261223/33_street_trees_1986.txt",
+      "chars": 61364,
+      "normalized": 60558,
+      "words": 12211,
+      "sha256": "e19e10e7b46dadb37f824b4199656ffcf22942c91b6f7375992827606df5be30",
+      "blob": "19523f6c48d80fe6b302b2ffacb4fdcef1c7e654",
+      "commit": "0bdc061645327397cfb1d7d4f553ff3e82b09d5f",
+      "verified": true,
+      "raw_archive": {
+        "name": "33_street_trees_1986",
+        "path": "humanized_astra_63_long_20261223_raw/33_street_trees_1986-full.txt",
+        "chars": 73687,
+        "normalized": 72749,
+        "sha256": "908c010abf840a2ea523ab99351c097d9fad7e5b98c53da917967ab9d857fc93",
+        "blob": "102cd4d940dc66622702a1320614710b44f42bb4",
+        "verified": true,
+        "prefix": true
+      },
+      "source_blocks": [
+        {
+          "path": "humanized_astra_63_long_20261223_raw/_blocks/33_street_trees_1986-block1.txt",
+          "blob": "102cd4d940dc66622702a1320614710b44f42bb4"
+        }
+      ]
+    },
+    {
       "name": "36_migrant_school_1992",
       "path": "humanized_astra_63_long_20261223/36_migrant_school_1992.txt",
       "chars": 61196,
@@ -640,6 +667,38 @@
       "commit": "08983a8dd6fa8c4fbb4034660bb91dd0faa6b9a4",
       "verified": true,
       "raw_archive": null
+    },
+    {
+      "name": "37_fire_auxiliary_1972",
+      "path": "humanized_astra_63_long_20261223/37_fire_auxiliary_1972.txt",
+      "chars": 68437,
+      "normalized": 67775,
+      "words": 13597,
+      "sha256": "084e3291b9e789e22da5d2279e3f38ebd4052df66ba9636fb9ffab1bc7966f42",
+      "blob": "16bac6f372c6798c0e76228e115a48c0d8aad07a",
+      "commit": "3d5ed6a7654bc02b12f824ccd55e5aa17bee78e6",
+      "verified": true,
+      "raw_archive": {
+        "name": "37_fire_auxiliary_1972",
+        "path": "humanized_astra_63_long_20261223_raw/37_fire_auxiliary_1972-full.txt",
+        "chars": 68437,
+        "normalized": 67775,
+        "sha256": "084e3291b9e789e22da5d2279e3f38ebd4052df66ba9636fb9ffab1bc7966f42",
+        "blob": "16bac6f372c6798c0e76228e115a48c0d8aad07a",
+        "verified": true,
+        "prefix": true
+      },
+      "source_blocks": [
+        {
+          "path": "humanized_astra_63_long_20261223_raw/_blocks/37_fire_auxiliary_1972-block1.txt",
+          "blob": "c8e8414295c659f0e5bba44115d69164b9309b48"
+        },
+        {
+          "path": "humanized_astra_63_long_20261223_raw/_blocks/37_fire_auxiliary_1972-block2.txt",
+          "blob": "b2b834542e845db9adb30e92ec7078d2c5c724a8"
+        }
+      ],
+      "qa_note": "Full unabridged output retained as release (68,437 characters); no eligible paragraph boundary within preferred raw cap."
     },
     {
       "name": "40_housing_cooperative_1999",
@@ -661,9 +720,9 @@
     }
   ],
   "totals": {
-    "raw": 2186852,
-    "normalized": 2157523,
-    "words": 444534
+    "raw": 2316653,
+    "normalized": 2285856,
+    "words": 470342
   },
   "technical_interruption": "The local workspace disconnected during attempted generations numbered 29–32; their initial writes could not be verified or recovered. Subsequent independent replacement generations use direct repository storage, without detector feedback or selection. No interrupted/unverified text is counted in the release. A subsequent environment-state change reset volatile storage and interrupted drafts 33–35; original generation blocks are now preserved as individual GitHub files as soon as each is generated."
 }
