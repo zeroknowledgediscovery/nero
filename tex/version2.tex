@@ -1,4 +1,4 @@
-% Integrated draft. From the repository root run bash tex/build_version2.sh
+% From tex/: latexmk -pdf version2.tex (pdfLaTeX, no shell escape or preprocessing).
 \documentclass[11pt]{article}
 \usepackage[T1]{fontenc}
 \usepackage[margin=1in]{geometry}
@@ -20,8 +20,8 @@
 \def\emitfieldrow#1,#2\stoprow{\pdfliteral direct{#2}}
 \newcommand{\displayfield}[5]{%
   \begingroup\endlinechar=-1
-  \openin\fieldstream=atlas_display/#1.csv\relax
-  \ifeof\fieldstream\errmessage{Run bash build_version2.sh to prepare atlas CSVs}\fi
+  \openin\fieldstream=atlas_csv/#1.csv\relax
+  \ifeof\fieldstream\errmessage{Missing tracked atlas_csv/#1.csv. Check out the complete tex directory and compile from tex/}\fi
   \readline\fieldstream to\fieldline
   \setbox0=\hbox{\pdfliteral{q #4 0 0 #5 0 0 cm BI /W #2 /H #3 /CS /RGB /BPC 8 /F [/AHx /Fl] ID}%
   \fieldrow=0
