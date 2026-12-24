@@ -194,7 +194,7 @@ The binary benchmarks demonstrate how informative starting words improve rate es
 
 An informative letter need not give the best reconstruction in every document. In a balanced 240-text analysis of all 26 starting letters, \texttt{q} produced the lowest estimate in 159 texts, \texttt{j} in 66 and \texttt{z} in eight (Fig.~\ref{fig:calibration}e). Rather than specify a single letter for each language, we use a lower-tail summary of the reconstructed rates.
 
-\begin{figure}[!htbp]
+\begin{figure}[!ht]
 \centering
 \begingroup \sffamily\sansmath
 \begin{tikzpicture}
@@ -249,7 +249,7 @@ ymin=90,ymax=101,ytick={90,95,100},ylabel={Scored (\%)}]
 (a) Analytical rates (black lines) and median estimates at one million symbols for five binary sources. NERO labels denote the maximum adaptive starting-word length; gzip and XZ operate on bit-packed blocks. (b) Percentage of 500 blocks per length recovered within 0.05 bits/symbol, including unsupported estimates as misses. (c) Mean absolute error over scored blocks. (d) Percentage of evaluation blocks with supported estimates; both compressors score every block (coincident dashed line). (e) Lowest-rate letter in the balanced 240-text English analysis. (f) Median empirical marginal entropy at successive offsets after \texttt{q} and after equal-count random non-\texttt{q} anchors in a separate 50-text diagnostic; shading is the interquartile range.}
 \label{fig:calibration}
 \end{figure}
-\FloatBarrier
+
 \subsection{Recurrence across scales in human and machine-generated prose}
 What distinguishes the sequential organization of human and machine-generated prose across scales? Figure~\ref{fig:atlas} maps overlapping character words from three human collections (Gutenberg, arXiv and US public-domain texts) and two model families (GPT-5 and Gemini~2.5 Pro). Each corpus is represented by three complementary fields: enrichment relative to uniform mass over observed distinct words, enrichment relative to an independent-character reference, and the fraction of occurrences belonging to repeated words.
 
@@ -257,7 +257,7 @@ Word length increases logarithmically from the center of each disk, while angula
 
 The three fields distinguish different aspects of sequence organization. Frequency enrichment approaches neutrality as the observed repertoire becomes dominated by singleton words. IID-relative enrichment can persist in this regime because the independent reference assigns unequal probabilities to those words. Recurrence identifies the scales at which repeated contexts remain observable. These maps motivate a distinction between the distribution of observed words and the predictive organization of their continuations. We next quantify entropy rates and ask whether similar scalar rates imply similar predictive organization.
 
-\begin{figure}[!p]
+\begin{figure}[!ht]
 \centering
 \captionsetup{font=footnotesize,skip=4pt}
 % Archived display fields are read from CSV inside each PGFPlots axis.
@@ -347,7 +347,7 @@ Machine-translated human prose had a higher median estimated entropy rate than m
 
 The two target languages differ in the direction of the overall translation shift. The median paired French-to-English ratio was 1.116 for machine translations of human prose and 1.122 for translations of AI prose; the corresponding German ratios were 0.836 and 0.921. Published translations and directly composed French and German texts provide additional comparisons (Supplementary Table~\ref{tab:languages}). Among complete pairs in the direct-composition experiment, GPT-5.1 had higher median Q02 than native human prose in both French (1.188 versus 1.042) and German (0.888 versus 0.817).
 
-\begin{figure}[!p]
+\begin{figure}[!ht]
 \centering
 \captionsetup{font=footnotesize,skip=4pt}
 \begingroup \sffamily\sansmath
@@ -440,7 +440,6 @@ title={AI (2,679)},title style={font=\fontsize{7.5}{8}\selectfont\bfseries},ymaj
 \label{fig:rates}
 \end{figure}
 
-\FloatBarrier
 \subsection{Editorial perturbations reveal differences in prose generated to imitate human writing}
 Our most challenging test asked whether a difference remains recoverable when the generator is explicitly instructed to reproduce the stylistic variation of human prose. We compared the ASTRA cohort of 40 long AI narratives with 40 human works. We first evaluated each original passage. For passages in an intermediate range of the original NERO score, we then measured how the reconstruction profile changed under an authorship-neutral editorial instruction. The final comparison includes all 80 passages.
 
@@ -458,7 +457,7 @@ At retrospective score thresholds permitting no false human flags in this sample
 \paragraph{Scope of the comparison.}
 The editor used no detector feedback. The response classifier used labelled development data, and the 80 comparison passages informed the choice among response feature sets and combinations before the configuration was frozen. The human controls were historical works. Their rewrites used approximately 1,600-word segments, whereas the AI rewrites used up to approximately 8,000 normalized characters per segment. The comparison therefore describes discrimination under the observed writing and editing conditions.
 
-\begin{table}[!htbp]
+\begin{table}[!ht]
 \centering
 \caption{\textbf{Detection of human-like AI prose at fixed operating points.} All 80 original passages were scored. AUC is computed from the continuous document scores; the counts are based on the original length-band NERO threshold, GPTZero's returned class, or one of the two frozen response thresholds. Sensitivity and specificity intervals are two-sided exact binomial intervals. ROC AUC intervals use 20,000 paired class-stratified bootstrap draws.}
 \label{tab:humanized-performance}
@@ -533,7 +532,6 @@ NERO response (primary) & .960 (.913--.993) & 87.5 (73.2--95.8) & 97.5 (86.8--99
 \end{figure}
 
 
-\FloatBarrier
 \section{Discussion}
 Human and machine-generated prose differed both in the estimated uncertainty of the next character and in how that estimate changed with the contexts used for prediction. The second difference was particularly informative where the first was small. GPT-5 approached the Gutenberg median, yet the reconstruction profiles distinguished GPT-5 outputs from the human comparison texts with high accuracy when the generator was represented in training. In the ASTRA experiment, even passages that elicited the same default classification from GPTZero responded differently to an editorial instruction.
 
@@ -830,7 +828,6 @@ On the 40 AI and 40 human original passages, AUC for continuous scores \(D\in\{s
 \end{equation}
 Each human document was sampled from a distinct source group. We resampled 40 documents with replacement within each class, retaining the same indices for all three scores in each of 20,000 draws (seed 2340). The 2.5th and 97.5th percentiles of the bootstrapped AUCs and paired AUC differences give the respective intervals. Fixed-cutoff sensitivity and specificity intervals are exact two-sided Clopper--Pearson 95\% intervals. For the retrospective low-false-flag comparison, each detector's distinct observed scores were swept with ties retained; the maximum AI count compatible with each human false-flag budget was recorded. These thresholds are test-selected and not used for subsequent decisions. The 80-case cohort was used to examine alternative response configurations; intervals quantify sample variation conditional on the selected score, not model-selection uncertainty. The complete frozen configuration is specified in the experiment manifest and reproduces the archived 80 predictions without fitting.
 
-\FloatBarrier
 \section*{Data and code availability}
 The long-form archive includes full-precision document scores, request provenance and the data for Fig.~\ref{fig:humanized-long}. The analysis repository contains the NERO implementation, cohort and scoring procedures, profile-feature construction, evaluation code and the CSV-backed PGFPlots sources for the figures. The archived evaluation records include document identifiers, labels, group assignments, reconstruction profiles and held-out scores; the text sources and translation manifests identify the corresponding passages. Code and figure data are available at \mbox{\url{https://github.com/zeroknowledgediscovery/nero}}. A password-protected web interface for analyzing English-language PDFs is available at \url{https://nero-gp7m2nymma-ue.a.run.app/}. It reports Q02, a full-profile classifier score and a binary prediction using a cutoff targeting 99\% specificity on held-out human calibration documents. Access credentials are available from the corresponding author upon request.
 
