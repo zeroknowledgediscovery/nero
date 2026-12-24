@@ -1,0 +1,32 @@
+{
+  "natural_zero_logit": {
+    "logit_threshold": 0,
+    "score_threshold": 0.5,
+    "dev_human_false_flags": 2,
+    "test_human_false_flags": 0,
+    "test_ai_detected": 33
+  },
+  "dev_5pct": {
+    "logit_threshold": -0.06005927028102119,
+    "score_threshold": 0.4849896941513126,
+    "dev_human_false_flags": 3,
+    "test_human_false_flags": 1,
+    "test_ai_detected": 35
+  },
+  "test_auc": 0.96,
+  "dev_auc": 0.9887323943661972,
+  "training_n": 37,
+  "training_ai": 10,
+  "training_human": 27,
+  "test_n": 80,
+  "features": [
+    "delta_logit",
+    "delta_q02",
+    "dqlow",
+    "dmedian",
+    "dabs",
+    "dfrac"
+  ],
+  "C": 0.03,
+  "selection": "Exploratory; fit excluded all 80 comparison documents. Development model choice used LOOCV. The same comparison cohort has been used for earlier exploratory analysis. No prospective claim."
+}

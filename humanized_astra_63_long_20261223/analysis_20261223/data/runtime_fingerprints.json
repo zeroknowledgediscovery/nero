@@ -1,0 +1,24 @@
+{
+  "binary_sha256": "9f8f5e4b128e3c6bcf96c8930f74de430bc2c42cffb322f9d8b7ff9346a20486",
+  "model_sha256": "e8eade949785ec0a4680152f8a9b2b4d03e3227293d63a1e69d6d2b10e309b3a",
+  "feature_sha256": "d49eecdc7a5aacf96e600a7d82c658243adb635290445ea62767271c6f6b8af2",
+  "feature_count": 5599,
+  "band": "gt_60k",
+  "length_min": 60001,
+  "length_max": 80000,
+  "fit_folds": [
+    2,
+    3,
+    4,
+    5
+  ],
+  "calibration_fold": 1,
+  "calibration": {
+    "cal_sensitivity": 0.9972477064220183,
+    "cal_specificity": 0.9903943377148635,
+    "n_cal_ai_docs": 545,
+    "n_cal_human_docs": 989,
+    "target_specificity": 0.99,
+    "threshold": 0.23659514347019941
+  }
+}

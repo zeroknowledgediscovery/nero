@@ -1,0 +1,37 @@
+{
+  "gptzero_auc": 0.921875,
+  "frozen_nero_auc": 0.869375,
+  "old_ranked_cascade_auc": 0.9175,
+  "cancel_baseline_auc": 0.9281250000000001,
+  "optimized_weight_auc": 0.92875,
+  "broad_strict_gate_auc": 0.9424999999999999,
+  "broad_unified_auc": 0.96,
+  "retrospective_q02_variant_auc": 0.9675,
+  "broad_routed_auc": 1.0,
+  "broad_development_routed_loocv_auc": 0.9851851851851852,
+  "broad_natural_cutoff": {
+    "human_false_flags": 0,
+    "ai_detected": 33
+  },
+  "broad_dev_5pct_cutoff": {
+    "human_false_flags": 1,
+    "ai_detected": 35
+  },
+  "development_cutoff": -0.060059270281019414,
+  "broad_test_at_3_human_fp": {
+    "human_false_flags": 3,
+    "ai_detected": 35
+  },
+  "original_default_nero": {
+    "human_false_flags": 0,
+    "ai_detected": 1
+  },
+  "original_low_cutoff": {
+    "human_false_flags": 4,
+    "ai_detected": 17
+  },
+  "old_locked_cascade": {
+    "human_false_flags": 3,
+    "ai_detected": 28
+  }
+}

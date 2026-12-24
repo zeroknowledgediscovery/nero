@@ -1,0 +1,134 @@
+{
+  "GPTZero_AI_only": {
+    "human_false_positive": {
+      "k": 0,
+      "n": 40,
+      "rate": 0.0,
+      "ci": [
+        0,
+        0.08762160119728664
+      ]
+    },
+    "AI_detection": {
+      "k": 0,
+      "n": 40,
+      "rate": 0.0,
+      "ci": [
+        0,
+        0.08762160119728664
+      ]
+    }
+  },
+  "GPTZero_AI_or_Mixed": {
+    "human_false_positive": {
+      "k": 0,
+      "n": 40,
+      "rate": 0.0,
+      "ci": [
+        0,
+        0.08762160119728664
+      ]
+    },
+    "AI_detection": {
+      "k": 0,
+      "n": 40,
+      "rate": 0.0,
+      "ci": [
+        0,
+        0.08762160119728664
+      ]
+    }
+  },
+  "NERO_normal_cutoff": {
+    "human_false_positive": {
+      "k": 0,
+      "n": 40,
+      "rate": 0.0,
+      "ci": [
+        0,
+        0.08762160119728664
+      ]
+    },
+    "AI_detection": {
+      "k": 1,
+      "n": 40,
+      "rate": 0.025,
+      "ci": [
+        0.0044268315026814095,
+        0.1288136896347409
+      ]
+    }
+  },
+  "NERO_0.003": {
+    "human_false_positive": {
+      "k": 4,
+      "n": 40,
+      "rate": 0.1,
+      "ci": [
+        0.03957952868260638,
+        0.23051775227522298
+      ]
+    },
+    "AI_detection": {
+      "k": 17,
+      "n": 40,
+      "rate": 0.425,
+      "ci": [
+        0.28509392559950375,
+        0.5780493145800892
+      ]
+    }
+  },
+  "NERO_locked_cascade": {
+    "human_false_positive": {
+      "k": 3,
+      "n": 40,
+      "rate": 0.075,
+      "ci": [
+        0.025836025774588198,
+        0.19864233524310543
+      ]
+    },
+    "AI_detection": {
+      "k": 28,
+      "n": 40,
+      "rate": 0.7,
+      "ci": [
+        0.5456998118185507,
+        0.8192515477025347
+      ]
+    }
+  },
+  "gptzero_labels": {
+    "HUMAN_ONLY": 40
+  },
+  "human_probability": {
+    "median": 0.9999864314202047,
+    "min": 0.9990457576690619
+  },
+  "human_controls": {
+    "population": 111,
+    "sample": 40,
+    "seed": 20261223,
+    "normalized_length": 70000,
+    "format": "original Gutenberg prose with punctuation and case, mapped to hash-verified normalized MCC window",
+    "all_40_original_sha_verified": true
+  },
+  "continuous_rank_auc": {
+    "GPTZero_nonhuman_probability": 0.921875,
+    "NERO_frozen_score": 0.869375
+  },
+  "GPTZero_posthoc_at_zero_observed_human_FP": {
+    "cutoff_score": 0.0009542423309381043,
+    "ai_detected": 8,
+    "n_ai": 40
+  },
+  "GPTZero_posthoc_at_7_5pct_observed_human_FP": {
+    "cutoff_score": 8.51977695225381e-05,
+    "human_false_positive": 3,
+    "n_human": 40,
+    "ai_detected": 30,
+    "n_ai": 40,
+    "threshold_status": "descriptive, retrospectively selected from these controls"
+  }
+}
