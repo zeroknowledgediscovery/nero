@@ -1,5 +1,13 @@
 # NERO handoff
 
+## Integrated version 2 manuscript (2026-12-24)
+
+Draft commit c220a339779e58da54dc1dc1cfe9fe1be88c5c9f adds `tex/version2.tex`, `tex/build_version2.sh` and two operating-point CSVs. Run `bash tex/build_version2.sh` from the repository root with pdfLaTeX, latexmk, ImageMagick and Perl Compress::Zlib. Leave `tex/main2.tex` and `tex/humanized_long_form/` unchanged. Use version2 for the next narrative review.
+
+The new draft opens with a fixed-rate dependence example, derives stationary reconstruction contrasts, promotes synthetic controls to Fig. 1 and distinguishes changing reconstruction from changing a sequence. Supplementary Theory covers finite-error contrasts, context weighting and transformations. The polar atlas is Fig. 2, the archive and translations Fig. 3, and the full standalone editing comparison Fig. 4. All figures are PGFPlots. The atlas build exports its existing archived field colours to temporary deflated RGB CSV scanlines under tex/atlas_display/ because raw sector measurements were not in the manuscript inputs. These display data cannot recover the underlying counts. Other figures use numerical CSVs.
+
+Integrated standalone Results, Methods, routing algorithm, uncertainty, all tables, model provenance, 80 document scores and 20-part generation protocol. No new analyses or changes to scoring. Private compiled review copy includes the rounded frozen parameter table from the private standalone NMI PDF via the existing optional private_weights.tex hook. Keep that file, the private PDF and fitted artifacts out of Git. The repository-only build uses the descriptive fallback. Checked the 44-page private build with four figures, three main tables and eleven supplementary tables, 40 score rows per class, resolved references and no overfull boxes. Next step is author review of the new narrative.
+
 ## Author decision on rewriting section (2026-12-24)
 
 Use only the evidence reported in the standalone document under `tex/humanized_long_form/` when integrating the rewriting section. Retain the 80-text comparison, its 39 routed passages, three methods and the standalone methods and provenance needed to interpret them. Exclude development experiments, discarded variants and the additional exploratory calculations in f9c52d8e from the manuscript. No new rewriting cohort, rerun or additional rewriting analysis is planned. This supersedes the earlier recommendation.
