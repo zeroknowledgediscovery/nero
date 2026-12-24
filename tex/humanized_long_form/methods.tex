@@ -1,0 +1,112 @@
+\subsection*{Long-form cohort and preprocessing}
+The generation cohort comprised 40 independently composed English AI passages released on 23 December 2026 in the collection \texttt{humanized\_astra\_63\_long\_20261223}. ChatGPT and independent writing agents generated original prose from distinct fictional premises using the archived twenty-part instruction (Supplementary Protocol). The length instruction was overridden to require at least 60,000 ASCII letters and literal spaces; complete overlong drafts were shortened only by retaining contiguous prefixes ending at paragraph boundaries. All 40 passages were retained. The manifest records identities, lengths and hashes; per-agent model snapshot, sampling temperature, top-$p$, random seed and output-token limit were not recorded. There was no detector feedback or score-based sample selection.
+
+The 40 historical human controls were sampled without replacement from 111 previously examined Gutenberg documents (sorted identifiers, seed 20261223), with distinct source groups. They came from fold 1 of the base classifier's length-band calibration procedure, not its fitting folds. Original text windows were reconstructed from archived source identifiers, start offsets and normalized hashes. GPTZero received the original text with case, punctuation and whitespace. Exact input hashes and the returned version identifier \texttt{2026-11-04-base} were verified for all 80 scans. The returned class was used for its default decisions, and $G=1-P_{\mathrm{GPTZero}}(\mathrm{human})$ was used for ROC analysis.
+
+NERO normalizes a text to $\mathcal A=\{\mathrm{a},\ldots,\mathrm{z},\text{space}\}$ by lowercasing, deleting characters other than letters and whitespace, collapsing whitespace runs and stripping the ends, after removing Gutenberg header/footer material where present. The frozen long-form classifier accepts normalized English passages of length $60{,}001\leq |X|\leq80{,}000$. Routing uses the entire original normalized passage \(X\).
+
+\subsection*{Reconstruction profiles and original-text classifier}
+For each synchronization letter $a\in\{\mathrm{a},\ldots,\mathrm{z}\}$, denote by
+\begin{equation}
+ H_{am}(X)=\widehat h_m(a;X),\qquad m=0,\ldots,40,
+ \label{eq:humanized-profile}
+\end{equation}
+the NERO reconstruction estimate at substring-occurrence cutoff $m$, in bits per normalized character. The alphabet includes space, but the reconstruction profile has 26 letter anchors. Form the median of positive, finite estimates for each letter and order these medians as \(b_{(1)}\leq\cdots\leq b_{(26)}\):
+\begin{equation}
+ b_a(X)=\operatorname{median}\{H_{am}(X):0<H_{am}(X)<\infty\},\qquad
+ Q_{0.02}(X)=\tfrac12\{b_{(1)}(X)+b_{(2)}(X)\}.
+ \label{eq:humanized-q02}
+\end{equation}
+This is the second percentile under linear interpolation and requires all 26 medians. These are finite-budget, synchronization-conditioned reconstruction statistics, not exact population rates.
+
+The 5,599 ordered features comprise 213 descriptors per letter (170 profile features, 41 absent-cutoff indicators, absent count and fraction of observed zeros), 52 rank-identity indicators for the lowest two letters, five cross-letter summaries (minimum, Q02, Q05, overall median and the median for $\mathrm q$), and four contrasts (Q02 minus minimum, Q05 minus Q02, fixed-$q$ minus minimum, median minus Q02). The 170 profile descriptors include raw estimates, quantiles, zero runs, local differences, correlations and spectral summaries. For incomplete profiles, the base model retains missing values rather than replacing absent estimates with zeros or redefining Q02 on a smaller alphabet. At least one valid letter is required. All 40 new AI passages supported all 26 letters.
+
+The offline $>60$K length-band LightGBM classifier used 400 trees, learning rate 0.04, depth at most 5, at most 15 leaves, minimum leaf size 30, L2 regularization 5, row and feature subsampling fractions 0.85, seed 42, and deterministic column-wise fitting. A document with $n_i$ eligible windows contributes weight proportional to $1/n_i$ per window, rescaled to unit mean. Group-disjoint folds 2--5 were used for fitting; fold 1 for calibration (989 human and 545 AI documents). The document-weighted 99th percentile of human scores set the upper threshold $U=0.23659514347019941$ (calibration specificity 99.04\%, sensitivity 99.72\%). The frozen base score is
+\begin{equation}
+ s(X)=\sigma(F(X)),\quad \sigma(t)=(1+e^{-t})^{-1},\quad
+ \ell(s)=\log\frac{s}{1-s},
+ \label{eq:humanized-original}
+\end{equation}
+where \(F\) is the ensemble margin. This is not the original web-application classifier.
+
+\subsection*{Conditional editorial intervention and matched-prefix features}
+Let \(L=0.001\) and \(U=0.23659514347019941\). If \(s(X)\leq L\) or \(s(X)>U\), no rewrite is performed. Otherwise the editor receives the entire passage under the neutral instruction:
+\begin{quote}\small\itshape
+Rewrite the entire passage for clarity and readability, retaining all substantive details, order, viewpoint, tone, and approximate length. Do not summarize, add new information, or make changes based on any classifier feedback.
+\end{quote}
+The 32 newly routed AI passages comprised 268 contiguous segments, each at most approximately 8,000 normalized characters and ending at a word boundary. Earlier rewrites, including the seven routed human controls, used approximately 1,600-word segments. Each segment's normalized edited-to-original length ratio was required to lie strictly between 0.75 and 1.30; word-sequence similarity (the \texttt{SequenceMatcher} ratio, automatic junk filtering disabled) had to be below 0.90. Segments were normalized and reassembled in order with single spaces. All rewrites were completed before response scoring, with no detector-guided choice. The prospective version specifies identical 8,000-character segmentation for both classes. The historical editor model's exact backend snapshot was not recorded.
+
+Write \(Y\) for the normalized rewrite and \(n=\min(|X|,|Y|)\). Take \(X_0=X_{1:n}\) and \(X_1=Y_{1:n}\), the first \(n\) characters of each text. Require \(60{,}001\leq n\leq80{,}000\) and a valid positive finite median for every letter in both reconstructions. Let \(s_k=s(X_k)\), \(d_a=b_a(X_1)-b_a(X_0)\), and \(B(X_0)\) be the indices of the three smallest original medians (using \texttt{numpy.argsort} on the ordered letter vector). Define
+\begin{align}
+ x_1 &= \ell(s_1)-\ell(s_0), &
+ x_2 &= Q_{0.02}(X_1)-Q_{0.02}(X_0), \notag\\
+ x_3 &= \frac{1}{3}\sum_{a\in B(X_0)}d_a, &
+ x_4 &= \operatorname{median}_a d_a, \notag\\
+ x_5 &= \frac{1}{26}\sum_a|d_a|, &
+ x_6 &= \frac{1}{26}\sum_a\mathbf{1}\{d_a>0\}.
+ \label{eq:humanized-response-features}
+\end{align}
+Thus \(x_3\) tracks the same three original low-entropy anchors rather than selecting them again after editing. \(x_4,x_5\) quantify the signed and absolute response of the full profile, and \(x_6\) measures its consistency in direction. Matching lengths before computing all six changes controls the direct effect of changes in sequence length; \(s(X)\) from the full original remains the routing variable.
+
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{Editing-response features in the routed subset.} Median and interquartile range across the seven human and 32 AI documents. Entropy shifts are in bits per normalized character; log-odds changes and fractions are dimensionless.}
+\label{tab:response-features}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+ & Feature & Human ($n=7$) & AI ($n=32$)\\
+\midrule
+$x_1$ & Change in log odds & $-.801\,[-1.474,.067]$ & $.672\,[.086,1.427]$\\
+$x_2$ & Change in Q02 & $.105\,[-.049,.118]$ & $.220\,[.038,.275]$\\
+$x_3$ & Mean shift, lowest three & $.073\,[-.002,.116]$ & $.204\,[.113,.311]$\\
+$x_4$ & Median signed shift & $.019\,[.016,.044]$ & $.182\,[.152,.211]$\\
+$x_5$ & Mean absolute shift & $.073\,[.066,.108]$ & $.202\,[.180,.229]$\\
+$x_6$ & Fraction increasing & $.731\,[.635,.750]$ & $.962\,[.923,.971]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Response classifier and unified statistic}
+The response predictor was fitted on 37 earlier paired rewrites (27 human and 10 AI: the initial ten paired edits plus 22 additional human and five additional AI rewrites). No comparison document entered the fit. Let \(u_j=(x_j-\mu_j)/\tau_j\), where \(\mu_j,\tau_j\) are the population mean and standard deviation over the fitting examples. The fitted logit is
+\begin{align}
+ \eta(\boldsymbol x)&=\beta_0+\sum_{j=1}^6\beta_j u_j,\qquad w_i=\frac{37}{2n_{y_i}},\notag\\
+ \underset{\beta_0,\boldsymbol\beta}{\operatorname{minimize}}\quad&
+ \sum_{i=1}^{37}w_i\{\log(1+e^{\eta_i})-y_i\eta_i\}
+        +\frac{\|\boldsymbol\beta\|_2^2}{2C},
+ \label{eq:humanized-logistic}
+\end{align}
+with \(C=0.03\), \(n_c\) the number of fitting examples in class \(c\), \(y_i=1\) for AI, and an unpenalized intercept. Standardization and the balanced L2 logistic regression used scikit-learn with a 500-iteration limit. The parameters were frozen rather than refitted on the comparison set.
+\IfFileExists{\humanizedroot/private_weights.tex}{\input{\humanizedroot/private_weights.tex}}{The full-precision fitted parameter artifact is retained privately; the public analysis contains the archived inputs, parameter hash and reproducibility scripts.}
+
+We define a single score, preserving the original ordering within each bypass group without enforcing a strict ordering of all three groups:
+\begin{equation}
+ z(X)=\begin{cases}
+ \ell(s(X))-\ell(L),&s(X)\leq L,\\
+ \eta(\boldsymbol x),&L<s(X)\leq U,\\
+ 3+\ell(s(X))-\ell(U),&s(X)>U,
+ \end{cases}
+ \qquad R(X)=\sigma(z(X)).
+ \label{eq:humanized-unified}
+\end{equation}
+Only the middle branch uses the paired features. The shift of 3 maps the upper bypass to \(R>\sigma(3)\), while the lower bypass maps to \(R\leq0.5\). The statistic \(R\) is a ranking score, not a calibrated posterior probability.
+
+To select the primary operating point we used 71 earlier human controls, including 22 routed controls with leave-one-out response predictions and 49 low-score controls using the fixed bypass formula. The fourth highest logit among these controls was
+\begin{equation}
+ c=-0.06005927028101919,\qquad
+ \widehat y=\mathbf 1\{z(X)>c\},\qquad
+ \sigma(c)=0.4849896941513126.
+ \label{eq:humanized-threshold}
+\end{equation}
+The strict inequality flagged three of 71 development controls (4.2\%). The secondary operating point uses \(c=0\). Both thresholds are frozen for prospective evaluation. A text can bypass editing and still flag at the primary threshold if \(\sigma(\ell(L)+c)<s(X)\leq L\). An unscorable base input, missing required rewrite or invalid paired vector yields abstention, not a human label. At the extreme probability boundaries the bypass formulas are interpreted by limits.
+
+\paragraph{Inference algorithm.} Given a normalized input, (i) reconstruct its full profile and compute the original score \(s\); (ii) if \(s\leq L\) or \(s>U\), use the corresponding bypass branch of Eq.~\eqref{eq:humanized-unified}; (iii) otherwise obtain a complete, quality-checked rewrite, form matched prefixes, compute the six response features and evaluate \(\eta\) with the frozen parameters; (iv) return \(R=\sigma(z)\) and the decision in Eq.~\eqref{eq:humanized-threshold}. Return an abstention if any required step fails. This procedure uses no fit or threshold selection at inference time.
+
+\subsection*{Evaluation and uncertainty}
+On the 40 AI and 40 human original passages, AUC for continuous scores \(D\in\{s,G,R\}\) is
+\begin{equation}
+ \widehat{\mathrm{AUC}}(D)=\frac{1}{40^2}\sum_{i=1}^{40}\sum_{j=1}^{40}
+ \left(\mathbf{1}\{D_i^A>D_j^H\}
+       +\tfrac12\mathbf{1}\{D_i^A=D_j^H\}\right).
+ \label{eq:humanized-auc}
+\end{equation}
+Each human document was sampled from a distinct source group. We resampled 40 documents with replacement within each class, retaining the same indices for all three scores in each of 20,000 draws (seed 2340). The 2.5th and 97.5th percentiles of the bootstrapped AUCs and paired AUC differences give the respective intervals. Fixed-cutoff sensitivity and specificity intervals are exact two-sided Clopper--Pearson 95\% intervals. For the retrospective low-false-flag comparison, each detector's distinct observed scores were swept with ties retained; the maximum AI count compatible with each human false-flag budget was recorded. These thresholds are test-selected and not used for subsequent decisions. The 80-case cohort was used to examine alternative response configurations; intervals quantify sample variation conditional on the selected score, not model-selection uncertainty. The complete frozen configuration is specified in the experiment manifest and reproduces the archived 80 predictions without fitting.

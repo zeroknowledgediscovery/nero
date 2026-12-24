@@ -1,0 +1,8 @@
+private_weights.tex
+*.aux
+*.log
+*.out
+*.pdf
+*.fls
+*.fdb_latexmk
+*.synctex.gz

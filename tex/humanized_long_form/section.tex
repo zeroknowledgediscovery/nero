@@ -1,0 +1,36 @@
+\subsection*{Predictive structure under controlled rewriting of human-like AI prose}
+Can the predictive organization of a text remain distinguishable when a language model is explicitly instructed to imitate human writing? The reconstruction profiles characterize recurrent predictive contexts rather than the stylistic features of prose alone. We therefore asked not only whether an individual text could be recognized as machine-generated, but also whether its predictive structure responded differently to a standardized editorial intervention. This gives a paired measurement of the same narrative before and after rewriting, using NERO on both realizations.
+
+We generated 40 long English passages from independent fictional premises and instructions emphasizing natural stylistic, structural and linguistic variation. The passages represented distinct social settings between 1970 and 1999 and were produced without detector feedback, external source prose or score-based selection (Supplementary protocol). They contained 12,211--14,040 words and 60,264--68,263 normalized characters. For comparison, we sampled 40 historical human works from a previously reconstructed Gutenberg control panel, using one 70,000-character window per work. The same original passages were submitted to GPTZero (English model 5.0b, API version 2026-11-04-base) and to the frozen NERO long-form classifier. GPTZero received the original text, whereas NERO operated on its standardized symbolic representation.
+
+The human-like AI passages posed a substantially different problem from ordinary AI prose. At its original 99\%-specificity calibration threshold, the frozen $>60$K NERO classifier identified only one of 40 passages as AI-generated. GPTZero assigned all 40 AI passages and all 40 human controls to its human-only category. Nevertheless, the continuous scores exhibited discrimination: the original NERO AUC was 0.8694, and the AUC of GPTZero's nonhuman probability was 0.9219 (Fig.~\ref{fig:humanized-long}a). The median GPTZero human probability was 99.9845\% for the AI passages and 99.9986\% for the human controls. In an earlier reference panel, all 97 ordinary AI texts exceeded the same NERO cutoff, although these were not paired with the new human-like outputs.
+
+\paragraph{Editing as a probe of predictive organization.}
+An editorial rewrite can preserve the narrative while changing the ways in which predictive dependencies are expressed. We routed texts with intermediate original NERO scores to a language model for a neutral, meaning-preserving rewrite and reconstructed both texts on equal-length prefixes (Methods). The 39 routed passages comprised 32 AI and seven human texts. Their responses differed in the distribution of changes across synchronization letters, not just in the change of a single lower-tail entropy estimate (Fig.~\ref{fig:humanized-long}d; Table~\ref{tab:response-features}). The median signed change over the 26 letters was 0.182 bits per character for the AI passages and 0.019 for humans, and the corresponding median mean absolute shifts were 0.202 and 0.073. The median fraction of letters showing an increase was 96.2\% for AI and 73.1\% for humans. In this routed subset, the ranges of both the median signed shift (AI 0.123--0.267; human 0.004--0.074) and the mean absolute shift did not overlap, whereas the changes in Q02 did. Thus the response of the reconstruction profile contains information not captured by the response of the scalar lower-tail estimate alone.
+
+We fitted a regularized classifier to six such response features using 37 earlier rewritten passages, with the 80 comparison documents excluded from the fit. We then combined the classifier's response score with the original scores of the two bypass groups to produce a unified ranking statistic (Methods). On the routed subset, all 32 AI texts ranked above the seven human texts. Across the full comparison cohort, the AUC was 0.9600 (95\% CI, 0.9131--0.9931), an increase of 0.0906 over the original NERO classifier (paired 95\% CI, 0.0250--0.1731) and 0.0381 over GPTZero (paired 95\% CI, $-0.0306$--0.1131). At the development-calibrated decision threshold, the response model correctly identified 35 of 40 human-like AI passages, with one false flag among the 40 humans (87.5\% sensitivity and 97.5\% specificity; Table~\ref{tab:humanized-performance}). The secondary threshold identified 33 of 40 with no human false flags. All five primary false negatives and the single false positive belonged to the low-score group that bypassed rewriting (Fig.~\ref{fig:humanized-long}c).
+
+At retrospective score thresholds permitting no false human flags in this sample, original NERO, GPTZero and the response model ranked one, eight and 35 AI passages above the human controls, respectively. Permitting three false flags yielded 12, 30 and 35 detections (Fig.~\ref{fig:humanized-long}b; Supplementary Table~\ref{tab:humanized-budget}). These comparisons use each detector's continuous score rather than equating the vendor's default classification with its discrimination. The comparison cohort was used to examine alternative response feature sets and combinations; the reported unified configuration was then frozen for prospective validation. The human controls are historical, and the previously produced human rewrites and newly produced AI rewrites used similar but not identical segmentation. A prospective comparison should match genre, length and editing procedure across classes.
+
+\ifdefined\NEROstandalone
+\begin{table}[H]
+\else
+\begin{table}[!ht]
+\fi
+\centering
+\caption{\textbf{Detection of human-like AI prose at fixed operating points.} All 80 original passages were scored. AUC is computed from the continuous document scores; the counts are based on the original length-band NERO threshold, GPTZero's returned class, or one of the two frozen response thresholds. Sensitivity and specificity intervals are two-sided exact binomial intervals. ROC AUC intervals use 20,000 paired class-stratified bootstrap draws.}
+\label{tab:humanized-performance}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Method & AUC (95\% CI) & Sensitivity \% (95\% CI) & Specificity \% (95\% CI)\\
+\midrule
+Original NERO & .869 (.776--.948) & 2.5 (0.1--13.2) & 100 (91.2--100)\\
+GPTZero & .922 (.853--.975) & 0 (0--8.8) & 100 (91.2--100)\\
+NERO response (primary) & .960 (.913--.993) & 87.5 (73.2--95.8) & 97.5 (86.8--99.9)\\
+\quad secondary & -- & 82.5 (67.2--92.7) & 100 (91.2--100)\\
+\bottomrule
+\end{tabular}
+\end{table}
+\input{\humanizedroot/figure.tex}

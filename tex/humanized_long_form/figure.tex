@@ -1,0 +1,60 @@
+% Requires the 'paper' and \heading styles in tex/main2.tex.
+\ifdefined\NEROstandalone
+\begin{figure}[H]
+\else
+\begin{figure}[!htbp]
+\fi
+\centering
+\captionsetup{font=footnotesize,skip=4pt}
+\begingroup\sffamily\sansmath
+\begin{tikzpicture}
+\heading{0}{10.67}{a}{Discrimination of humanized prose}
+\heading{8.15}{10.67}{b}{Low false-positive regime}
+\begin{axis}[paper,at={(1cm,6.70cm)},width=6.55cm,height=3.45cm,
+ xmin=0,xmax=100,ymin=0,ymax=100,xtick={0,25,50,75,100},ytick={0,25,50,75,100},
+ xlabel={Human false-positive rate (\%)},ylabel={AI detection (\%)},
+ legend style={at={(.985,.025)},anchor=south east,font=\fontsize{7.3}{7.8}\selectfont\bfseries}]
+\addplot[slate,line width=1.4pt] table[x=fpr,y=tpr,col sep=comma]{\humanizeddata/roc_original.csv};\addlegendentry{Original NERO}
+\addplot[ink,line width=1.4pt,dashed] table[x=fpr,y=tpr,col sep=comma]{\humanizeddata/roc_gptzero.csv};\addlegendentry{GPTZero}
+\addplot[teal,line width=1.65pt] table[x=fpr,y=tpr,col sep=comma]{\humanizeddata/roc_response.csv};\addlegendentry{NERO response}
+\draw[gridline,densely dotted,line width=.6pt] (axis cs:0,0)--(axis cs:100,100);
+\end{axis}
+\begin{axis}[paper,at={(9.15cm,6.70cm)},width=6.55cm,height=3.45cm,
+ xmin=0,xmax=4,ymin=0,ymax=40,xtick={0,1,2,3,4},ytick={0,10,20,30,40},
+ xlabel={Human texts falsely flagged},ylabel={AI texts detected}]
+\addplot[slate,line width=1.4pt] table[x=fp,y=tp,col sep=comma]{\humanizeddata/roc_original.csv};
+\addplot[ink,line width=1.4pt,dashed] table[x=fp,y=tp,col sep=comma]{\humanizeddata/roc_gptzero.csv};
+\addplot[teal,line width=1.65pt] table[x=fp,y=tp,col sep=comma]{\humanizeddata/roc_response.csv};
+\addplot[teal,only marks,mark=*,mark size=2.4pt,mark options={draw=teal,fill=white,line width=.9pt}] coordinates{(1,35)};
+\addplot[teal,only marks,mark=square*,mark size=2.2pt,mark options={draw=teal,fill=white,line width=.9pt}] coordinates{(0,33)};
+\end{axis}
+\heading{0}{4.96}{c}{Original and unified scores}
+\heading{8.15}{4.96}{d}{Changes under rewriting}
+\begin{axis}[paper,at={(1cm,.95cm)},width=6.55cm,height=3.52cm,xmode=log,
+ xmin=.000035,xmax=.6,ymin=0,ymax=1.02,
+ xtick={.0001,.001,.01,.1},xticklabels={$10^{-4}$,$10^{-3}$,$10^{-2}$,$10^{-1}$},
+ ytick={0,.25,.5,.75,1},xlabel={Original NERO score $s$},ylabel={Unified score $R$},
+ legend style={at={(.02,.98)},anchor=north west,font=\fontsize{7.3}{7.8}\selectfont\bfseries}]
+\draw[slate,densely dashed,line width=.8pt] (axis cs:.001,0)--(axis cs:.001,1.02);
+\draw[slate,densely dashed,line width=.8pt] (axis cs:.23659514347,0)--(axis cs:.23659514347,1.02);
+\draw[teal!80!black,densely dotted,line width=.8pt] (axis cs:.000035,.48498969415)--(axis cs:.6,.48498969415);
+\addplot[only marks,teal,mark=*,mark size=1.9pt,opacity=.86] table[x=s,y=unified_score,col sep=comma]{\humanizeddata/points_human.csv};\addlegendentry{Human ($n=40$)}
+\addplot[only marks,ink!80,mark=triangle*,mark size=2.25pt,opacity=.86] table[x=s,y=unified_score,col sep=comma]{\humanizeddata/points_ai.csv};\addlegendentry{AI ($n=40$)}
+\end{axis}
+\begin{axis}[paper,at={(9.15cm,.95cm)},width=6.55cm,height=3.52cm,
+ xmin=-3.8,xmax=5,ymin=0,ymax=.30,xtick={-3,-1,1,3,5},ytick={0,.1,.2,.3},
+ xlabel={Change in classifier log odds},ylabel={Median shift (bits/char.)},
+ legend style={at={(.98,.025)},anchor=south east,font=\fontsize{7.3}{7.8}\selectfont\bfseries}]
+\draw[slate,densely dashed,line width=.75pt] (axis cs:0,0)--(axis cs:0,.30);
+\addplot[only marks,teal,mark=*,mark size=2pt] table[x=delta_logit,y=dmedian,col sep=comma]{\humanizeddata/response_human.csv};\addlegendentry{Human ($n=7$)}
+\addplot[only marks,ink!80,mark=triangle*,mark size=2.3pt] table[x=delta_logit,y=dmedian,col sep=comma]{\humanizeddata/response_ai.csv};\addlegendentry{AI ($n=32$)}
+\end{axis}
+\end{tikzpicture}
+\endgroup
+\caption{\textbf{Discriminating long AI passages generated in human-like styles.}
+\textbf{a}, Empirical ROC curves on the same 40 historical human texts and 40 AI passages for the original NERO length-band classifier, GPTZero's continuous nonhuman score and the unified editing-response statistic.
+\textbf{b}, Low-false-flag ROC detail; open circle and square mark the frozen primary (35 AI, one human flag) and secondary (33 AI, zero human flags) operating points. Other points are retrospective.
+\textbf{c}, Document scores; vertical dashed lines indicate editing gates and the horizontal dotted line the primary decision threshold.
+\textbf{d}, Log-odds change and median signed entropy shift across 26 anchors for the 39 routed documents, calculated on length-matched original and rewritten prefixes.}
+\label{fig:humanized-long}
+\end{figure}

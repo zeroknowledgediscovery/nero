@@ -1,0 +1,57 @@
+\section*{Supplementary tables and protocol}
+\begin{table}[!ht]
+\centering
+\caption{\textbf{Empirical low false-positive tradeoff.} Maximum AI detections out of 40 at each budget of human false flags out of 40. Each score is swept retrospectively, not recalibrated for prospective use.}
+\label{tab:humanized-budget}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Human false flags permitted & Original NERO & GPTZero & NERO response\\
+\midrule
+0 (0\%) & 1 & 8 & 35\\
+1 (2.5\%) & 1 & 13 & 35\\
+2 (5\%) & 9 & 21 & 35\\
+3 (7.5\%) & 12 & 30 & 35\\
+4 (10\%) & 26 & 30 & 36\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[!ht]
+\centering
+\caption{\textbf{Paired AUC differences.} Percentile intervals from 20,000 paired class-stratified bootstrap draws.}
+\label{tab:humanized-aucdiff}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Contrast & Difference & 95\% CI\\
+\midrule
+NERO response -- original NERO & .0906 & .0250--.1731\\
+NERO response -- GPTZero & .0381 & $-.0306$--.1131\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{Frozen primary decisions by routing branch.} The full original score controls the rewrite decision; the unified statistic determines the final class.}
+\label{tab:humanized-routes}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Route & AI texts & AI detected & Human texts & Humans flagged\\
+\midrule
+Low-score bypass & 7 & 2 & 33 & 1\\
+Rewrite & 32 & 32 & 7 & 0\\
+High-score bypass & 1 & 1 & 0 & 0\\
+\midrule
+Total & 40 & 35 & 40 & 1\\
+\bottomrule
+\end{tabular}
+\end{table}
+\input{\humanizedroot/generation_topics.tex}
+\clearpage
+\subsection*{Generation Protocol v1.0}\label{sec:generation-protocol}
+The following is the archived writing instruction, with formatting converted to LaTeX. The long-form experiment overrides the default length in item 2; the 40 passages were independently generated from distinct assigned premises. This instruction predates the 40-passage cohort but was reconstructed and expanded after the original exploratory cohort. No detector score was used to select texts for the new generation cohort.
+\begin{multicols}{2}
+\footnotesize
+\setlength{\parskip}{2pt}
+\setlist[itemize]{nosep,leftmargin=*}
+\input{\humanizedroot/generation_protocol.tex}
+\end{multicols}
+\normalsize
