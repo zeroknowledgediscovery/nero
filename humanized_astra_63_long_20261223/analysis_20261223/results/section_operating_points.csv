@@ -1,0 +1,20 @@
+method,setting,max_human_false_flags,threshold,threshold_scale,threshold_rule,ai_detected,ai_missed,human_false_flags,human_correct,sensitivity,sensitivity_lo,sensitivity_hi,specificity,specificity_lo,specificity_hi,coverage
+Original NERO,base_band_cutoff,,0.23659514347019941,base_score,>,1,39,0,40,0.025,0.0006327449320901936,0.13158585848276577,1.0,0.9119026971211966,1.0,1.0
+GPTZero,vendor_label,,,vendor_label,vendor,0,40,0,40,0.0,0.0,0.08809730287880335,1.0,0.9119026971211966,1.0,1.0
+NERO + editing response,frozen_primary,,-0.06005927028101919,unified_logit,>,35,5,1,39,0.875,0.731967082638177,0.9581403738613833,0.975,0.8684141415172343,0.9993672550679098,1.0
+NERO + editing response,frozen_secondary,,0.0,unified_logit,>,33,7,0,40,0.825,0.6722098666384054,0.926617270647915,1.0,0.9119026971211966,1.0,1.0
+Original NERO,retrospective_ROC_budget,0.0,0.3495713893924174,base_score,>=,1,39,0,40,0.025,,,1.0,,,1.0
+GPTZero,retrospective_ROC_budget,0.0,0.0010751215808100234,one_minus_human_probability,>=,8,32,0,40,0.2,,,1.0,,,1.0
+NERO + editing response,retrospective_ROC_budget,0.0,0.4944453761327481,unified_score,>=,35,5,0,40,0.875,,,1.0,,,1.0
+Original NERO,retrospective_ROC_budget,1.0,0.036315900573645,base_score,>=,1,39,1,39,0.025,,,0.975,,,1.0
+GPTZero,retrospective_ROC_budget,1.0,0.0004582362432790088,one_minus_human_probability,>=,13,27,1,39,0.325,,,0.975,,,1.0
+NERO + editing response,retrospective_ROC_budget,1.0,0.4856850644758393,unified_score,>=,35,5,1,39,0.875,,,0.975,,,1.0
+Original NERO,retrospective_ROC_budget,2.0,0.0075265083218696,base_score,>=,9,31,2,38,0.225,,,0.95,,,1.0
+GPTZero,retrospective_ROC_budget,2.0,0.00015518270440584292,one_minus_human_probability,>=,21,19,2,38,0.525,,,0.95,,,1.0
+NERO + editing response,retrospective_ROC_budget,2.0,0.4815785324955934,unified_score,>=,35,5,2,38,0.875,,,0.95,,,1.0
+Original NERO,retrospective_ROC_budget,3.0,0.0043948839749283,base_score,>=,12,28,3,37,0.3,,,0.925,,,1.0
+GPTZero,retrospective_ROC_budget,3.0,9.6517289088216e-05,one_minus_human_probability,>=,30,10,3,37,0.75,,,0.925,,,1.0
+NERO + editing response,retrospective_ROC_budget,3.0,0.4574222116133548,unified_score,>=,35,5,3,37,0.875,,,0.925,,,1.0
+Original NERO,retrospective_ROC_budget,4.0,0.0014935685236261,base_score,>=,26,14,4,36,0.65,,,0.9,,,1.0
+GPTZero,retrospective_ROC_budget,4.0,8.519776952242708e-05,one_minus_human_probability,>=,30,10,4,36,0.75,,,0.9,,,1.0
+NERO + editing response,retrospective_ROC_budget,4.0,0.4509829529257924,unified_score,>=,36,4,4,36,0.9,,,0.9,,,1.0

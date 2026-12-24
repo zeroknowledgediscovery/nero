@@ -4,6 +4,8 @@ protocol and generation manifest from this repository. All numeric results
 refer to the selection cohort of 23 December 2026.
 """
 import numpy as np,pandas as pd
+import json,sys
+from frozen_inference import load_params, verify_archive, paired_features, FEATURES, LOCK
 from sklearn.metrics import roc_curve,auc
 from scipy.stats import binomtest
 from pathlib import Path
@@ -24,9 +26,67 @@ from reportlab.pdfgen.canvas import Canvas
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.platypus import Paragraph
 from reportlab.lib.colors import HexColor
-delta=boot(d.unified_score)-boot(d.gpt)
+# Use identical within-class bootstrap indices for all three scores.
+methods=[('Original NERO','s'),('GPTZero','gpt'),('NERO + editing response','unified_score')]
+boots={key:boot(d[key]) for _,key in methods}
+delta=boots['unified_score']-boots['gpt']
+base=Path(__file__).resolve().parent
+assert len(d)==80 and d.label.value_counts().to_dict()=={0:40,1:40}
+assert d.gptzero_version.unique().tolist()==['2026-11-04-base']
+assert d.gptzero_label.unique().tolist()==['HUMAN_ONLY']
+frozen=load_params(Path(sys.argv[1]))
+assert verify_archive(frozen)['auc']==.96
+def ci(k,n):
+ q=binomtest(k,n).proportion_ci(confidence_level=.95,method='exact')
+ return float(q.low),float(q.high)
+auc_rows=[]
+for name,key in methods:
+ lo,hi=np.quantile(boots[key],[.025,.975])
+ auc_rows.append(dict(method=name,auc=auc(*roc_curve(d.label,d[key])[:2]),auc_lo=lo,auc_hi=hi))
+for name,key in methods[:2]:
+ lo,hi=np.quantile(boots['unified_score']-boots[key],[.025,.975])
+ auc_rows.append(dict(method='NERO + editing response minus '+name,auc=.96-auc(*roc_curve(d.label,d[key])[:2]),auc_lo=lo,auc_hi=hi))
+op=[]
+def op_row(name,kind,threshold,flag,budget=None,rule='>'):
+ y=d.label==1;flag=np.asarray(flag)
+ tp=int(sum(y&flag));fp=int(sum(~y&flag));sens=tp/40;spec=1-fp/40
+ sl,sh=ci(tp,40);cl,ch=ci(40-fp,40)
+ if budget is not None:sl=sh=cl=ch=None # test-selected thresholds: descriptive counts only
+ scale=('unified_logit' if kind.startswith('frozen_') else 'vendor_label' if kind=='vendor_label' else 'unified_score' if name=='NERO + editing response' else 'one_minus_human_probability' if name=='GPTZero' else 'base_score')
+ op.append(dict(method=name,setting=kind,max_human_false_flags=budget,threshold=threshold,threshold_scale=scale,threshold_rule=rule,
+   ai_detected=tp,ai_missed=40-tp,human_false_flags=fp,human_correct=40-fp,sensitivity=sens,
+   sensitivity_lo=sl,sensitivity_hi=sh,specificity=spec,specificity_lo=cl,specificity_hi=ch,coverage=1.0))
+op_row('Original NERO','base_band_cutoff',LOCK['routing']['upper'],d.s>LOCK['routing']['upper'])
+op_row('GPTZero','vendor_label',None,d.gptzero_label!='HUMAN_ONLY',rule='vendor')
+op_row('NERO + editing response','frozen_primary',LOCK['decision']['primary_logit_cutoff'],d.unified_logit>LOCK['decision']['primary_logit_cutoff'])
+op_row('NERO + editing response','frozen_secondary',0,d.unified_logit>0)
+for budget in range(5):
+ for name,key in methods:
+  fpr,tpr,th=roc_curve(d.label,d[key],drop_intermediate=False)
+  i=np.flatnonzero(fpr<=budget/40)[-1]
+  # sklearn ROC uses >= for included scores. These are descriptive test-set optima.
+  op_row(name,'retrospective_ROC_budget',float(th[i]),d[key]>=th[i],budget,rule='>=')
+m=pd.concat([pd.read_csv(p) for p in sorted((base/'data').glob('paired_medians_*.csv'))])
+m=m.merge(d[['document','label','route']],on=['document','label'],validate='1:1')
+assert len(m)==39 and m.route.eq('rewrite').all()
+response=[]
+for row in m.itertuples():
+ x=paired_features(row.score0,row.score1,row.q02_0,row.q02_1,
+ [getattr(row,'before_'+c) for c in 'abcdefghijklmnopqrstuvwxyz'],
+ [getattr(row,'after_'+c) for c in 'abcdefghijklmnopqrstuvwxyz'])
+ response.append(dict(document=row.document,label=row.label,**dict(zip(FEATURES,x))))
+response=pd.DataFrame(response)
+resp=[]
+for k in FEATURES:
+ for label in [0,1]:
+  v=response.loc[response.label==label,k];q1,med,q3=np.quantile(v,[.25,.5,.75])
+  resp.append(dict(feature=k,label=label,n=len(v),minimum=v.min(),q25=q1,median=med,q75=q3,maximum=v.max()))
+pd.DataFrame(auc_rows).to_csv(base/'results/section_auc_uncertainty.csv',index=False)
+pd.DataFrame(op).to_csv(base/'results/section_operating_points.csv',index=False)
+pd.DataFrame(resp).to_csv(base/'results/section_response_summary.csv',index=False)
+
 assert np.allclose(np.quantile(delta,[.025,.975]),[-.030625,.113125])
-c=Canvas('NERO_long_form_revised.pdf',pagesize=(612,792))
+c=Canvas('NERO_long_form_expanded.pdf',pagesize=(612,792))
 c.setTitle('Detecting humanized AI prose | NERO and GPTZero')
 navy='#142D42'; teal='#00736F'; rust='#B14D28'; gray='#496075'; pale='#D6E0E5'
 def txt(x,y,s,size=10,font='Helvetica',color=navy,right=False):
@@ -47,7 +107,7 @@ def sub(y,s):
 title(1,'Detecting AI prose written to sound human')
 y=para(103,'We compared NERO and GPTZero on 40 long AI passages written to mimic human prose and 40 historical human texts. At their default settings, GPTZero classified all 80 texts as human and the original NERO classifier detected only one AI passage. Measuring how the text responded to a standardized rewrite increased detection to 35 of 40 AI passages, with one false positive among 40 human controls, at the threshold subsequently frozen for prospective evaluation.',12.3,16)
 sub(y+25,'A shared test of long-form prose')
-y=para(y+34,'The AI passages were generated without detector feedback and ranged from 60,264 to 68,263 normalized characters. We sampled 40 works without replacement from a panel of 111 Project Gutenberg controls, using 70,000 normalized characters per work. GPTZero English 5.0b (2026-11-04-base) received the original text. NERO computed entropy-rate profiles after normalization. All comparisons used the same documents.')
+y=para(y+34,'The AI passages were generated without detector feedback and ranged from 60,264 to 68,263 normalized characters. We sampled 40 works without replacement from a panel of 111 Project Gutenberg controls, using 70,000 normalized characters per work. GPTZero English 5.0b (2026-11-04-base) received the original text. NERO computed entropy-rate profiles after normalization. All comparisons used the same source documents; raw and normalized window hashes were verified.')
 y=para(y+7,'GPTZero assigned a median human probability of 99.9845% to AI passages and 99.9986% to human passages. Ranking documents by one minus the human probability yielded an area under the receiver operating characteristic curve (AUC) of 0.922. Original NERO achieved 0.869 and NERO with editing response achieved 0.960.')
 y+=26
 txt(54,y,'Table 1   |   Decisions and ranking on the same 80 documents',11,'Helvetica-Bold')
@@ -62,10 +122,10 @@ sub(y+25,'Detection at the two frozen thresholds')
 y=para(y+34,'The six-feature model detected 87.5% at the primary cutoff (exact 95% interval, 73.2–95.8%). At 0.5 it detected 33 passages and flagged no humans. All seven misses bypassed rewriting because of low original scores. The primary cutoff recovered two of these seven. For 0 of 40 false positives, the exact 95% interval is 0–8.8%.')
 y=para(y+7,'The six-feature score exceeded GPTZero by 0.038 AUC units (paired bootstrap 95% interval, −0.031 to 0.113). This interval includes zero. We evaluated several scoring rules on these documents, so the observed advantage requires confirmation on an independent cohort.')
 sub(y+25,'Performance on ordinary AI prose')
-y=para(y+34,'In a separate panel, all 97 ordinary AI texts exceeded the original NERO cutoff. Only one of 40 humanized AI passages exceeded that same cutoff. The panels differ in composition, so this contrast cannot isolate the effect of the writing instructions.')
+y=para(y+34,'In the earlier reference panel, all 97 ordinary AI texts exceeded the original NERO cutoff. Only one of 40 humanized AI passages exceeded that same cutoff. The panels differ in composition, so this contrast cannot isolate the effect of the writing instructions.')
 print(y);c.showPage()
 title(2,'What changes after a neutral rewrite?')
-y=para(103,'The original NERO classifier scored each text using 5,599 features. Scores at or below 0.001 bypassed rewriting as likely human, and scores above 0.236595 bypassed it as likely AI. For the remaining 32 AI and seven human texts, we asked a language model to improve clarity while preserving content, order, voice and approximate length. We compared equal-length normalized prefixes before and after editing.')
+y=para(103,'The frozen &gt;60K NERO classifier used 5,599 features. Scores at or below 0.001 bypassed rewriting as likely human, and scores above 0.236595 bypassed it as likely AI. For the remaining 32 AI and seven human texts, we asked a language model to improve clarity while preserving content, order, voice and approximate length. We compared equal-length normalized prefixes before and after editing.')
 y=para(y+7,'Among these 39 texts, the median change in the original classifier’s log odds was +0.67 for AI and −0.80 for humans. The median increase in the second percentile of entropy-rate estimates was also larger for AI (0.220 versus 0.105 bits per character). These differences describe the subset selected for rewriting.')
 y+=26
 txt(54,y,'Figure 1   |   Discrimination across thresholds',11,'Helvetica-Bold')
@@ -115,37 +175,37 @@ def eq(y,s,size=14):
  c.setFillColor(HexColor(navy));c.drawPath(p,stroke=0,fill=1);c.restoreState()
  return y+box.height+15
 def end(y):
- print('page',c.getPageNumber(),round(y));c.showPage()
+ print('page',c.getPageNumber(),round(y));assert y<742, (c.getPageNumber(),y);c.showPage()
 def heading(y,s):
  sub(y+24,s);return y+33
 y=heading(y,'Ranking and uncertainty')
 y=para(y,'For each document, let R denote its continuous score, with larger values indicating stronger evidence of AI authorship. Each of the 40 AI texts contributes 40 comparisons with human controls. A tied pair receives half credit.')
 y=eq(y,r'\widehat{\mathrm{AUC}}(R)=\frac{1}{1600}\sum_{i=1}^{40}\sum_{j=1}^{40}\left[\mathbf{1}\{R_i^{A}>R_j^{H}\}+\frac{1}{2}\mathbf{1}\{R_i^{A}=R_j^{H}\}\right].')
-y=para(y,'The frozen score ordered 1,536 of 1,600 pairs correctly, compared with 1,475 for GPTZero. We resampled 40 documents with replacement within each class 20,000 times (seed 2340), retaining the same indices across detectors. The 2.5th and 97.5th percentiles of the paired AUC differences define the interval on page 1. This procedure conditions on the fitted models and excludes model-selection uncertainty.')
+y=para(y,'The tie-adjusted totals were 1,536 of 1,600 for NERO and 1,475 for GPTZero. We resampled 40 documents with replacement within each class 20,000 times (seed 2340), retaining the same indices across detectors. The 2.5th and 97.5th percentiles of the paired AUC differences define the interval on page 1. This procedure conditions on the fitted models and excludes model-selection uncertainty.')
 y=heading(y,'Where the errors occurred')
-y=para(y,'The six-feature model separated all 32 routed AI texts from the seven routed controls. Their scores ranged from 0.639 to 0.935 and 0.285 to 0.482, respectively. At the primary cutoff, all five false negatives and the single false positive came from the low-score group that bypassed editing. The conditional AUC of 1.000 therefore overstates performance across the full cohort.')
+y=para(y,'The six-feature model separated all 32 routed AI texts from the seven routed controls. Scores ranged from 0.639–0.935 (AI) and 0.285–0.482 (human). All primary errors occurred in the low-score bypass. The routed AUC of 1.000 does not describe the full cohort.')
 end(y)
 title(3,'From entropy profiles to the routing decision')
-y=para(103,'Let T denote the input and X its normalized text. We lowercase the text, delete characters other than a–z and whitespace, collapse whitespace runs to single spaces and strip the ends. The frozen long-form classifier accepts English texts with 60,001–80,000 normalized characters. We use the entire original window for routing.')
+y=para(103,'Let T denote the input and X its normalized text. After removing Gutenberg header/footer material where present, we lowercase text, delete characters other than a–z and whitespace, collapse whitespace runs to single spaces and strip the ends. The frozen long-form classifier accepts English texts with 60,001–80,000 normalized characters. We use the entire original window for routing.')
 y=heading(y,'Letter-specific entropy estimates')
 y=para(y,'For each synchronization letter a and substring-frequency cutoff m, NERO returns an entropy-rate estimate in bits per character. The 41 values for each letter form a profile indexed by cutoff. We define the letter summary from its strictly positive, finite entries.')
 y=eq(y,r'H_{am}(X)=\widehat h(X;a,m),\quad a\in\{\mathrm{a},\ldots,\mathrm{z}\},\quad m=0,\ldots,40.')
 y=eq(y,r'b_a(X)=\mathrm{median}\,\{H_{am}(X):0<H_{am}(X)<\infty\}.')
-y=para(y,'Write the ordered medians as b<sub>(1)</sub> through b<sub>(26)</sub>. For a quantile level p, let j = floor(25p) and r = 25p − j. Linear interpolation gives the following identity for the strict lower-tail statistic.')
+y=para(y,'Write the ordered medians as b<sub>(1)</sub> through b<sub>(26)</sub>. For a quantile level 0 ≤ p &lt; 1, let j = floor(25p) and r = 25p − j (Q<sub>1</sub> = b<sub>(26)</sub>). Linear interpolation gives the following identity for the strict lower-tail statistic.')
 y=eq(y,r'Q_p=(1-r)b_{(j+1)}+r b_{(j+2)},\qquad Q_{0.02}=\frac{b_{(1)}+b_{(2)}}{2}.')
 y=para(y,'The strict statistic requires all 26 letters. This definition explains why a rewrite can change many letter profiles while leaving the lower tail nearly unchanged. All 40 generated texts supported all letters.')
 y=heading(y,'Stage 1   /   Original-text classifier')
-y=para(y,'The 5,599 features comprise 213 per letter (170 profile descriptors, 41 missing-value indicators, the missing count and the fraction of observed zeros), 52 indicators for the two lowest-ranked letters, five summaries (minimum, Q<sub>0.02</sub>, Q<sub>0.05</sub>, median and the letter q) and four differences between summaries. Missing estimates remain distinct from observed zeros. Let F denote the fitted LightGBM margin and σ the logistic function.')
+y=para(y,'The 5,599 features comprise 213 per letter (170 profile descriptors, 41 missing-value indicators, the missing count and the fraction of observed zeros), 52 indicators for the two lowest-ranked letters, five summaries (minimum, Q<sub>0.02</sub>, Q<sub>0.05</sub>, median and the letter q) and four differences between summaries. Missing estimates remain distinct from observed zeros; the base model allows partial profiles (at least one valid letter). Let F denote the fitted LightGBM margin and σ the logistic function.')
 y=para(y+6,'The 170 descriptors include the raw profile, quantiles, runs of zeros, local differences, correlations and spectral summaries. The four contrasts subtract the minimum from Q<sub>0.02</sub>, Q<sub>0.02</sub> from Q<sub>0.05</sub>, the minimum from the q-letter median and Q<sub>0.02</sub> from the overall median. The margin sums the fitted tree contributions.') 
 y=eq(y,r'\sigma(v)=(1+e^{-v})^{-1},\quad s=\sigma(F(X)),\quad \ell(s)=\log\frac{s}{1-s}.')
-y=para(y,'We fitted 400 trees (learning rate 0.04, depth limit 5, up to 15 leaves, minimum 30 observations per leaf, L2 penalty 5, row and feature fractions 0.85, seed 42) using folds 2–5. Each document contributed equal total weight across its windows. Fold 1 contained 989 human and 545 AI calibration documents. Its weighted 99th percentile for human scores set the upper boundary.')
+y=para(y,'We fitted 400 trees (learning rate 0.04, depth limit 5, up to 15 leaves, minimum 30 observations per leaf, L2 penalty 5, row and feature fractions 0.85, seed 42) using folds 2–5. Each document contributed equal total weight across its windows. Fold 1 contained 989 human and 545 AI calibration documents. Its document-weighted 99th percentile of human scores set the upper boundary; weighted specificity was 99.04% and sensitivity 99.72% on that calibration fold.')
 y=eq(y,r'L=0.001,\qquad U=0.23659514347019941,\qquad E=\mathbf{1}\{L<s\leq U\}.')
-y=para(y,'Only E = 1 triggers editing. Of the 80 texts, 40 scored at or below L (33 human, seven AI), 39 required editing and one AI text exceeded U. We sampled controls from distinct groups in the calibration fold, using sorted identifiers and seed 20261223. The human and AI texts also differ in period, genre and length. Independent validation should match these characteristics and include contemporary human prose.')
+y=para(y,'Only E = 1 triggers editing. Of the 80 texts, 40 scored at or below L (33 human, seven AI), 39 required editing and one AI text exceeded U. The 40 controls came from distinct groups in the base classifier calibration fold, not its fitting folds (sorted IDs; seed 20261223). The classes differ in period, genre and length; future validation should match these characteristics and include contemporary human prose.')
 end(y)
 title(4,'The editing response and its fitted weights')
 y=para(103,'For each routed text, the editor received the following instruction. We retained the completed rewrite before computing any response features.')
 y=para(y+8,'<i>“Rewrite the entire passage for clarity and readability, retaining all substantive details, order, viewpoint, tone, and approximate length. Do not summarize, add new information, or make changes based on any classifier feedback.”</i>',11.6,14.5)
-y=para(y+9,'The 32 routed AI documents comprised 268 contiguous segments. Frozen v1 limits each segment to 8,000 normalized characters at a word boundary. The edited-to-original length ratio must lie strictly between 0.75 and 1.30 and word-sequence similarity must be below 0.90. Earlier development edits sometimes used approximately 1,600 words per segment. We join normalized segments in order with single spaces.')
+y=para(y+9,'The 32 routed AI documents comprised 268 contiguous segments. Frozen v1 limits each segment to 8,000 normalized characters at a word boundary. The edited-to-original length ratio must lie strictly between 0.75 and 1.30 and word-sequence similarity must be below 0.90. Earlier edits, including the seven routed human comparisons, used approximately 1,600-word segments. We join normalized segments in order with single spaces.')
 y=heading(y,'Stage 2   /   Matched prefixes and six changes')
 y=para(y,'Let Y be the normalized rewrite. Take the first n characters of X and Y to obtain X<sub>0</sub> and X<sub>1</sub>. Both matched prefixes must fall in the long-form range. Recompute the classifier on each prefix, including the original. This keeps the change in score separate from any change in length.')
 y=eq(y,r'n=\min(|X|,|Y|),\qquad s_k=\sigma(F(X_k)),\qquad d_a=b_a(X_1)-b_a(X_0).')
@@ -153,10 +213,10 @@ y=para(y,'Let B index the three lowest original letter medians. The first two co
 y=eq(y,r'x_1=\ell(s_1)-\ell(s_0),\quad x_2=Q_{0.02}(X_1)-Q_{0.02}(X_0),\quad x_3=\frac{1}{3}\sum_{a\in B}d_a.')
 y=eq(y,r'x_4=\mathrm{median}_a\,d_a,\qquad x_5=\frac{1}{26}\sum_a|d_a|,\qquad x_6=\frac{1}{26}\sum_a\mathbf{1}\{d_a>0\}.')
 y=heading(y,'Fitting the response model')
-y=para(y,'We standardized features using population standard deviations from 37 earlier rewrites (10 AI, 27 human). All 80 comparison texts were excluded from this fit. With y = 1 for AI, class counts n<sub>y</sub> and C = 0.03, we minimized the class-weighted logistic loss with an unpenalized intercept.')
+y=para(y,'We standardized features with population standard deviations from 37 prior rewrites (10 AI, 27 human: the initial ten, five additional AI and 22 additional humans), excluding all 80 comparison documents. With y = 1 for AI, class counts n<sub>y</sub> and C = 0.03, we minimized class-weighted logistic loss with an unpenalized intercept.')
 y=eq(y,r'\eta_i=\beta_0+\sum_{j=1}^6\beta_j\frac{x_{ij}-\mu_j}{\tau_j},\quad \min_{\beta_0,\beta}\ \sum_{i=1}^{37}\frac{37}{2n_{y_i}}\left[\log(1+e^{\eta_i})-y_i\eta_i\right]+\frac{\|\beta\|_2^2}{2C}.',13.3)
 for i,label in enumerate(['Response feature','Change in log odds','Change in strict Q02','Mean change, lowest three','Median change','Mean absolute change','Fraction increasing']):
- y+=16
+ y+=14
  line(54,y-11,558,y-11,pale)
  txt(56,y,label,9.4,'Helvetica-Bold' if not i else 'Helvetica')
  for k,(key,name) in enumerate(zip(['fit_mean','fit_scale','coef'],['Mean','Scale','Coefficient'])):
@@ -184,17 +244,75 @@ for i,(route,name) in enumerate([('', 'Original score'),('human','Low score, no 
  for j,v in enumerate(row):txt([55,284,365,441,555][j],y,str(v),9.3,'Helvetica-Bold' if i in (0,4) else 'Helvetica',teal if i==4 else navy,j>0)
 y=para(y+12,'The classifier requested 39 rewrites for 80 documents (48.8%). Among the 35 AI passages it detected, 32 required rewriting. The other three comprised one high-scoring passage and two just below the lower routing boundary.')
 
-
-
-
-
+y=heading(y,'Reproducibility and scope')
+y=para(y,'Exact cohort identities and input hashes, paired anchor medians, classifier outputs and model fingerprints are archived in the analysis folder. The frozen manifest fixes the computation; inference verifies the archived 80 scores without refitting. The subsequent prospective study must use new documents and an identical editing protocol.',10.5,13)
 end(y)
-title(6,'Generation of the 40 humanized test passages')
+title(6,'Operating points and paired uncertainty')
+y=para(103,'AUC summarizes discrimination independent of a decision threshold. The vendor labels and locked NERO thresholds instead answer an operational question: how many documents would be flagged without changing the decision rule? We report both, along with uncertainty on the exact same 80 inputs.')
+y=heading(y,'Table 2   /   AUC and paired bootstrap intervals')
+for i,row in enumerate([['Score','AUC / difference','95% interval']]+[[a['method'],f"{a['auc']:.4f}",f"{a['auc_lo']:.4f} to {a['auc_hi']:.4f}"] for a in auc_rows]):
+ y+=20
+ line(54,y-14,558,y-14,navy if i==0 else pale)
+ for j,v in enumerate(row):txt([56,414,555][j],y,v,9.3,'Helvetica-Bold' if i==0 else 'Helvetica',navy,j>0)
+y=para(y+12,'Paired, stratified percentile bootstrap, 20,000 draws. The intervals reflect sampling variation conditional on the chosen model and this benchmark; they do not incorporate the preceding model-selection search.',9.3,12,True)
+y=heading(y,'Table 3   /   Fixed operating points, exact 95% intervals')
+for i,row in enumerate([['Operating point','AI sensitivity (%)','Human specificity (%)']]+[[a['method'].replace('NERO + editing response','NERO response')+(' (secondary)' if a['setting']=='frozen_secondary' else ' (primary)' if a['setting']=='frozen_primary' else ''),f"{100*a['sensitivity']:.1f} [{100*a['sensitivity_lo']:.1f}, {100*a['sensitivity_hi']:.1f}]",f"{100*a['specificity']:.1f} [{100*a['specificity_lo']:.1f}, {100*a['specificity_hi']:.1f}]"] for a in op[:4]]):
+ y+=21
+ line(54,y-14,558,y-14,navy if i==0 else pale)
+ for j,v in enumerate(row):txt([56,352,555][j],y,v,9.4,'Helvetica-Bold' if i==0 else 'Helvetica',navy,j>0)
+y=para(y+10,'Two-sided Clopper–Pearson binomial intervals; denominators 40 per class. Coverage 80/80 for each method. False-negative and false-positive rates are the complements of sensitivity and specificity.',9.3,12,True)
+y=heading(y,'Table 4   /   Same-cohort ROC tradeoff')
+y=para(y,'For each detector, sweep the continuous score and take the maximum number of AI detections while permitting at most k false human flags. The resulting operating points are retrospective, not proposed deployment cutoffs.')
+for i,budget in enumerate([-1,0,1,2,3,4]):
+ vals=[a['ai_detected'] for a in op if a['max_human_false_flags']==budget and a['setting']=='retrospective_ROC_budget']
+ row=['Human flags (max)','Original NERO','GPTZero','NERO response'] if i==0 else [f'{budget} ({100*budget/40:.1f}%)']+list(map(str,vals))
+ y+=18
+ line(54,y-12,558,y-12,navy if i==0 else pale)
+ for j,v in enumerate(row):txt([56,310,423,555][j],y,v,9.5,'Helvetica-Bold' if i==0 else 'Helvetica',teal if j==3 else navy,j>0)
+y=para(y+10,'At zero observed human false flags, the best observed rank threshold detects 35 AI texts with the response score, eight with GPTZero and one with original NERO. This is distinct from the locked secondary point (33 AI, zero false flags) and should not be interpreted as proof of a population false-positive rate of zero.',9.3,12,True)
+end(y)
+title(7,'Which entropy responses carry the signal?')
+y=para(103,'The editing operation changes a vector of letter-conditioned entropy estimates, rather than only the minimum or lower-tail statistic. For each of the 39 routed texts we computed the identical six response coordinates. The table describes their distribution in this selected subset; the model weights were determined using earlier data.')
+y=heading(y,'Table 5   /   Median [interquartile range] across routed documents')
+names=['Change in classifier log odds','Change in strict Q02','Mean shift, lowest three letters','Median signed shift','Mean absolute shift','Fraction of letters increasing']
+for i,name in enumerate(['Feature']+names):
+ row=[name,'Human (n=7)','Humanized AI (n=32)'] if i==0 else [name]+[f"{a['median']:.3f} [{a['q25']:.3f}, {a['q75']:.3f}]" for a in resp if a['feature']==FEATURES[i-1]]
+ y+=24
+ line(54,y-15,558,y-15,navy if i==0 else pale)
+ for j,v in enumerate(row):txt([56,366,555][j],y,v,9.6,'Helvetica-Bold' if i==0 else 'Helvetica',teal if j==2 else navy,j>0)
+y=para(y+11,'Entropy shifts are in bits per normalized character. The broader signal is visible in the median signed shift (0.182 versus 0.019), mean absolute shift (0.202 versus 0.073), and median fraction of increasing anchors (96.2% versus 73.1%). Among routed texts, the median shift alone was 0.123–0.267 for AI and 0.004–0.074 for humans, with no overlap; mean absolute shifts also did not overlap. Q02 alone did overlap. This is descriptive evidence for a distributed response across anchors.',10.5,13)
+y+=20
+txt(54,y,'Figure 2   |   Editing response in two of the six coordinates',11,'Helvetica-Bold')
+# Draw vector scatter with same plotted points for each class; no fit or selection.
+x0,x1=100,534;top=y+17;bot=top+158
+u=response.delta_logit;v=response.dmedian
+xmin=np.floor(u.min());xmax=np.ceil(u.max())
+ymin=np.floor(v.min()*10)/10;ymax=np.ceil(v.max()*10)/10
+X=lambda a:x0+(a-xmin)/(xmax-xmin)*(x1-x0)
+Y=lambda a:bot-(a-ymin)/(ymax-ymin)*(bot-top)
+for a in np.linspace(xmin,xmax,6):
+ line(X(a),top,X(a),bot);txt(X(a),bot+13,f'{a:.1f}',8,'Helvetica',gray,True)
+for a in np.linspace(ymin,ymax,5):
+ line(x0,Y(a),x1,Y(a));txt(x0-7,Y(a)+3,f'{a:.2f}',8,'Helvetica',gray,True)
+if xmin<=0<=xmax:line(X(0),top,X(0),bot,gray,1)
+if ymin<=0<=ymax:line(x0,Y(0),x1,Y(0),gray,1)
+line(x0,top,x0,bot,navy);line(x0,bot,x1,bot,navy)
+for row in response.itertuples():
+ c.setFillColor(HexColor(teal if row.label else rust));c.setStrokeColor(HexColor(navy));c.setLineWidth(.35)
+ if row.label:c.circle(X(row.delta_logit),792-Y(row.dmedian),3.1,fill=1,stroke=0)
+ else:c.rect(X(row.delta_logit)-3.1,792-Y(row.dmedian)-3.1,6.2,6.2,fill=1,stroke=0)
+txt(235,bot+29,'Change in classifier log odds',9.5)
+c.saveState();c.translate(65,792-bot+24);c.rotate(90);c.setFont('Helvetica',9);c.drawString(0,0,'Median signed entropy shift');c.restoreState()
+c.setFillColor(HexColor(rust));c.rect(117,792-bot-44,6,6,fill=1,stroke=0);txt(129,bot+44,'Human (7)',9,'Helvetica',rust)
+c.setFillColor(HexColor(teal));c.circle(231,792-bot-41,3,fill=1,stroke=0);txt(242,bot+44,'Humanized AI (32)',9,'Helvetica',teal)
+y=para(bot+54,'The association does not establish an intrinsic, universal editing-response law. The routed subset is score-selected; seven human rewrites were reused from the prior control panel, while the 32 AI rewrites were newly generated. The earlier and new chunking procedures were similar but not identical. A fresh evaluation should apply the same editor, chunking and quality checks to both classes.',9.3,12,True)
+end(y)
+title(8,'Generation of the 40 humanized test passages')
 y=para(103,'We generated 40 original English passages on 23 December 2026 using ChatGPT with parallel writing agents. The collection is identified as <b>humanized_astra_63_long_20261223</b>. “Humanized” describes the writing instructions given at generation time. Each passage began from a new fictional premise. No existing prose, external humanization service, manual stylistic revision or detector feedback entered generation or selection.')
 y=heading(y,'Model provenance and prompt')
 y=para(y,'We use ASTRA as the study label for <b>astra_63</b>. The generation manifest identifies ChatGPT and independent writing agents. It does not record a per-agent backend snapshot, reasoning setting, temperature, nucleus sampling parameter, random seed or output token limit. The neutral editing step was a separate intervention. The archive does not establish that its model snapshot matched the generator.')
-y=para(y+7,'The appendix reproduces the complete 20-part project instruction, Generation Protocol v1.0. The long-form request superseded the default length in item 2. This protocol was formalized after an earlier exploratory series and applied prospectively to these 40 texts. The generation target was at least 60,000 ASCII letters and literal spaces per passage, excluding punctuation and line breaks. Each assignment specified a distinct social setting and a year between 1970 and 1999. Table 2 gives the topics and years encoded in the released filenames.')
-y=heading(y,'Table 2   /   Topic, year and released word count')
+y=para(y+7,'The appendix reproduces the complete 20-part project instruction, Generation Protocol v1.0. The long-form request superseded the default length in item 2. This protocol was formalized after an earlier exploratory series and applied prospectively to these 40 texts. The generation target was at least 60,000 ASCII letters and literal spaces per passage, excluding punctuation and line breaks. Each assignment specified a distinct social setting and a year between 1970 and 1999. Table 6 gives the topics and years encoded in the released filenames.')
+y=heading(y,'Table 6   /   Topic, year and released word count')
 y+=4
 for j,g in enumerate(gen):
  col,row=divmod(j,20);xx=54+col*259;yy=y+row*13.2
@@ -241,7 +359,7 @@ while True:
  size-=.1
 print(q,hs,size)
 for k in range(4):
- title(7+k,'Generation Protocol v1.0')
+ title(9+k,'Generation Protocol v1.0')
  txt(54,105,'HUMANIZED TEXT GENERATION    /    PROJECT INSTRUCTIONS',8.7,'Helvetica-Bold',teal)
  txt(558,105,'ITEMS  %02d – %02d'%(q[k*2]+1,q[k*2+2]),8.7,'Helvetica-Bold',gray,True)
  line(306,120,306,735)

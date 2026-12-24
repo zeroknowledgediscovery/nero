@@ -59,3 +59,14 @@ The scanner requires explicit `--send` and `GPTZERO_API_KEY` for any paid reques
 - `data/cohort_scores.csv`: all comparison and development records including bypass controls.
 - `data/paired_medians_*.csv`: per-anchor before/after feature inputs with hashes, grouped by prior training, older held-out, additional human controls and new AI.
 - Human sample manifests, exact MCC window hashes, and runtime fingerprints are in `data/`. The original AI generation manifest is in the parent folder.
+
+## Standalone long-form section
+
+Build the expanded 12-page section (three detector methods, paired AUC and fixed-cutoff uncertainty, matched false-flag budget table, six-feature response summaries and scatterplot, full mathematical methods, and generation protocol):
+
+```bash
+python -m pip install -r requirements.txt reportlab==4.4.10 matplotlib==3.10.8
+python section.py /private/nero_long_edit_response_v1_parameters.json
+```
+
+The private parameter JSON is required and hash-checked. This verifies archived frozen scores without refitting before rendering `NERO_long_form_expanded.pdf`. The PDF includes fitted parameters and is retained privately. The three summary CSVs under `results/section_*.csv` are regenerated offline; the retrospective ROC threshold sweep is descriptive only. No private base classifier or paid API is required.
