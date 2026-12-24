@@ -1,5 +1,11 @@
 # NERO handoff
 
+## Language complexity and ASTRA framing (2026-12-24)
+
+Updated `tex/version2.tex` at c14cfe676709f168f1097b001eaf118709fd5dd6 with the approved abstract, new title, language-first introduction, results transitions, captions, discussion, methods and supplementary interpretation. The central question is whether fluent AI prose reproduces the predictive organization of human writing and how differences can be recovered. The ASTRA comparison concludes Results. Both abstract and Discussion close on whether future generators can close the gap. ASTRA identifies the generation cohort. The neutral editing instruction conveys neither labels nor scores. Distinguish this from score-based routing, supervised fitting and exploratory configuration selection. Keep GPTZero default decisions separate from continuous ranking. No new analyses, score changes or additional cohorts.
+
+Private review build `version2_revised.pdf` has 45 pages, four PGFPlots figures, 14 tables including the optional private fitted parameters, and 40 individual scores per class on pp. 40–41. Verified references and page layout. Build instructions and privacy restrictions below still apply.
+
 ## Integrated version 2 manuscript (2026-12-24)
 
 Draft commit c220a339779e58da54dc1dc1cfe9fe1be88c5c9f adds `tex/version2.tex`, `tex/build_version2.sh` and two operating-point CSVs. Run `bash tex/build_version2.sh` from the repository root with pdfLaTeX, latexmk, ImageMagick and Perl Compress::Zlib. Leave `tex/main2.tex` and `tex/humanized_long_form/` unchanged. Use version2 for the next narrative review.
