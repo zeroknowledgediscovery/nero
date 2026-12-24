@@ -1,5 +1,9 @@
 # NERO handoff
 
+## Atlas-led opening (2026-12-24)
+
+Commit 0d6bc5e2fb88da31754f3222de764f2200cf3abb updates `tex/version2.tex` and the tracked public `tex/version2.pdf` from d9f0d07e9710cc7ca8d1e96a52c8aa304bf82ad3. Approved abstract unchanged. Introduction opens with the visual comparison between Gutenberg, GPT-5 and arXiv. Fig. 1 on p. 2 is the multiscale atlas. It motivates the distinction between counting repeated strings and predicting their continuations. Formal typical-set and description-length derivations moved to Methods. Synthetic controls are now Fig. 2 (p. 6), archive and translation Fig. 3 (p. 9), and ASTRA Fig. 4 (p. 11). No score or data changes. Both 43-page builds checked with resolved references and no oversized floats. The repository PDF excludes private parameters, the private review copy includes them. Compile in tex/ with latexmk -pdf version2.tex.
+
 ## Direct version2 build (2026-12-24)
 
 Commit b225a10ba53ffc9d910317562716490adac33927 supersedes prior atlas build instructions. From `tex/` run `latexmk -pdf version2.tex` or use the normal pdfLaTeX/BibTeX sequence. All 18 atlas display CSVs are tracked in `tex/atlas_csv/`. They encode the archived RGB scanlines, not original sector measurements. No preliminary generation, shell escape, ImageMagick or Perl conversion is needed. The old script is an optional latexmk wrapper. Preserved placement edits in 9bce8908605b939043d388e6bfe53a82993d0b6c and did not touch the tracked PDF. Tested a clean source build without private weights, PNGs or generated atlas_display directory, yielding 44 pages, 18 CSV reads and resolved references. Visually checked Fig. 2 on p. 24. Current [!ht] settings defer Figs. 2–4 to pp. 24–26.
