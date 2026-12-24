@@ -1,0 +1,108 @@
+\clearpage
+\begin{table}[!ht]
+\centering\footnotesize
+\caption{\textbf{AI-generated long-form passages: individual detector scores.} GPTZero 5.0b returned HUMAN\_ONLY with high confidence for every document; $P(M)=0$ for all. Its ROC score is $1-P(H)$; since $P(M)=0$, $P(A)$ is numerically equivalent. NERO $s$ is the original score; $R$ is the unified score; the final decision uses the frozen primary threshold. Values are rounded for display; the full-precision CSV includes input SHA-256, request times and exact version fields.}
+\label{tab:individual-ai}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.02}
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+Document & Words & $P(A)$ & $P(H)$ & $s$ & $R$ & Decision\\
+\midrule
+01 laundry committee 1971 & 13,079 & 0.00006526 & 0.99993474 & 0.008987 & 0.874974 & AI\\
+02 shrimp cooperative 1978 & 13,386 & 0.00111216 & 0.99888784 & 0.015770 & 0.771351 & AI\\
+03 bookmobile route 1981 & 13,308 & 0.00066772 & 0.99933228 & 0.001241 & 0.825677 & AI\\
+04 mill day care 1986 & 13,144 & 0.00004355 & 0.99995645 & 0.002008 & 0.800560 & AI\\
+05 church sponsorship 1991 & 13,144 & 0.00022069 & 0.99977931 & 0.001310 & 0.778118 & AI\\
+06 school consolidation 1973 & 12,996 & 0.00007770 & 0.99992230 & 0.000596 & 0.373343 & Human\\
+07 community radio 1996 & 12,737 & 0.00141989 & 0.99858011 & 0.003555 & 0.701769 & AI\\
+08 pharmacy cards 1995 & 13,225 & 0.00009652 & 0.99990348 & 0.019382 & 0.845300 & AI\\
+09 harbor cannery 1984 & 13,292 & 0.00157608 & 0.99842392 & 0.001979 & 0.773001 & AI\\
+10 county fair access 1994 & 13,711 & 0.00115326 & 0.99884674 & 0.002095 & 0.853117 & AI\\
+11 city bus pass 1977 & 13,367 & 0.00145969 & 0.99854031 & 0.001494 & 0.853895 & AI\\
+12 newspaper pasteup 1990 & 13,427 & 0.00010943 & 0.99989057 & 0.000994 & 0.498483 & AI\\
+13 mobile home water 1982 & 13,054 & 0.00004730 & 0.99995270 & 0.004395 & 0.858047 & AI\\
+14 party line 1970 & 13,814 & 0.00045824 & 0.99954176 & 0.011038 & 0.935049 & AI\\
+15 public pool 1975 & 13,640 & 0.00013517 & 0.99986483 & 0.001906 & 0.827771 & AI\\
+16 school screening 1988 & 13,129 & 0.00006105 & 0.99993895 & 0.349571 & 0.972091 & AI\\
+17 video rental 1992 & 13,104 & 0.00002763 & 0.99997237 & 0.001061 & 0.820989 & AI\\
+18 prison visiting 1980 & 12,971 & 0.00015579 & 0.99984421 & 0.000822 & 0.450983 & Human\\
+19 football boosters 1987 & 12,879 & 0.00015799 & 0.99984201 & 0.001250 & 0.816631 & AI\\
+20 commuter rail 1999 & 12,696 & 0.00593334 & 0.99406666 & 0.000368 & 0.269013 & Human\\
+21 union apprenticeship 1979 & 13,253 & 0.00010236 & 0.99989764 & 0.000978 & 0.494445 & AI\\
+22 thrift clothing 1993 & 13,272 & 0.00065670 & 0.99934330 & 0.008116 & 0.837541 & AI\\
+23 truck dispatch 1985 & 13,202 & 0.00019094 & 0.99980906 & 0.012668 & 0.783628 & AI\\
+24 drought garden 1976 & 13,062 & 0.00005560 & 0.99994440 & 0.000410 & 0.290730 & Human\\
+25 clinic appointments 1989 & 12,467 & 0.00049152 & 0.99950848 & 0.004092 & 0.711444 & AI\\
+26 coal town motel 1983 & 12,730 & 0.00014666 & 0.99985334 & 0.003681 & 0.641755 & AI\\
+27 senior lunch bus 1998 & 12,468 & 0.00014947 & 0.99985053 & 0.003135 & 0.659484 & AI\\
+28 ham radio weather 1974 & 13,220 & 0.00019541 & 0.99980459 & 0.004670 & 0.692610 & AI\\
+29 night custodians 1990 & 14,040 & 0.00007706 & 0.99992294 & 0.007527 & 0.758351 & AI\\
+30 curbside recycling 1997 & 12,660 & 0.00005764 & 0.99994236 & 0.003622 & 0.862114 & AI\\
+31 bowling league 1982 & 12,519 & 0.00004641 & 0.99995359 & 0.001202 & 0.701231 & AI\\
+32 hospital visitors 1972 & 12,734 & 0.00085322 & 0.99914678 & 0.005350 & 0.756241 & AI\\
+33 street trees 1986 & 12,211 & 0.00009669 & 0.99990331 & 0.007822 & 0.747481 & AI\\
+34 record shop 1978 & 13,205 & 0.00015518 & 0.99984482 & 0.001650 & 0.869460 & AI\\
+35 rural post office 1994 & 12,616 & 0.00010306 & 0.99989694 & 0.000499 & 0.332720 & Human\\
+36 migrant school 1992 & 12,519 & 0.00292977 & 0.99707023 & 0.001187 & 0.791788 & AI\\
+37 fire auxiliary 1972 & 13,597 & 0.00018636 & 0.99981364 & 0.001377 & 0.672696 & AI\\
+38 catalog warehouse 1981 & 12,745 & 0.00107512 & 0.99892488 & 0.002081 & 0.775106 & AI\\
+39 school lunch 1995 & 13,478 & 0.00024410 & 0.99975590 & 0.001712 & 0.638866 & AI\\
+40 housing cooperative 1999 & 12,285 & 0.00011346 & 0.99988654 & 0.002897 & 0.730769 & AI\\
+\bottomrule
+\end{tabular}
+\end{table}
+\clearpage
+\begin{table}[!ht]
+\centering\footnotesize
+\caption{\textbf{Historical human controls: individual detector scores.} GPTZero 5.0b returned HUMAN\_ONLY with high confidence for every document; $P(M)=0$ for all. Its ROC score is $1-P(H)$; since $P(M)=0$, $P(A)$ is numerically equivalent. NERO $s$ is the original score; $R$ is the unified score; the final decision uses the frozen primary threshold. Values are rounded for display; the full-precision CSV includes input SHA-256, request times and exact version fields.}
+\label{tab:individual-human}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.02}
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+Document & Words & $P(A)$ & $P(H)$ & $s$ & $R$ & Decision\\
+\midrule
+Guten\_index1212 & 13,141 & 0.00002581 & 0.99997419 & 0.001014 & 0.324184 & Human\\
+Guten\_index122 & 13,111 & 0.00008520 & 0.99991480 & 0.000138 & 0.121201 & Human\\
+Guten\_index1293 & 13,153 & 0.00000630 & 0.99999370 & 0.000514 & 0.339388 & Human\\
+Guten\_index1324 & 12,296 & 0.00001395 & 0.99998605 & 0.001465 & 0.285453 & Human\\
+Guten\_index1354 & 13,164 & 0.00000238 & 0.99999762 & 0.000589 & 0.370685 & Human\\
+Guten\_index1438 & 12,783 & 0.00000466 & 0.99999534 & 0.000116 & 0.104132 & Human\\
+Guten\_index1583 & 13,213 & 0.00000387 & 0.99999613 & 0.000399 & 0.285241 & Human\\
+Guten\_index1587 & 12,993 & 0.00000700 & 0.99999300 & 0.000325 & 0.244926 & Human\\
+Guten\_index1750 & 13,012 & 0.00095424 & 0.99904576 & 0.000527 & 0.344828 & Human\\
+Guten\_index1942 & 12,543 & 0.00003201 & 0.99996799 & 0.000944 & 0.485685 & AI\\
+Guten\_index1969 & 13,317 & 0.00001455 & 0.99998545 & 0.000131 & 0.115960 & Human\\
+Guten\_index2457 & 13,174 & 0.00000155 & 0.99999845 & 0.000086 & 0.079075 & Human\\
+Guten\_index2643 & 13,282 & 0.00005387 & 0.99994613 & 0.000107 & 0.096911 & Human\\
+Guten\_index2708 & 13,189 & 0.00000917 & 0.99999083 & 0.000109 & 0.097825 & Human\\
+Guten\_index2915 & 13,474 & 0.00002541 & 0.99997459 & 0.000557 & 0.357792 & Human\\
+Guten\_index3016 & 13,394 & 0.00000393 & 0.99999607 & 0.000396 & 0.283759 & Human\\
+Guten\_index3047 & 13,023 & 0.00001099 & 0.99998901 & 0.000685 & 0.406425 & Human\\
+Guten\_index356 & 13,718 & 0.00001692 & 0.99998308 & 0.000210 & 0.173205 & Human\\
+Guten\_index3870 & 12,894 & 0.00000602 & 0.99999398 & 0.005357 & 0.299827 & Human\\
+Guten\_index3963 & 12,689 & 0.00000309 & 0.99999691 & 0.000464 & 0.316895 & Human\\
+Guten\_index3973 & 13,313 & 0.00001803 & 0.99998197 & 0.001140 & 0.452668 & Human\\
+Guten\_index3976 & 12,567 & 0.00000436 & 0.99999564 & 0.000736 & 0.423886 & Human\\
+Guten\_index4214 & 13,694 & 0.00003403 & 0.99996597 & 0.000170 & 0.145090 & Human\\
+Guten\_index427 & 12,654 & 0.00000272 & 0.99999728 & 0.000127 & 0.112937 & Human\\
+Guten\_index4270 & 13,876 & 0.00000085 & 0.99999915 & 0.000138 & 0.121037 & Human\\
+Guten\_index4455 & 12,766 & 0.00000336 & 0.99999664 & 0.000126 & 0.112159 & Human\\
+Guten\_index4463 & 13,248 & 0.00000364 & 0.99999636 & 0.000099 & 0.090300 & Human\\
+Guten\_index4508 & 12,435 & 0.00001044 & 0.99998956 & 0.000843 & 0.457422 & Human\\
+Guten\_index4522 & 12,060 & 0.00031222 & 0.99968778 & 0.031443 & 0.481579 & Human\\
+Guten\_index4557 & 11,916 & 0.00001508 & 0.99998492 & 0.000382 & 0.276478 & Human\\
+Guten\_index4773 & 13,480 & 0.00000882 & 0.99999118 & 0.000437 & 0.304103 & Human\\
+Guten\_index479 & 13,516 & 0.00001959 & 0.99998041 & 0.004231 & 0.434781 & Human\\
+Guten\_index4841 & 12,005 & 0.00000621 & 0.99999379 & 0.000421 & 0.296210 & Human\\
+Guten\_index4904 & 12,627 & 0.00007819 & 0.99992181 & 0.036316 & 0.328225 & Human\\
+Guten\_index4956 & 13,069 & 0.00001319 & 0.99998681 & 0.000116 & 0.103627 & Human\\
+Guten\_index511 & 13,095 & 0.00001853 & 0.99998147 & 0.000089 & 0.081259 & Human\\
+Guten\_index577 & 12,236 & 0.00007474 & 0.99992526 & 0.000241 & 0.193765 & Human\\
+Guten\_index586 & 12,765 & 0.00015256 & 0.99984744 & 0.000048 & 0.045490 & Human\\
+Guten\_index891 & 12,010 & 0.00007354 & 0.99992646 & 0.000259 & 0.205872 & Human\\
+Guten\_index947 & 12,675 & 0.00005716 & 0.99994284 & 0.000625 & 0.384431 & Human\\
+\bottomrule
+\end{tabular}
+\end{table}
