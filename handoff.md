@@ -1,5 +1,9 @@
 # NERO handoff
 
+## Direct version2 build (2026-12-24)
+
+Commit b225a10ba53ffc9d910317562716490adac33927 supersedes prior atlas build instructions. From `tex/` run `latexmk -pdf version2.tex` or use the normal pdfLaTeX/BibTeX sequence. All 18 atlas display CSVs are tracked in `tex/atlas_csv/`. They encode the archived RGB scanlines, not original sector measurements. No preliminary generation, shell escape, ImageMagick or Perl conversion is needed. The old script is an optional latexmk wrapper. Preserved placement edits in 9bce8908605b939043d388e6bfe53a82993d0b6c and did not touch the tracked PDF. Tested a clean source build without private weights, PNGs or generated atlas_display directory, yielding 44 pages, 18 CSV reads and resolved references. Visually checked Fig. 2 on p. 24. Current [!ht] settings defer Figs. 2–4 to pp. 24–26.
+
 ## Language complexity and ASTRA framing (2026-12-24)
 
 Updated `tex/version2.tex` at c14cfe676709f168f1097b001eaf118709fd5dd6 with the approved abstract, new title, language-first introduction, results transitions, captions, discussion, methods and supplementary interpretation. The central question is whether fluent AI prose reproduces the predictive organization of human writing and how differences can be recovered. The ASTRA comparison concludes Results. Both abstract and Discussion close on whether future generators can close the gap. ASTRA identifies the generation cohort. The neutral editing instruction conveys neither labels nor scores. Distinguish this from score-based routing, supervised fitting and exploratory configuration selection. Keep GPTZero default decisions separate from continuous ranking. No new analyses, score changes or additional cohorts.
