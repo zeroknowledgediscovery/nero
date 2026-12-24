@@ -1,0 +1,115 @@
+{
+  "config_id": "nero-long-edit-response-v1-20261223",
+  "status": "frozen prospective research candidate; not deployed or independently validated",
+  "frozen_date": "2026-12-23",
+  "analysis_commit": "fb437168cb726debe0bbe8375f26c5f24a7b4b28",
+  "parameter_file": "nero_long_edit_response_v1_parameters.json",
+  "parameter_sha256": "7888ed30ebdd2da35e440a843d1a6ae1c28307df7aec7c0ad5542a5bc203f284",
+  "features": [
+    "delta_logit",
+    "delta_q02",
+    "dqlow",
+    "dmedian",
+    "dabs",
+    "dfrac"
+  ],
+  "fit": {
+    "n": 37,
+    "human": 27,
+    "ai": 10,
+    "estimator": "StandardScaler + LogisticRegression",
+    "C": 0.03,
+    "class_weight": "balanced",
+    "max_iter": 500,
+    "refit": false
+  },
+  "routing": {
+    "lower": 0.001,
+    "upper": 0.23659514347019941,
+    "human_bypass": "s <= lower",
+    "ai_bypass": "s > upper",
+    "original_full_window_score": true
+  },
+  "decision": {
+    "score": "sigmoid(z)",
+    "primary_logit_cutoff": -0.06005927028101919,
+    "primary_score_cutoff": 0.4849896941513126,
+    "natural_secondary_logit_cutoff": 0.0,
+    "strict_greater_than": true,
+    "human_branch": "logit(s)-logit(lower)",
+    "AI_branch": "3+logit(s)-logit(upper)",
+    "rewrite_branch": "standardized six-feature logistic linear predictor",
+    "global_q02_adjustment": 0,
+    "rewrite_offset": 0
+  },
+  "runtime": {
+    "binary_sha256": "9f8f5e4b128e3c6bcf96c8930f74de430bc2c42cffb322f9d8b7ff9346a20486",
+    "model_sha256": "e8eade949785ec0a4680152f8a9b2b4d03e3227293d63a1e69d6d2b10e309b3a",
+    "feature_sha256": "d49eecdc7a5aacf96e600a7d82c658243adb635290445ea62767271c6f6b8af2",
+    "feature_count": 5599,
+    "band": "gt_60k",
+    "length_min": 60001,
+    "length_max": 80000,
+    "fit_folds": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "calibration_fold": 1,
+    "calibration": {
+      "cal_sensitivity": 0.9972477064220183,
+      "cal_specificity": 0.9903943377148635,
+      "n_cal_ai_docs": 545,
+      "n_cal_human_docs": 989,
+      "target_specificity": 0.99,
+      "threshold": 0.23659514347019941
+    },
+    "lightgbm_version": "4.7.0",
+    "python_version": "3.12.16",
+    "source_snapshot": "Private nero_long_edit_response_v1_runtime.zip: exact historical Python modules; do not substitute current webapp code without parity verification."
+  },
+  "rewrite": {
+    "prompt": "Rewrite the entire passage for clarity and readability, retaining all substantive details, order, viewpoint, tone, and approximate length. Do not summarize, add new information, or make changes based on any classifier feedback.",
+    "prospective_chunking": "contiguous blocks of at most 8000 normalized characters ending at a word boundary; reconstruct in original order, normalize and join with single spaces",
+    "chunk_length_ratio_bounds_exclusive": [
+      0.75,
+      1.3
+    ],
+    "maximum_word_sequence_similarity_exclusive": 0.9,
+    "comparison": "equal normalized prefixes at min(original length, rewritten length), 60001\u201380000 inclusive",
+    "strict_Q02_and_all_26_medians_required": true,
+    "failure": "report abstention, no automatic Human or AI fallback",
+    "model_snapshot": "Record actual provider, model/interface, time and complete raw outputs before scoring. Unavailable or changed model version is a protocol limitation/deviation."
+  },
+  "archive_sha256": {
+    "data/paired_medians_controls.csv": "69b41687c2f40d28283f1458656f4587907fffcc550a98aacb43cad747d59860",
+    "data/paired_medians_holdout.csv": "da4a6dba97b8a340460c0e65f1c64494464136507a8d98150529448fa569f00c",
+    "data/paired_medians_new.csv": "6fd1eaa0ab2940e281e42c5c57ea4c9e78abd4d2a512599c1e0c43d9b4f1fafb",
+    "data/paired_medians_train.csv": "52e5a3f33d9052c115a9fcec5a2c95f54ec537c00f1614c383d28a33c04f83ea",
+    "data/cohort_scores.csv": "0269912442b24ab8904860ea3032fcb3df59de6b4975e381e96492af85b69258",
+    "results/nero_broader_candidate.csv": "28dd1869e48d29603da1bfc6904ad23cdb938727174889dc73e1c9745126fc7d",
+    "results/broader_candidate_summary.json": "a75ee091f74977f92c708eb192f728b48d0824d92641698aa84e30c3d607beda",
+    "requirements.txt": "37d25cd77b87c89e00af5b03238de7c03f15159335b36c24ee4c9d256a264f44",
+    "reproduce.py": "a1e8716a66960d78cc79c88880ede728ed8802dea8c13ff6e2068caede16d3f2",
+    "data/runtime_fingerprints.json": "a2c15659949b3ce1646eee98cbb8e5c1df7c46e4153761cdc58e5259e243b431"
+  },
+  "runtime_source_sha256": {
+    "calibration.py": "f1f04b935157dce3367fb4b2235e44c016f969c7b51b4ba1aed3f0c5085b7dfe",
+    "common.py": "fdd730ee4a43a9b5fb13a8b56977bba61d6ab712fb7637363e9ece10dccdd123",
+    "engine.py": "bff2b6821614b40f1fab9cf46e2dcd63d4931e0e9697d6a1889a68d635fdca58",
+    "notebook012_features.py": "4ea1048fa9f1df4b99bed93bc2039f285c17e382d2497e79977b955a27caa418",
+    "prepare_corpus.py": "3d625108924da7d533aa0e1313df4c8a4408929ea2806b55c15eb26125fc2102",
+    "run.py": "9f176c0549f33627f8765d6218fb57ac760ccc0ce17c850ed32fb68baa465e5e",
+    "train_10k.py": "a9d5fd48e39bf4a4724775f463412461d6cb3a77e5b450ac5e1d13c0906d3b4a",
+    "train_length_bands.py": "8cb7e936cf46defa515ad7d5df36102d9f3ba7b155306e4cce4186beaa24dd9c"
+  },
+  "expected_archive": {
+    "n": 80,
+    "auc": 0.96,
+    "primary_human_false_flags": 1,
+    "primary_ai_detected": 35,
+    "secondary_human_false_flags": 0,
+    "secondary_ai_detected": 33
+  }
+}

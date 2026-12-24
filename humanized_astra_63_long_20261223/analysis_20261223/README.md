@@ -1,4 +1,6 @@
 # Long-form humanized AI: GPTZero and NERO editing-response analysis
+
+**Frozen candidate (2026-12-23):** see [FROZEN.md](FROZEN.md), [frozen_manifest.json](frozen_manifest.json), and [frozen_inference.py](frozen_inference.py) for the locked, no-refit configuration and prospective evaluation plan. The 0.960 AUC candidate is preferred over the retrospective 0.9675 variant. The original exploratory reproduction below is retained unchanged.
 Date: 2026-12-23. Cohort: the 40 AI passages in the parent folder, generated independently of detector feedback, and 40 Gutenberg human controls sampled without replacement from 111 previously assessed human texts (seed 20261223, sorted document IDs, distinct corpus groups). The human controls are exactly 70,000 normalized characters; the AI passages are 60,264–68,263 normalized characters. GPTZero received the original text with case, punctuation and formatting; NERO uses its normal preprocessing. The human excerpts were hash-verified against exact MCC fold-1 windows. GPTZero English model 5.0b is API version `2026-11-04-base`. All 80 GPTZero results were HUMAN_ONLY; no Mixed outputs.
 
 ## Results
