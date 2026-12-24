@@ -34,25 +34,25 @@ def title(i,head):
  txt(54,40,'NERO    /    RESULTS',9,'Helvetica-Bold',teal);txt(558,40,'HUMANIZED TEXT     /     0'+str(i),9,'Helvetica-Bold',gray,True)
  line(54,51,558,51,navy,1)
  txt(54,87,head,24,'Times-Bold')
- line(54,750,558,750);txt(54,767,'Long-form authorship detection',9,'Helvetica',gray);txt(558,767,'23 December 2026',9,'Helvetica',gray,True)
+ line(54,750,658,750);txt(54,767,'Long-form authorship detection',9,'Helvetica',gray);txt(558,767,'23 December 2026',9,'Helvetica',gray,True)
 def sub(y,s):
  txt(54,y,s,13,'Helvetica-Bold',teal)
 title(1,'Detecting AI prose written to sound human')
-y=para(103,'We compared NERO and GPTZero on 40 long AI passages written to mimic human prose and 40 historical human texts. At their default settings, GPTZero classified all 80 texts as human and the original NERO classifier detected only one AI passage. Measuring how the text responded to a standardized rewrite increased detection to 33 of 40 AI passages, with no false positives among the 40 human controls.',12.3,16)
+y=para(103,'We compared NERO and GPTZero on 40 long AI passages written to mimic human prose and 40 historical human texts. At their default settings, GPTZero classified all 80 texts as human and the original NERO classifier detected only one AI passage. Measuring how the text responded to a standardized rewrite increased detection to 35 of 40 AI passages, with one false positive among 40 human controls, at the threshold subsequently frozen for prospective evaluation.',12.3,16)
 sub(y+25,'A shared test of long-form prose')
 y=para(y+34,'The AI passages were generated without detector feedback and ranged from 60,264 to 68,263 normalized characters. We randomly sampled 40 distinct works from a panel of 111 Project Gutenberg controls, using 70,000 normalized characters per work. GPTZero English 5.0b (2026-11-04-base) received the original text. NERO computed entropy-rate profiles after normalization. All comparisons used the same documents.')
 y=para(y+7,'GPTZero assigned a median human probability of 99.9845% to AI passages and 99.9986% to human passages. Even this small difference yielded useful discrimination. Ranking documents by one minus the human probability gave an area under the receiver operating characteristic curve (AUC) of 0.922, compared with 0.869 for the original NERO score and 0.918 for the previously fixed two-stage classifier.')
 y+=26
 txt(54,y,'Table 1   |   Decisions and ranking on the same 80 documents',11,'Helvetica-Bold')
-rows=[('Detector and decision rule','AUC','AI detected','Humans flagged'),('GPTZero, vendor label','0.9219','0 / 40','0 / 40'),('Original NERO, 0.236595','0.8694','1 / 40','0 / 40'),('Original NERO, 0.003','0.8694','17 / 40','4 / 40'),('Earlier two-stage NERO, fixed rule','0.9175','28 / 40','3 / 40'),('Six-feature NERO, 0.5000','0.9600','33 / 40','0 / 40'),('Six-feature NERO, 0.48499','0.9600','35 / 40','1 / 40')]
+rows=[('Detector and decision rule','AUC','AI detected','Humans flagged'),('GPTZero, vendor label','0.9219','0 / 40','0 / 40'),('Original NERO, 0.236595','0.8694','1 / 40','0 / 40'),('Original NERO, 0.003','0.8694','17 / 40','4 / 40'),('Earlier two-stage NERO, fixed rule','0.9175','28 / 40','3 / 40'),('Six-feature NERO, secondary 0.5000','0.9600','33 / 40','0 / 40'),('Six-feature NERO, primary 0.48499','0.9600','35 / 40','1 / 40')]
 for i,row in enumerate(rows):
  y+=21
  line(54,y-14,558,y-14,navy if i==0 else pale)
- for j,s in enumerate(row):txt([57,335,438,554][j],y,s,10,'Helvetica-Bold' if i in [0,5] else 'Helvetica',teal if i==5 else navy,j>0)
+ for j,s in enumerate(row):txt([57,335,438,554][j],y,s,10,'Helvetica-Bold' if i in [0,6] else 'Helvetica',teal if i==6 else navy,j>0)
 line(54,y+7,558,y+7,navy)
 y=para(y+15,'AUC uses continuous scores. The earlier two-stage score retains the original ordering within groups that bypass rewriting. The 0.48499 threshold targeted a 5% false-positive rate on 71 development controls (3 flagged).',9.2,12,True)
 sub(y+25,'How much did the rewrite improve detection?')
-y=para(y+34,'The six-feature model detected 82.5% of AI passages at the 0.5 cutoff (exact 95% confidence interval, 67.2–92.7%). Its seven misses were precisely the seven AI passages whose original scores were too low to trigger rewriting. Lowering the cutoff to the development threshold recovered two of these passages and flagged one human text. With only 40 controls, zero observed false positives still allows a false-positive rate as high as 8.8% (two-sided exact 95% interval).')
+y=para(y+34,'At the primary cutoff, the six-feature model detected 87.5% of AI passages (exact 95% interval, 73.2–95.8%). At the secondary cutoff of 0.5, it detected 33 passages and flagged no humans. All seven misses bypassed rewriting because of low original scores. The primary cutoff recovered two of these seven. At the secondary cutoff, zero observed false positives still allows a false-positive rate as high as 8.8% (two-sided exact 95% interval).')
 y=para(y+7,'The six-feature score exceeded GPTZero by 0.038 AUC units (paired bootstrap 95% interval, −0.031 to 0.113). This interval includes zero. We evaluated several scoring rules on these documents, so the observed advantage requires confirmation on an independent cohort.')
 y=para(y+6,'In an earlier panel, all 97 ordinary AI texts exceeded the original threshold. The earlier two-stage rule flagged 12 of 111 human controls. These controls include the 40 sampled here and cannot be counted twice.',10.8,13)
 print(y);c.showPage()
