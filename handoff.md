@@ -1,12 +1,16 @@
 # NERO handoff
 
+## Author decision on rewriting section (2026-12-24)
+
+Use only the evidence reported in the standalone document under `tex/humanized_long_form/` when integrating the rewriting section. Retain the 80-text comparison, its 39 routed passages, three methods and the standalone methods and provenance needed to interpret them. Exclude development experiments, discarded variants and the additional exploratory calculations in f9c52d8e from the manuscript. No new rewriting cohort, rerun or additional rewriting analysis is planned. This supersedes the earlier recommendation.
+
 ## Manuscript framing assessment (2026-12-24)
 
 Reviewed `new-paper-framing.md`, `tex/main2.tex` and `tex/humanized_long_form/{section,methods,supplement}.tex` at 46ebbaeaf733f4e57856d853dec6f8d8e77dc9a2. Recommendation pending author decision. Lead with reconstruction response, promote the existing equal-rate parity controls and distinguish stationary-time contrasts from empirical occurrence weighting. Preserve both overall level and centered response. Treat translation as supporting scalar evidence and rewriting as exploratory. No manuscript or classifier changes.
 
 New descriptive check using `humanized_astra_63_long_20261223/analysis_20261223/`. Join `results/nero_broader_candidate.csv` (route = rewrite) to `data/paired_medians_*.csv` by document and label. For 32 AI and 7 human passages, let d be the 26 after-minus-before medians. Direct AI-higher AUC over 224 pairs was 0.4777 for original s, 0.7143 for Q02 change, 1 for mean(d), median(d) and mean(abs(d)), 0.6875 for mean(abs(d - mean(d))) and 0.6295 for centered RMS. Median mean(d) was 0.17835 AI versus 0.02709 human bits/character. A common shift alone separated this subset. These summaries do not test all centered patterns. Rechecked 80-case original and unified AUCs 0.869375 and 0.96. No fitting or new detector requests.
 
-Priorities if adopted include grouped level-only, centered-only and support-only comparisons, explicit distinction between pooled and generator-held-out results, and fresh matched rewriting with identical segmentation, independent controls and baseline-level adjustment. Keep frozen v1 unchanged.
+Priorities if adopted include grouped level-only, centered-only and support-only comparisons, explicit distinction between pooled and generator-held-out results. Keep frozen v1 unchanged.
 
 ## Complete individual detector scores and provenance (2026-12-24)
 
