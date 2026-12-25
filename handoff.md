@@ -1,5 +1,11 @@
 # NERO handoff
 
+## Version 3 — linguistic complexity and authorship (2026-12-25)
+
+New manuscript commit 8818dd08adebfe4cdb6bbf13931729fced8d4957 adds tex/version3.tex, tex/version3.bib (ten additions to the shared main2.bib) and the repository PDF. From tex/ run `latexmk -pdf version3.tex`. Use version3 for further review. Version 2 remains intact. The narrative moves from authorship attribution to the hypothesis of differences across scales, two limits of entropy rate, the reconstruction contrast, synthetic demonstration, English cohort and generator transfer, translation, then the exploratory ASTRA test. Related work includes Raidar and Learning to Rewrite to distinguish text edit distance from reconstruction response. Retain the approved abstract. No new fitting, scoring or data.
+
+Checked the two 45-page PDFs against version2. Identical abstract, four PGFPlots figure environments, all inline tables and equations, shared supplement and label sets. Figures on pp. 2, 6, 9, 11. Bibliography contains all 41 original citations plus ten. Each score table has 40 rows, and all 20 protocol instructions remain. Private copy includes the optional fitted parameter table (14 tables total). Repository build has 13 and preserves the private artifact fallback. Checked reference resolution and layout. Do not commit private weights or the private review PDF.
+
 ## Concrete opening for general scientific readers (2026-12-24)
 
 Commit b556cff5c1598505d3a7d88357e542d80b6ced6f updates tex/version2.tex and the public PDF. The opening explains the effect of context with shelf and shell before introducing next-character uncertainty and entropy rate. The first Results subsection returns to the example and distinguishes reader intuition from NERO occurrence counts. Avoid the unexplained phrase “equally predictable prose”. Abstract unchanged. Checked both 43-page builds, full opening on page 1, atlas on p. 2, resolved references and optional fitted table only in the private copy.
