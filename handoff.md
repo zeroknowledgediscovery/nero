@@ -1,5 +1,9 @@
 # NERO handoff
 
+## Question-led introduction (2026-12-24)
+
+Commit 32c9bb453d646a060e01e2fb197cb7dc2faa361d revises the opening of tex/version2.tex and regenerates the tracked PDF. Page 1 asks whether equally predictable prose can still be distinguishable, uses a next-letter prediction example and develops the reconstruction insight and single-passage test. Atlas remains Figure 1 on page 2. Panel-level observations belong in Results. Keep the approved abstract unchanged. Verified public and private 43-page builds, four figures, resolved references, fitted table private only. No new analyses.
+
 ## Atlas-led opening (2026-12-24)
 
 Commit 0d6bc5e2fb88da31754f3222de764f2200cf3abb updates `tex/version2.tex` and the tracked public `tex/version2.pdf` from d9f0d07e9710cc7ca8d1e96a52c8aa304bf82ad3. Approved abstract unchanged. Introduction opens with the visual comparison between Gutenberg, GPT-5 and arXiv. Fig. 1 on p. 2 is the multiscale atlas. It motivates the distinction between counting repeated strings and predicting their continuations. Formal typical-set and description-length derivations moved to Methods. Synthetic controls are now Fig. 2 (p. 6), archive and translation Fig. 3 (p. 9), and ASTRA Fig. 4 (p. 11). No score or data changes. Both 43-page builds checked with resolved references and no oversized floats. The repository PDF excludes private parameters, the private review copy includes them. Compile in tex/ with latexmk -pdf version2.tex.
