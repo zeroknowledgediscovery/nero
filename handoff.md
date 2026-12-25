@@ -1,5 +1,9 @@
 # NERO handoff
 
+## Concrete opening for general scientific readers (2026-12-24)
+
+Commit b556cff5c1598505d3a7d88357e542d80b6ced6f updates tex/version2.tex and the public PDF. The opening explains the effect of context with shelf and shell before introducing next-character uncertainty and entropy rate. The first Results subsection returns to the example and distinguishes reader intuition from NERO occurrence counts. Avoid the unexplained phrase “equally predictable prose”. Abstract unchanged. Checked both 43-page builds, full opening on page 1, atlas on p. 2, resolved references and optional fitted table only in the private copy.
+
 ## Question-led introduction (2026-12-24)
 
 Commit 32c9bb453d646a060e01e2fb197cb7dc2faa361d revises the opening of tex/version2.tex and regenerates the tracked PDF. Page 1 asks whether equally predictable prose can still be distinguishable, uses a next-letter prediction example and develops the reconstruction insight and single-passage test. Atlas remains Figure 1 on page 2. Panel-level observations belong in Results. Keep the approved abstract unchanged. Verified public and private 43-page builds, four figures, resolved references, fitted table private only. No new analyses.
