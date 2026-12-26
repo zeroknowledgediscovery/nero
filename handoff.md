@@ -1,5 +1,9 @@
 # NERO handoff
 
+## Version 4 science-first abstract and introduction (2026-12-26)
+
+Commit 2050675f00fba34d8054d387e9049d3878de6e02 updates tex/version4.tex and its public PDF with the author-approved science-first abstract and introduction. The abstract introduces no NERO acronym and emphasizes statistical complexity, the entropy rate and predictive organization before classification. The introduction develops the mathematical motivation, then treats discrimination as an empirical test and connects translation and ASTRA. Reused all existing citations via their BibTeX keys. Title and bibliography spacing adjusted to keep Fig. 1 on page 2 and avoid a nearly empty bibliography page. Both 45-page builds verified, with four unchanged figures, 51 references, 13 public tables and 14 private tables, including 40+40 individual scores. Results, Methods and supplement content unchanged. No new experiments. Compile from tex/ with latexmk -pdf version4.tex.
+
 ## Version 4 mathematical exposition (2026-12-26)
 
 Commit 72dd08ed39b414dbd4fe50b74ee43739e837fe1c revises tex/version4.tex and its public PDF following the three first-page annotations. Defines NERO as an entropy-rate estimator and structural probe. Added a sufficient recovery bound separating estimation error and predictive loss. The asymptotic claim is conditional and does not assume consistency of fixed-budget Q02. Binoculars zero-shot scoring verified against Hans et al. (ICML 2024). Replaced rhetorical headings and linked the English, translation and editorial comparisons. No new experiments. Both 45-page builds verified with 51 references, 4 identical figures, 13 public tables and 14 private tables, 40 rows per score table. Review the updated version 4. Build from tex/ with latexmk -pdf version4.tex.
