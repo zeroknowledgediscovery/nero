@@ -1,5 +1,9 @@
 # NERO handoff
 
+## Version 4 mathematical exposition (2026-12-26)
+
+Commit 72dd08ed39b414dbd4fe50b74ee43739e837fe1c revises tex/version4.tex and its public PDF following the three first-page annotations. Defines NERO as an entropy-rate estimator and structural probe. Added a sufficient recovery bound separating estimation error and predictive loss. The asymptotic claim is conditional and does not assume consistency of fixed-budget Q02. Binoculars zero-shot scoring verified against Hans et al. (ICML 2024). Replaced rhetorical headings and linked the English, translation and editorial comparisons. No new experiments. Both 45-page builds verified with 51 references, 4 identical figures, 13 public tables and 14 private tables, 40 rows per score table. Review the updated version 4. Build from tex/ with latexmk -pdf version4.tex.
+
 ## Version 4 ASTRA wording (2026-12-26)
 
 Commit de397e1b8bb8c2064c270a9623471fb1ee880f77 updates tex/version4.tex and tex/version4.pdf. Removed the exploratory label from ASTRA, report 35/40 and 39/40 in the abstract, and keep brief fitting and interval details in Methods. Results and figures unchanged. Both 46-page builds checked, with 4 figures, 13 public tables and 14 private tables. No new experiments. Use this revision for author review.
