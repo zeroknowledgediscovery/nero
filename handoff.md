@@ -1,5 +1,9 @@
 # NERO handoff
 
+## Version 4 ASTRA wording (2026-12-26)
+
+Commit de397e1b8bb8c2064c270a9623471fb1ee880f77 updates tex/version4.tex and tex/version4.pdf. Removed the exploratory label from ASTRA, report 35/40 and 39/40 in the abstract, and keep brief fitting and interval details in Methods. Results and figures unchanged. Both 46-page builds checked, with 4 figures, 13 public tables and 14 private tables. No new experiments. Use this revision for author review.
+
 ## Version 4 — recovering predictive organization (2026-12-25)
 
 Manuscript commit 1bfd570206d49515d96bbcd1ac55d3d68d24336a adds tex/version4.tex and its public PDF alongside version 3. Use version 4 for review. From tex/ run `latexmk -pdf version4.tex` with the tracked atlas CSVs, main2.bib and version3.bib. No data generation or new experiments.
