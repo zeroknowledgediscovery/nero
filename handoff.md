@@ -1,5 +1,9 @@
 # NERO handoff
 
+## Version 4 atlas introduction (2026-12-26)
+
+Commit ca385e5290205d453096519294a65eda3dcf36bf updates tex/version4.tex and its public PDF. Figure 1 is introduced in the second paragraph. A paragraph following the atlas explains matched corpus sample sizes, overlapping strings, log radius by length, lexicographic sectors, log enrichments and recurrence, then links the fields to reconstruction. The Results opening now builds on this description. The approved abstract, all figures, tables, equations, results and 51 references remain unchanged. Both 45-page builds verified with the atlas on page 2, 13 public tables and 14 private tables. No new experiments. Bibliography spacing adjusted to avoid a nearly empty page. Compile from tex/ with latexmk -pdf version4.tex.
+
 ## Version 4 science-first abstract and introduction (2026-12-26)
 
 Commit 2050675f00fba34d8054d387e9049d3878de6e02 updates tex/version4.tex and its public PDF with the author-approved science-first abstract and introduction. The abstract introduces no NERO acronym and emphasizes statistical complexity, the entropy rate and predictive organization before classification. The introduction develops the mathematical motivation, then treats discrimination as an empirical test and connects translation and ASTRA. Reused all existing citations via their BibTeX keys. Title and bibliography spacing adjusted to keep Fig. 1 on page 2 and avoid a nearly empty bibliography page. Both 45-page builds verified, with four unchanged figures, 51 references, 13 public tables and 14 private tables, including 40+40 individual scores. Results, Methods and supplement content unchanged. No new experiments. Compile from tex/ with latexmk -pdf version4.tex.
