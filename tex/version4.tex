@@ -1,0 +1,1246 @@
+% From tex/: latexmk -pdf version4.tex (pdfLaTeX, no shell escape or preprocessing).
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,graphicx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{setspace,lineno,microtype}
+\usepackage{pgfplots}
+\usepackage{caption}
+\pgfplotsset{compat=1.18}
+\usepackage{lmodern,sansmath,multicol,enumitem,float,placeins}
+\newcommand{\humanizedroot}{humanized_long_form}
+\newcommand{\humanizeddata}{humanized_long_form/data}
+% PGFPlots field layer. The archived atlas preserves rendered colours only.
+% Stream the CSV one row at a time to bound TeX memory. No raster file is
+% loaded by the manuscript. Each deflated scanline represents one RGB triplet per pixel.
+\newread\fieldstream
+\newcount\fieldrow
+\def\emitfieldrow#1,#2\stoprow{\pdfliteral direct{#2}}
+\newcommand{\displayfield}[5]{%
+  \begingroup\endlinechar=-1
+  \openin\fieldstream=atlas_csv/#1.csv\relax
+  \ifeof\fieldstream\errmessage{Missing tracked atlas_csv/#1.csv. Check out the complete tex directory and compile from tex/}\fi
+  \readline\fieldstream to\fieldline
+  \setbox0=\hbox{\pdfliteral{q #4 0 0 #5 0 0 cm BI /W #2 /H #3 /CS /RGB /BPC 8 /F [/AHx /Fl] ID}%
+  \fieldrow=0
+  \loop\ifnum\fieldrow<#3\relax
+    \readline\fieldstream to\fieldline
+    \expandafter\emitfieldrow\fieldline\stoprow
+    \advance\fieldrow by 1
+  \repeat
+  \pdfliteral direct{> EI Q}}%
+  \wd0=#4bp\ht0=#5bp\dp0=0pt\immediate\pdfxform0\pdfrefxform\pdflastxform%
+  \closein\fieldstream
+  \endgroup}
+% Inline PGFPlots styles for main and supplementary figures.
+\definecolor{ink}{HTML}{151515}
+\definecolor{teal}{HTML}{087B80}
+\definecolor{tealsoft}{HTML}{A4C4C5}
+\definecolor{orange}{HTML}{505050}
+\definecolor{purple}{HTML}{505050}
+\definecolor{slate}{HTML}{8B8B8B}
+\definecolor{gridline}{HTML}{909090}
+\definecolor{panelbg}{HTML}{FFFFFF}
+\definecolor{negfill}{HTML}{FFFFFF}
+\definecolor{posfill}{HTML}{F5F5F5}
+\pgfplotsset{
+ paper/.style={anchor=south west,scale only axis,axis lines=box,axis background/.style={fill=panelbg},
+ axis line style={ink,line width=1.05pt},tick align=inside,major tick length=3pt,tick style={ink,line width=.85pt},
+ tick label style={font=\fontsize{8.4}{8.8}\selectfont\bfseries\boldmath,text=ink},
+ label style={font=\fontsize{10.2}{10.8}\selectfont\bfseries\boldmath,text=ink},
+ grid=major,grid style={gridline,line width=.8pt,draw opacity=.32},minor tick num=0,
+ legend style={font=\fontsize{8.4}{9}\selectfont\bfseries\boldmath,draw=none,fill=none,inner sep=1.4pt,row sep=1pt},
+ legend cell align=left,title style={font=\fontsize{11.0}{11.5}\selectfont\bfseries\boldmath,text=ink},
+ clip=true,every axis plot/.append style={line join=round,line cap=round}},
+ nlong/.style={teal,line width=1.65pt,mark=*,mark size=2.5pt},
+ nshort/.style={slate,line width=1.35pt,mark=square*,mark size=2.1pt},
+ gzip/.style={ink,line width=1.35pt,dashed,mark=triangle*,mark size=2.6pt,mark options={solid}},
+ xzip/.style={ink!65,line width=1.35pt,densely dotted,mark=diamond,mark size=2.6pt,mark options={solid,fill=white}}}
+\newcommand{\heading}[4]{\node[anchor=west,inner sep=0pt,text=ink,font=\fontsize{10}{10.5}\selectfont\bfseries] at (#1,#2) {\textbf{#3}\hspace{4pt}#4};}
+
+\newcommand{\hi}[2]{\addplot+[only marks,mark=none,#1!75,error bars/.cd,x dir=both,x explicit,error bar style={line width=.65pt},error mark=none] table[x=median,y=y,x error minus expr=\thisrow{median}-\thisrow{p05},x error plus expr=\thisrow{p95}-\thisrow{median},col sep=comma]{#2};\addplot+[only marks,mark=none,#1,error bars/.cd,x dir=both,x explicit,error bar style={line width=2.8pt},error mark=none] table[x=median,y=y,x error minus expr=\thisrow{median}-\thisrow{p25},x error plus expr=\thisrow{p75}-\thisrow{median},col sep=comma]{#2};\addplot[only marks,mark=*,mark size=1.6pt,mark options={draw=#1,fill=white,line width=.7pt}] table[x=median,y=y,col sep=comma]{#2};}
+\newcommand{\vi}[2]{\addplot+[only marks,mark=none,#1!75,error bars/.cd,y dir=both,y explicit,error bar style={line width=.65pt},error mark=none] table[x=x,y=median,y error minus expr=\thisrow{median}-\thisrow{p05},y error plus expr=\thisrow{p95}-\thisrow{median},col sep=comma]{#2};\addplot+[only marks,mark=none,#1,error bars/.cd,y dir=both,y explicit,error bar style={line width=3pt},error mark=none] table[x=x,y=median,y error minus expr=\thisrow{median}-\thisrow{p25},y error plus expr=\thisrow{p75}-\thisrow{median},col sep=comma]{#2};\addplot[only marks,mark=*,mark size=2pt,mark options={draw=#1,fill=white,line width=.7pt}] table[x=x,y=median,col sep=comma]{#2};}
+
+\usepackage{sansmath}
+\usepgfplotslibrary{fillbetween}
+\newcommand{\figdata}{../paper_data/nero_manuscript/revised_figures/data}
+\newcommand{\topicdata}{\figdata/topic_time}
+\pgfplotsset{paper/.append style={label style={font=\fontsize{9}{9.5}\selectfont\bfseries},tick label style={font=\fontsize{8}{8.4}\selectfont\bfseries},grid style={draw opacity=.23,line width=.5pt},axis line style={line width=.8pt},major tick length=2pt}}
+\pgfplotsset{aucforest/.style={paper,xmin=.48,xmax=1.02,xtick={.5,.75,1},xticklabels={0.5,0.75,1},xmajorgrids,ymajorgrids=false,y dir=reverse,clip=false}}
+\newcommand{\forestpoints}[2]{%
+\addplot[ink,only marks,mark=*,mark size=1.9pt] table[x=auc,y expr=\thisrow{x}+#2,col sep=comma]{#1};
+\addplot[draw=none,only marks,mark=none,point meta=explicit,nodes near coords={\pgfmathprintnumber[fixed,precision=4,zerofill]{\pgfplotspointmeta}},nodes near coords style={anchor=west,font=\fontsize{7.7}{8}\selectfont\bfseries,text=ink,inner sep=0pt}] table[x expr=1.055,y expr=\thisrow{x}+#2,meta=auc,col sep=comma]{#1};}
+\newcommand{\forestci}[2]{%
+\addplot[ink,only marks,mark=none,error bars/.cd,x dir=both,x explicit,error mark=none,error bar style={line width=1pt}] table[x=auc,y expr=\thisrow{x}+#2,x error minus expr=\thisrow{auc}-\thisrow{low},x error plus expr=\thisrow{high}-\thisrow{auc},col sep=comma]{#1};
+\forestpoints{#1}{#2}}
+\newcommand{\calcurves}[1]{\addplot[nlong] table[x=k,y=n10#1,col sep=comma]{\figdata/curves.csv};\addplot[nshort] table[x=k,y=n5#1,col sep=comma]{\figdata/curves.csv};\addplot[gzip] table[x=k,y=gz#1,col sep=comma]{\figdata/curves.csv};\addplot[xzip] table[x=k,y=xz#1,col sep=comma]{\figdata/curves.csv};}
+\pgfplotsset{calaxis/.style={paper,xmin=45,xmax=1120,xtick={50,200,1000},xticklabels={50k,200k,1M},xlabel={Symbols/block},ymajorgrids}}
+
+% Permit floats to share pages with text rather than forcing section breaks.
+\raggedbottom
+\renewcommand{\topfraction}{.9}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.1}
+\renewcommand{\floatpagefraction}{.65}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\title{Recovering differences in the statistical complexity of human and machine-generated language}
+\author{Charles Ross Schmidt and Ishanu Chattopadhyay\\University of Kentucky\\Correspondence: \texttt{ishanu\_ch@uky.edu}}
+\date{}
+\newcommand{\genrepoint}[4]{\addplot[only marks,mark=#2,mark size=2pt,#1,mark options={solid,draw=#1,fill=#1},error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={line width=1.1pt}] table[x=x,y=median,y error minus expr=\thisrow{median}-\thisrow{p25},y error plus expr=\thisrow{p75}-\thisrow{median},col sep=comma]{\topicdata/genre_#3.csv};\addlegendentry{#4}}
+
+
+\setstretch{0.9}
+
+
+
+\begin{document}
+\maketitle
+%\doublespacing
+\linenumbers
+\begin{abstract}
+How closely do large language models reproduce the statistical complexity of human writing? One measure of complexity, the entropy rate, describes how rapidly the repertoire of typical sequences grows with their length. Even sources with identical rates can differ in which parts of the past constrain what comes next. Here we show how to recover such differences by systematically perturbing the estimation procedure while holding a text fixed. We introduce NERO, a nonparametric algorithm that reconstructs next-character distributions from recurring contexts, and show why contrasts between representations of the past eliminate the unknown source rate. Across 7,978 English texts, median entropy-rate estimates were 1.180 bits per character for human prose and 0.847 for machine-generated prose. The ordering persisted when a common procedure translated both groups into French and German. GPT-5 approached the Gutenberg median, yet the pattern of estimates across contexts retained information about origin. On 7,604 shared documents, supervised classification of reconstruction profiles achieved an area under the receiver operating characteristic curve (AUC) exceeding 0.999 in grouped cross-validation with the sampled generators represented in training, compared with 0.968 for zero-shot Binoculars. Our most demanding test involved 40 long ASTRA narratives deliberately written by AI to imitate human prose. GPTZero classified all 40 as human-authored at its default setting. In this exploratory comparison with 40 human works, a classifier incorporating the response to an authorship-neutral editorial perturbation identified 87.5\% of the narratives at 97.5\% specificity (AUC 0.960). Whether increasingly capable models can erase this difference in the organization of language remains open.
+\end{abstract}
+
+\section{Introduction}
+As large language models enter scientific publishing and education, how can we tell whether a person or a model wrote a passage? Blinded reviewers missed nearly a third of the medical abstracts generated by ChatGPT in one study \citep{Gao2023}, whereas experienced readers identified generated articles with striking accuracy in another \citep{Russell2025}. Automated detectors can misclassify essays by non-native English writers \citep{Liang2023}. Behind the practical problem of attribution lies a scientific question. \emph{What differences, if any, remain in the structure of language once a model can convincingly imitate human writing?}
+
+We hypothesize that human and machine-generated prose differ in how constraints operate across scales. A few letters can narrow the choice of the next letter. A grammatical relation can constrain a word several clauses away. The subject of a narrative can influence word choice for pages \citep{Futrell2015,Altmann2012,Gibson2019}. Many combinations of these effects could produce the same average uncertainty about the next character given the entire past. This average is the entropy rate.
+
+The entropy rate of natural language is difficult to determine. Our central insight is that \emph{the way an estimate changes as we vary the information available for prediction can reveal how a text is organized}. We hold the passage fixed and systematically vary how we reconstruct predictions from its recurring sequences. This gives us a way to investigate differences in complexity even when the true rates are unknown.
+
+\begin{figure}[!p]
+\centering
+\captionsetup{font=footnotesize,skip=4pt}
+% Archived display fields are read from CSV inside each PGFPlots axis.
+% Row, column, left edge (cm), bottom edge (cm), panel letter, maximum length.
+\newcommand{\atlasdisk}[6]{%
+  \begin{axis}[hide axis,scale only axis,clip=false,enlargelimits=false,
+    anchor=south west,at={(#3cm,#4cm)},width=3.65cm,height=3.65cm,
+    xmin=-1,xmax=1,ymin=-1,ymax=1]
+    \ifnum#2=0\def\pixels{976}\else\def\pixels{1600}\fi
+    \node[anchor=south west,inner sep=0pt,outer sep=0pt] at (axis cs:-1,-1)
+      {\displayfield{field_#1_#2}{\pixels}{\pixels}{103.465}{103.465}};
+    \end{axis}
+  \begin{scope}[shift={(#3,#4)}]
+    \foreach \k in {1,5,10,25,50,75,100}{
+      \ifnum\k>#6\relax\else
+        \pgfmathsetmacro{\ringradius}{1.825*ln(\k+1)/ln(#6+1)}
+        \draw[gray,opacity=.30,line width=.15pt] (1.825,1.825) circle[radius=\ringradius cm];
+      \fi}
+    \node[anchor=north west,font=\sffamily\bfseries\fontsize{9}{10}\selectfont,
+      inner sep=1pt] at (0,3.65) {#5};
+  \end{scope}}
+\newcommand{\atlasrow}[6]{%
+  \node[rotate=90,font=\sffamily\bfseries\fontsize{9}{10}\selectfont]
+    at (.24,{#2+1.825}) {#3};
+  \atlasdisk{#1}{0}{.80}{#2}{#4}{10}
+  \atlasdisk{#1}{1}{5.23}{#2}{#5}{100}
+  \atlasdisk{#1}{2}{9.66}{#2}{#6}{100}}
+\newcommand{\atlashead}[3]{%
+  \node[anchor=south,inner sep=0pt,font=\sffamily\bfseries\fontsize{8}{9}\selectfont]
+    at (#1,20.37) {#2};
+  \node[anchor=south,inner sep=0pt,font=\sffamily\fontsize{7}{8}\selectfont]
+    at (#1,20.04) {1--#3 characters};}
+\pgfplotsset{atlasbar/.style={scale only axis,anchor=south west,axis x line*=bottom,
+  axis y line=none,ytick=\empty,enlargelimits=false,width=3.65cm,height=.16cm,
+  ymin=0,ymax=1,tick label style={font=\fontsize{6}{7}\selectfont},
+  tick align=outside,major tick length=1.5pt,xlabel style={font=\fontsize{7}{8}\selectfont,yshift=1pt}}}
+\newcommand{\atlasbar}[2]{%
+  \begin{axis}[atlasbar,at={(#2cm,.65cm)},xmin=-.25,xmax=.25,xtick={-.25,0,.25},xlabel={bits/character}]
+    \node[anchor=south west,inner sep=0pt,outer sep=0pt] at (axis cs:-.25,0) {\displayfield{scale_#1}{1024}{32}{103.465}{4.535}};
+  \end{axis}}
+\scalebox{.945}{%
+\begin{tikzpicture}
+  \atlashead{2.625}{Frequency enrichment}{10}
+  \atlashead{7.055}{IID-adjusted enrichment}{100}
+  \atlashead{11.485}{Sequence recurrence}{100}
+  \atlasrow{0}{16.33}{Gutenberg}{A}{B}{C}
+  \atlasrow{1}{12.51}{GPT-5}{D}{E}{F}
+  \atlasrow{2}{8.69}{arXiv}{G}{H}{I}
+  \atlasrow{3}{4.87}{US public domain}{J}{K}{L}
+  \atlasrow{4}{1.05}{Gemini 2.5 Pro}{M}{N}{O}
+  \atlasbar{0}{.80}
+  \atlasbar{1}{5.23}
+  \begin{axis}[atlasbar,at={(9.66cm,.65cm)},xmin=0,xmax=5,xtick={0,2,5},
+    xticklabels={100\%,1\%,$\leq$0.001\%},xlabel={Recurring occurrences}]
+    \node[anchor=south west,inner sep=0pt,outer sep=0pt] at (axis cs:0,0) {\displayfield{scale_2}{1024}{32}{103.465}{4.535}};
+  \end{axis}
+\end{tikzpicture}%
+}
+\caption{\textbf{The internal structure of human and machine-generated prose across scales.}
+Radius increases logarithmically with string length. Angle gives lexicographic rank within each length and corpus. The first two columns show enrichment in bits per character relative to equally frequent observed strings and independent characters, respectively. The last shows the fraction of occurrences belonging to repeated strings on a logarithmic scale. Compare Gutenberg (C) and GPT-5 (F) with arXiv (I).}
+\label{fig:atlas}
+\end{figure}
+\clearpage
+Why seek the rate at all? It connects the uncertainty about one character to the number of distinct passages a source typically produces. Imagine assembling the smallest collection of length-$n$ passages that together account for 90\% of the source probability. For a stationary ergodic source with entropy rate $h$ bits per symbol, the size of this collection grows as $2^{nh+o(n)}$ \citep[Theorem~4]{Shannon1948}. Even a small rate difference therefore implies an exponentially growing disparity in the sizes of the two typical repertoires (Methods).
+
+The challenge is to infer this asymptotic quantity from a finite text. We observe only a small fraction of the possible continuations of any substantial passage. In 1948, Shannon estimated the redundancy of English at roughly 50\% using dependencies extending over about eight letters, and showed that generating words according to word-pair frequencies could already produce recognizable phrases \citep[Secs.~3, 7]{Shannon1948}. In 1951, he gave readers up to 100 preceding characters and asked them to guess each successive letter. Their guesses yielded bounds suggesting about one bit per character for literary English, counting space as a 27th symbol \citep{Shannon1951}. Sequential gambling, repeated substrings, compression and language models have furnished further estimates and bounds \citep{CoverKing1978,Kontoyiannis1998,Schurmann1996,Takahira2016,Brown1992,Takahashi2018}. Finite observations alone cannot establish how much additional information a still longer history would supply.
+
+Suppose we could supply that entire history. The resulting rate would still tell us little about \emph{where} the useful information lay. Two sources could reach the same final uncertainty through different reductions as more of the past becomes available \citep{Shalizi2001,Crutchfield2003}. In neural language models, nearby and distant words contribute differently to prediction \citep{Khandelwal2018}, and the entropy of generated sequences can be studied alongside the memory used for prediction \citep{Braverman2020}.
+
+We introduce NERO (Nonparametric, learning-free Entropy-Rate Oracle) to investigate both the amount and the organization of predictive information. Starting from different strings in the same passage, we reconstruct next-character distributions and vary the evidence required to retain each continuation. The resulting array of estimates forms a \emph{reconstruction profile}. Its lower end informs our estimate of the rate. Its variation tells us how sensitive the reconstruction is to the choice of context. The two uses have a common mathematical basis. At stationary time, each representation of the past leaves the same irreducible uncertainty plus whatever predictive information that representation fails to capture. Subtraction removes the common term. We can thus compare what two representations resolve without knowing the rate of the source.
+
+This perspective complements work on how decoding alters text diversity \citep{Holtzman2020}, how AI assistance affects collective creativity and linguistic variation \citep{Doshi2024,Sourati2026}, and how diversity changes under recursive training or repeated model interactions \citep{Shumailov2024,Kong2026}. Comparisons of human and generated text have also documented differences in syntax and semantic diversity across domains \citep{Zanotto2025}. We ask whether the organization visible within a single passage carries enough information to identify its origin in previously unseen documents. DetectGPT perturbs the text and measures changes in a model's log probability \citep{Mitchell2023}. Binoculars scores text with two pretrained models without fitting to labelled examples \citep{Hans2024}. NERO constructs the profile directly from the observed characters. We then use labelled examples to learn which features of the profile distinguish the sampled populations.
+
+We first separate rate from organization in sources whose dependencies we can specify exactly. In English prose, GPT-4o, Claude Sonnet~4 and Gemini~2.5 Pro yield substantially lower median estimates than human writing. GPT-5 approaches the Gutenberg median and so provides a particularly informative test of what the full profile adds. We then change the text itself. Translation lets us follow the same narratives across languages. Finally, because prompting and paraphrasing can undermine detection \citep{Dugan2024,Sadasivan2025,Xia2026}, we examine long ASTRA narratives generated expressly to imitate human writing. All 40 received a human-only classification from a commercial detector. We ask whether their predictive organization responds differently from that of human prose when an editor revises the writing without being told its origin.
+
+\section{Results}
+
+\subsection{Which contexts recur often enough to support prediction?}
+To estimate what follows a string of characters, we need to see that string in use. A longer string supplies more context for prediction but usually fewer examples of its continuation. The polar atlas (Fig.~\ref{fig:atlas}) shows how these repetitions are distributed across the repertoire. Read each disk from the centre outwards, moving from individual characters to successively longer strings. The atlas compares three human collections and two model families. Each row uses the same number of documents and the same number of normalized characters per document (Methods). The first column shows how unevenly the observed strings occur at lengths of 1--10 characters. The other two columns extend to 100 characters. The second asks how much of that unevenness can be explained by the abundance of the constituent letters and spaces. The third shows where repeated observations are available to estimate what follows a string.
+
+Following the recurrence maps from short strings near the centre to longer strings at the perimeter reveals variation both within and across the two groups. In Gutenberg and GPT-5 prose, a region of frequent repetition gives way to an outer band in which few strings recur (Fig.~\ref{fig:atlas}C,F). Recurrence persists over much of the circumference for arXiv and Gemini~2.5 Pro (Fig.~\ref{fig:atlas}I,O), whereas the US public-domain collection contains alternating sectors of high and low recurrence (Fig.~\ref{fig:atlas}L). The contrast between the middle and right columns is especially informative. Once every observed string of a given length occurs just once, the observed frequencies are uniform. Yet the independent-character model can still assign very different probabilities to those strings. Structure in the middle column alone therefore cannot establish a long-range predictive dependency.
+
+Consider the letters \emph{shel}. A reader expecting \emph{shelf} in a sentence about putting away a book may expect \emph{shell} in a sentence about a tortoise. The same four letters permit both endings. Earlier words help resolve the choice. NERO approaches this question empirically by counting the characters that follow recurring strings. We can then examine how the distribution of those characters changes as we vary the context. The simplest case is to let a predictor retain one more symbol. For a predictor using the true conditional distributions, the gain in expected log probability measures the information that the additional symbol contributes given the symbols already retained. This comparison extends to reconstructions that retain different, potentially overlapping aspects of the past.
+
+\subsection{Reconstruction contrasts eliminate the unknown entropy rate}
+
+Let $\mathcal F_t$ denote the observed past through time $t$ of a stationary finite-alphabet process $P$. Write $Y=X_{t+1}$ and let $Z_\theta$ be any representation measurable with respect to $\mathcal F_t$. Its conditional entropy, averaged over stationary time, decomposes as
+\begin{equation}
+ R_P(\theta)=H_P(Y\mid Z_\theta)
+ =\underbrace{H_P(Y\mid\mathcal F_t)}_{h_P}
+ +\underbrace{I_P(Y;\mathcal F_t\mid Z_\theta)}_{B_P(\theta)}.
+ \label{eq:v2response}
+\end{equation}
+With the entire past available, the predictor faces the irreducible uncertainty $h_P$. Restricting it to $Z_\theta$ leaves an additional uncertainty $B_P(\theta)$, the predictive information lost in that restriction. This identity follows from conditional mutual information because the past determines $Z_\theta$. It suggests two operations on the same family of reconstructions.
+
+\paragraph{Estimating the rate.} Every population conditional entropy in the family is at least the source rate. Seeking the smallest therefore selects the representation that leaves the least predictive information unresolved. The remaining gap depends on which representations are available.
+
+\paragraph{Comparing representations.} For two representations of the same source we obtain
+\begin{equation}
+ R_P(\theta')-R_P(\theta)=B_P(\theta')-B_P(\theta).
+ \label{eq:v2contrast}
+\end{equation}
+The entropy rate cancels even if neither reconstruction recovers it. When $Z_{\theta'}$ refines $Z_\theta$, the reduction $R_P(\theta)-R_P(\theta')$ equals $I_P(Y;Z_{\theta'}\mid Z_\theta)$. Different starting contexts need not be nested, so their contrast can have either sign. Thus, even a reconstruction that leaves much information unresolved can be useful if it responds differently to a change of context.
+
+To implement the comparison on a finite text, NERO starts with a recurring string $w$, follows its continuations and estimates their next-symbol distributions. We vary $w$ and the minimum occurrence requirement, indexed by $m$, while holding the sequence fixed. The resulting array $\{\widehat h_m(w)\}_{w,m}$ is the \emph{reconstruction profile}. Its entries depend on which contexts recur often enough to estimate, how they are grouped and how often they are counted (Methods, Eq.~\eqref{eq:nero-cutoff-weighted}). These empirical weights can differ from stationary time weights. We therefore examine the responses experimentally, first on sources where we can specify both the true rate and the location of the predictive dependencies.
+
+\subsection{Equal entropy rates can conceal different dependencies}
+To see how the same uncertainty can arise at different distances, consider two sources that each generate one bit of uncertainty per two symbols. One might repeat each independent fair bit immediately. Another might generate a block of independent fair bits and repeat the whole block. A predictor that remembers only the last symbol can exploit the first dependency but misses the second when the block contains several bits. The two sources have the same entropy rate. What distinguishes them is how the uncertainty falls as the predictor gains access to more of the past.
+
+We compared three binary sources with the same known entropy rate of \(2/3\) bits per symbol. A symmetric Markov chain places dependence between adjacent symbols. Two parity constructions place it across three symbols at different spacings. This design tests whether an estimator recovers the common rate as the location of the constraint changes.
+
+In the chain, the preceding bit is informative about the next. In the first parity process, two independent fair bits \(A,B\) determine a third, \(A\oplus B\). Each three-symbol block therefore admits four equally likely realizations. Interleaving two independent copies separates the members of each triplet without changing the number of free bits. Both parity sources have pairwise independent symbols. For all three sources, a repertoire carrying any fixed fraction of probability grows as \(2^{2n/3+o(n)}\) (Methods).
+
+With starting words of up to ten symbols, NERO gave median estimates of 0.658, 0.641 and 0.686 bits per symbol for the chain, adjacent parity and interleaved parity, respectively, at one million symbols (Fig.~\ref{fig:calibration}a). In the same order, the median compressed lengths were 0.757, 0.897 and 0.948 bits per symbol for gzip and 0.775, 0.887 and 0.949 for XZ. The largest discrepancy occurred where individual symbols gave no pairwise evidence of the constraint and the members of a triplet were separated.
+
+At one million symbols, the five-symbol rule selected a word of length five on each of the 100 interleaved paths. The ten-symbol rule selected a word of length nine on all 100 and reduced the absolute error in every case. The median estimate fell from 0.822 to 0.686. The first path illustrates why word length matters.
+
+Write \texttt{a} for zero and \texttt{b} for one. The selected word \texttt{baabbaaab} has \texttt{abaa} in its even positions. The next symbol belongs to that same component sequence. Neither \texttt{aba} nor \texttt{baa} has even parity, ruling out two of the three possible triplet alignments. The final \texttt{aa} must begin a triplet, forcing the next symbol to be \texttt{a}. All 1,267 occurrences with a successor in the evaluation block obeyed this prediction. By contrast, the shorter word \texttt{bbaab} preceded \texttt{a} 13,151 times and \texttt{b} 28,518 times. The longer word fixes the immediate transition, and uncertainty returns along its continuations. NERO estimated 0.690 bits per symbol from that starting word and 0.822 from the shorter one.
+
+Adding fair and biased independent sources gave five controls with 100 paths each. At one million symbols the ten-symbol rule recovered the known rate within 0.05 bits per symbol on 464 of 500 blocks (92.8\%). The five-symbol rule recovered 400 (80.0\%), missing all interleaved blocks. Each compressor recovered 100 (20.0\%), all from the fair independent source (Fig.~\ref{fig:calibration}b). NERO used two disjoint blocks to select its starting word before scoring a third. Each compressor saw only the evaluation block.
+
+Across evaluated lengths, the longer starting-word rule reduced mean absolute error on scored blocks (Fig.~\ref{fig:calibration}c). At one million symbols, the corresponding mean absolute errors were 0.021 and 0.031 bits per symbol for the ten- and five-symbol rules, versus 0.132 and 0.139 for gzip and XZ on the same scored blocks. The interleaved sources illustrate why the response is informative. The underlying rate was fixed by construction. What changed was the length of context needed to expose a constraint.
+
+\subsection*{Which contexts are informative in English?}
+The binary benchmarks demonstrate how informative starting words improve rate estimation. Natural language offers analogous opportunities through recurring orthographic constraints. Across 50 English passages, 3,543 of 3,700 occurrences of \texttt{q} were followed by \texttt{u} (95.8\%); outside arXiv this was 2,967 of 2,971 (99.87\%). The reduction in marginal entropy extends beyond the immediate successor. At offsets 1, 2, 4 and 8, the median entropies were 0.00, 1.50, 2.62 and 3.62 bits, versus 3.83, 3.82, 3.83 and 3.81 for equal-count random controls (Fig.~\ref{fig:calibration}f).
+
+The strong constraint after \texttt{q} makes it a natural starting point. It also illustrates a trade-off. A rare letter can sharply constrain its continuation while providing relatively few examples from which to estimate that distribution. In a balanced 240-text analysis of all 26 starting letters, \texttt{q} produced the lowest estimate in 159 texts, \texttt{j} in 66 and \texttt{z} in eight (Fig.~\ref{fig:calibration}e). The identity of the lowest-scoring letter varies even within English.
+
+\begin{figure}[!ht]
+\centering
+\begingroup \sffamily\sansmath
+\begin{tikzpicture}
+% Shared calibration key, for a--d.
+\draw[ink,line width=1pt] (1.10,8.94)--(1.10,9.18);
+\node[anchor=west,font=\fontsize{7.7}{8}\selectfont\bfseries,inner sep=1pt] at (1.26,9.06) {Known rate};
+\draw[teal,line width=1.65pt] (3.75,9.06)--(4.23,9.06);\fill[teal] (3.99,9.06) circle (2pt);
+\node[anchor=west,font=\fontsize{7.7}{8}\selectfont\bfseries,inner sep=1pt] at (4.32,9.06) {NERO ($\leq10$)};
+\draw[slate,line width=1.35pt] (7.12,9.06)--(7.60,9.06);\fill[slate] (7.29,8.99) rectangle (7.43,9.13);
+\node[anchor=west,font=\fontsize{7.7}{8}\selectfont\bfseries,inner sep=1pt] at (7.69,9.06) {NERO ($\leq5$)};
+\draw[ink,dashed,line width=1.35pt] (10.35,9.06)--(10.83,9.06);\fill[ink] (10.59,9.15)--(10.51,9.00)--(10.67,9.00)--cycle;
+\node[anchor=west,font=\fontsize{7.7}{8}\selectfont\bfseries,inner sep=1pt] at (10.92,9.06) {gzip};
+\draw[ink!65,densely dotted,line width=1.35pt] (12.52,9.06)--(13.00,9.06);\draw[ink!65,fill=white] (12.76,9.15)--(12.84,9.06)--(12.76,8.97)--(12.68,9.06)--cycle;
+\node[anchor=west,font=\fontsize{7.7}{8}\selectfont\bfseries,inner sep=1pt] at (13.09,9.06) {XZ};
+\heading{0}{8.48}{a}{Known rates}
+\heading{6.53}{8.48}{b}{Recovery}
+\heading{11.69}{8.48}{c}{Error}
+\begin{axis}[paper,at={(1.95cm,5.1cm)},width=4.0cm,height=3.05cm,xmin=.595,xmax=1.055,xtick={.6,.8,1},ymin=-.55,ymax=4.55,y dir=reverse,ytick={0,...,4},yticklabels={Fair IID,Biased IID,Markov,Adj. XOR,Interl. XOR},xlabel={Bits/symbol},xmajorgrids]
+\addplot[ink,only marks,mark=|,mark size=7pt,line width=1pt] table[x=target,y=x,col sep=comma]{\figdata/rates.csv};
+\addplot[nlong,only marks] table[x=n10,y expr=\thisrow{x}-.24,col sep=comma]{\figdata/rates.csv};
+\addplot[nshort,only marks] table[x=n5,y expr=\thisrow{x}-.08,col sep=comma]{\figdata/rates.csv};
+\addplot[gzip,only marks] table[x=gz,y expr=\thisrow{x}+.08,col sep=comma]{\figdata/rates.csv};
+\addplot[xzip,only marks] table[x=xz,y expr=\thisrow{x}+.24,col sep=comma]{\figdata/rates.csv};
+\end{axis}
+\begin{axis}[xmode=log,calaxis,at={(7.48cm,5.1cm)},width=3.62cm,height=3.05cm,ymin=0,ymax=105,ytick={0,50,100},ylabel={Recovered (\%)}]
+\calcurves{hit}
+\end{axis}
+\begin{axis}[xmode=log,calaxis,at={(12.64cm,5.1cm)},width=3.46cm,height=3.05cm,ymin=0,ymax=.21,ytick={0,.1,.2},ylabel={MAE (bits/symbol)},scaled y ticks=false]
+\calcurves{mae}
+\end{axis}
+\heading{0}{4.03}{d}{Anchor support}
+\heading{5.57}{4.03}{e}{Lowest-rate anchor}
+\heading{10.35}{4.03}{f}{Beyond \texttt{q}}
+\begin{axis}[xmode=log,calaxis,at={(1.15cm,.60cm)},width=4.10cm,height=2.8cm,
+ymin=90,ymax=101,ytick={90,95,100},ylabel={Scored (\%)}]
+\addplot[nlong] table[x=k,y expr=100*\thisrow{n10scored}/500,col sep=comma]{\figdata/curves.csv};
+\addplot[nshort] table[x=k,y expr=100*\thisrow{n5scored}/500,col sep=comma]{\figdata/curves.csv};
+\addplot[gzip,mark=none] table[x=k,y expr=100*\thisrow{gzscored}/500,col sep=comma]{\figdata/curves.csv};
+\end{axis}
+\begin{axis}[paper,at={(6.43cm,0.6cm)},width=3.35cm,height=2.8cm,ymin=0,ymax=185,xmin=-.5,xmax=3.5,xtick={0,...,3},xticklabels={q,j,z,Other},ytick={0,80,160},ylabel={Documents},ymajorgrids,ybar,bar width=11pt,nodes near coords,nodes near coords style={font=\fontsize{7.5}{8}\selectfont\bfseries,text=ink}]
+\addplot[draw=none,fill=ink!78,bar shift=0pt] table[x=x,y=count,col sep=comma]{\figdata/rank1.csv};
+\end{axis}
+\begin{axis}[paper,at={(11.32cm,0.6cm)},width=4.78cm,height=2.8cm,xmin=.7,xmax=8.3,ymin=0,ymax=4.35,xtick={1,2,4,6,8},ytick={0,2,4},ylabel={Entropy (bits)},xlabel={Character offset},ymajorgrids,legend style={at={(.98,.05)},anchor=south east,font=\fontsize{7.5}{8}\selectfont\bfseries}]
+\addplot[name path=qlo,draw=none,forget plot] table[x=offset,y=q25,col sep=comma]{\figdata/offsets.csv};\addplot[name path=qhi,draw=none,forget plot] table[x=offset,y=q75,col sep=comma]{\figdata/offsets.csv};\addplot[teal!15,forget plot] fill between[of=qlo and qhi];
+\addplot[name path=rlo,draw=none,forget plot] table[x=offset,y=r25,col sep=comma]{\figdata/offsets.csv};\addplot[name path=rhi,draw=none,forget plot] table[x=offset,y=r75,col sep=comma]{\figdata/offsets.csv};\addplot[slate!18,forget plot] fill between[of=rlo and rhi];
+\addplot[nlong] table[x=offset,y=q50,col sep=comma]{\figdata/offsets.csv};\addlegendentry{After \texttt{q}}
+\addplot[ink!60,dashed,mark=square*,mark size=1.5pt,line width=1pt] table[x=offset,y=r50,col sep=comma]{\figdata/offsets.csv};\addlegendentry{Random anchors}
+\end{axis}
+\end{tikzpicture}
+\endgroup
+\caption{\textbf{Known-rate reconstruction and informative starting contexts.}
+(a) Analytical rates (black lines) and median estimates at one million symbols for five binary sources. NERO labels denote the maximum adaptive starting-word length; gzip and XZ operate on bit-packed blocks. (b) Percentage of 500 blocks per length recovered within 0.05 bits/symbol, including unsupported estimates as misses. (c) Mean absolute error over scored blocks. (d) Percentage of evaluation blocks with supported estimates; both compressors score every block (coincident dashed line). (e) Lowest-rate letter in the balanced 240-text English analysis. (f) Median empirical marginal entropy at successive offsets after \texttt{q} and after equal-count random non-\texttt{q} anchors in a separate 50-text diagnostic; shading is the interquartile range.}
+\label{fig:calibration}
+\end{figure}
+
+\subsection{Several generators yield lower entropy-rate estimates than human prose}
+We therefore let each passage supply its own most constraining reconstructions. For each of 26 starting letters we take the median positive estimate across 41 recurrence cutoffs. The second percentile of these letter medians, Q02, is the mean of the two smallest under linear interpolation. It gives weight to a second reconstruction when one estimate is unusually low. We use this same rule for every source, without authorship labels.
+
+The lower-envelope argument explains why we look near the bottom of the profile. The choice of two entries is an empirical way to summarize that region. In particular, the binary benchmarks used adaptive starting words. The prose calculation uses fixed letters whose counts vary, and sampling fluctuations can also place a letter near the bottom. We interpret Q02 as a finite-text estimate and examine both its distribution across documents and the individual reconstructions from which it is computed.
+
+Across the 7,978 texts with comparable all-letter reconstructions, comprising 5,193 human and 2,785 machine-generated documents, the median Q02 estimate was 1.180 bits per normalized character for human texts and 0.847 for model outputs (Fig.~\ref{fig:rates}a). The difference of 0.333 bits per character represents a 28.2\% reduction relative to the human median. At 0.85 bits per character, 50.8\% of model outputs and 11.8\% of human texts fall below the threshold. The AUC for distinguishing model from human texts using the scalar estimate was 0.832, compared with 0.777 using a fixed \texttt{q} reconstruction and 0.709 using XZ compressed length on the same documents.
+
+The source-specific distributions show variation across both human collections and model families (Fig.~\ref{fig:rates}b). Gutenberg texts have a median of 1.155, arXiv articles 1.388, and US public-domain texts 1.233 bits per character. Across all 219 eligible GPT-5 texts, the median of 1.120 approaches the Gutenberg median. For the API collections, GPT-4 and GPT-4o yield 0.992 and 0.727, while Claude Sonnet~4 and Gemini~2.5 Pro yield 0.877 and 0.843, respectively. For GPT-4 and GPT-4o, the figure separates the earlier collections (old) from the later API collections.
+
+Human writing is heterogeneous even within the Gutenberg collection (Fig.~\ref{fig:rates}c). Across 21 literary genres, median rates range from 0.990 bits per character for juvenile fiction and 0.996 for drama to 1.249 for poetry and 1.293 for war stories; the five broader subject categories have medians from 1.136 for politics, law and economy to 1.279 for language and literary studies. The distributions overlap considerably. In two genre-aligned comparisons with common prompts across four model families, GPT-5 again approaches the literary human estimates (Fig.~\ref{fig:rates}d). The medians for the 105 human romance books and 22 GPT-5 narratives are 1.120 and 1.141; for 70 human fantasy books and 23 GPT-5 narratives they are 1.080 and 1.040, respectively. In both genres the GPT-4o, Claude and Gemini medians are lower than the Gutenberg medians. Exact prompts are shared among the AI outputs; the independently written Gutenberg texts are matched at the level of catalog genre.
+
+In the 319 distinct Gutenberg works with corroborated or directly documented publication dates (1748--1922), estimated rates show little chronological variation (Fig.~\ref{fig:rates}e): the median is 1.138 bits per character, with a Pearson correlation of $-0.034$ between year and Q02 and a Theil--Sen slope of $-0.005$ bits per character per decade. Among the 477 arXiv texts, submission-period medians range from 1.35 to 1.40 bits per character for periods beginning in 2010 or later. The chronology includes 2,679 AI outputs with full-length windows, indexed by model-family release date. Cohort medians vary nonmonotonically from 0.481 for GPT-3.5 to 1.122 for the 214 GPT-5 texts in this subset. Thus the observed variation among model cohorts exceeds the long-term drift in the dated literary sample; the distinct timelines describe different populations and are not a matched longitudinal experiment.
+
+The balanced experiment uses the same normalization as the archive and equal-length passages from 30 documents in each of eight groups. It reproduces the broad ordering (Supplementary Table~\ref{tab:balanced-rates}). The medians for Gutenberg fiction and nonfiction are 1.255 and 1.246, respectively, and the arXiv median is 1.367. The corresponding estimates for GPT-4, GPT-4o, Claude Sonnet~4, Gemini~2.5 Pro and GPT-5 are 1.011, 0.834, 1.003, 0.862 and 1.104.
+
+\paragraph{Does the ordering hold for individual letters?} Taking the lower end of each document's profile and then comparing groups gives a different statistic from fixing a letter and comparing groups at that letter. In the balanced prefix analysis (30 documents per group), the Gutenberg fiction median exceeded the GPT-4o and Claude Sonnet~4 medians for all 26 starting letters. It exceeded GPT-5 for 22 letters, Gemini~2.5 Pro for 13 and GPT-4 for only five (Supplementary Table~\ref{tab:letters}). Thus a lower Q02 for a generator can accompany a difference extending across the entire alphabet or one concentrated in particular reconstructions. Conversely, the small gap between GPT-5 and Gutenberg in Q02 leaves open how readily their profiles can be distinguished.
+
+\subsection{Can the profile identify the origin of an unseen document?}
+Variation among reconstructions could be specific to individual works. To test whether it recurs systematically across documents, we trained supervised classifiers to recover authorship from the profiles of held-out texts. We retained both the level of the estimates and the way they change. A difference in level is itself informative when present, and the contrast identity lets us study variation even when levels converge. One LightGBM classifier used the raw profile representation. A second used an expanded representation that also describes changes across cutoffs and patterns of zero estimates (Methods). NERO requires neither authorship labels nor a pretrained language model to construct these features. The classifiers learn from labelled documents.
+
+\paragraph{New documents from represented sources.} On the 7,604 documents with both NERO and archived Binoculars scores \citep{Hans2024}, the scalar Q02 AUC was 0.8190. Using the raw 1,153-feature profile representation increased the AUC to 0.9993, and the full 5,599-feature representation reached 0.9996, compared with 0.9680 for Binoculars (Fig.~\ref{fig:rates}f). We averaged the pooled out-of-fold AUCs over three repetitions of five-fold group-disjoint cross-validation, evaluating the archived zero-shot Binoculars scores on the same document identifiers. The two procedures could sample different portions of a document. Across the full 7,978-document NERO cohort, the full model achieved a mean fold AUC of $0.99951$ (SD $0.00024$).
+
+\paragraph{Transfer to an unseen generator.} To assess transfer to a generator absent during training, we removed every GPT-5 document from the training folds and evaluated the raw profile classifier on GPT-5 outputs and human texts in the corresponding held-out folds. On the 5,275 common documents, including 219 GPT-5 outputs, the AUC was 0.740 (95\% CI, 0.712--0.767), compared with 0.698 (0.670--0.728) for Binoculars (Fig.~\ref{fig:rates}f). With GPT-5 represented in the training folds, the raw profile AUC on those same evaluation documents was 0.9974. The large change on the same evaluation documents shows how strongly discrimination depends on the generators represented during training.
+
+\subsection{What survives a change of language?}
+Translation changes the words, the spelling and often the length of a passage while carrying its narrative into another language. We asked whether the ordering of the English estimates would survive when the same translation procedure acted on both groups. We machine-translated 322 English passages, comprising 78 Gutenberg works and 244 outputs from five model families, into French and German. We also assembled published translations of 65 English works in French and 19 in German. We used a common representation and aggregation procedure throughout.
+
+Machine-translated human prose had a higher median estimated entropy rate than machine-translated AI prose in both target languages (Fig.~\ref{fig:rates}g). The respective medians in French were 1.375 and 1.068 bits per character; in German they were 0.954 and 0.853. The differences were 0.307 (95\% CI, 0.137--0.399) and 0.101 (0.055--0.167). These estimates average the two repetitions of passage selection. Published translations had a slightly lower median than machine-translated AI prose in French (1.046 versus 1.068) and a slightly higher median in German (0.859 versus 0.853). Within literary themes, translated Gutenberg texts also had higher mean estimates than translated GPT-4o texts in both languages, and than translated GPT-5 texts in German (Supplementary Information).
+
+The two target languages differ in the direction of the overall translation shift. The median paired French-to-English ratio was 1.116 for machine translations of human prose and 1.122 for translations of AI prose; the corresponding German ratios were 0.836 and 0.921.
+
+\paragraph{Composition in the target language.} A different question is how estimates compare when the texts originate in French or German (Supplementary Table~\ref{tab:languages}). Among complete pairs in the direct-composition experiment, GPT-5.1 had higher median Q02 than native human prose in both French (1.188 versus 1.042) and German (0.888 versus 0.817). The ordering observed under common translation therefore does not extend to direct composition in these samples. In the translation experiment, origin refers to the English source of a passage whose final wording was produced by the translator.
+
+\begin{figure}[!p]
+\centering
+\captionsetup{font=footnotesize,skip=4pt}
+\begingroup \sffamily\sansmath
+\begin{tikzpicture}
+
+\heading{0}{15.53}{a}{Pooled Q02 rates}
+\heading{7.25}{15.53}{b}{Source-specific Q02 rates}
+\begin{axis}[paper,at={(1.0cm,12.02cm)},width=5.65cm,height=3.25cm,xmin=0,xmax=2.5,ymin=0,ymax=24,xtick={0,1,2},ytick={0,10,20},ylabel={Documents (\%)},ymajorgrids,legend style={at={(.98,.98)},anchor=north east,font=\fontsize{7.5}{8}\selectfont\bfseries}]
+\addplot[teal,fill=tealsoft,fill opacity=.3,line width=1.15pt,const plot] table[x=x,y=human,col sep=comma]{\figdata/hist.csv} \closedcycle;\addlegendentry{Human ($n=5{,}193$)}
+\addplot[ink!80,fill=ink!30,fill opacity=.3,line width=1.15pt,const plot] table[x=x,y=ai,col sep=comma]{\figdata/hist.csv} \closedcycle;\addlegendentry{AI ($n=2{,}785$)}
+\end{axis}
+\begin{axis}[paper,at={(9.25cm,12.02cm)},width=6.85cm,height=3.25cm,xmin=.2,xmax=2.4,xtick={.5,1,1.5,2},ymin=-.55,ymax=11.55,y dir=reverse,ytick={0,...,11},yticklabels={Gutenberg,{Gutenberg (old)},arXiv,US PD,GPT-3.5,{GPT-4 (old)},GPT-4 API,{GPT-4o (old)},GPT-4o API,Claude 4,Gemini 2.5,GPT-5},yticklabel style={font=\fontsize{7.6}{8}\selectfont\bfseries},xmajorgrids]
+\hi{teal}{\figdata/archive_human.csv}\hi{orange}{\figdata/archive_ai.csv}
+\draw[slate!85,densely dashed] (axis cs:.2,3.5)--(axis cs:2.4,3.5);
+\end{axis}
+\heading{0}{11.38}{c}{Gutenberg genres and topics}
+\heading{8.15}{11.38}{d}{Genre-matched rates}
+\begin{axis}[paper,at={(3.03cm,4.25cm)},width=4.05cm,height=6.65cm,
+xmin=.45,xmax=1.8,xtick={.5,1,1.5},ymin=-.55,ymax=25.55,y dir=reverse,
+ytick={0,...,25},yticklabels={War stories,Poetry,Sea stories,Satire,Short stories,Science fiction,Humorous stories,Psychological fiction,Historical fiction,Adventure stories,Western stories,Love stories,Domestic fiction,Fantasy fiction,Detective/mystery,Bildungsromans,Fairy tales,Comedy plays,Tragedies,Drama,Juvenile fiction,Language/literary studies,History/biography,Society/social science,Science/technology,Politics/law/economy},yticklabel style={font=\fontsize{7.1}{7.5}\selectfont\bfseries},
+xlabel={Q02 (bits/char.)},xmajorgrids,ymajorgrids=false,clip=false]
+\draw[slate,densely dashed,line width=.8pt] (axis cs:1.167988,-.55)--(axis cs:1.167988,25.55);
+\draw[slate,densely dashed,line width=.65pt] (axis cs:.45,20.5)--(axis cs:1.8,20.5);
+\hi{teal}{\topicdata/gutenberg_detailed_topics.csv}
+\addplot[only marks,mark=none,draw=none,point meta=explicit,nodes near coords={\pgfmathprintnumber[fixed,precision=0]{\pgfplotspointmeta}},nodes near coords style={anchor=west,font=\fontsize{7}{7.4}\selectfont\bfseries,text=ink,inner sep=0pt}] table[x expr=1.84,y=y,meta=n,col sep=comma]{\topicdata/gutenberg_detailed_topics.csv};
+\node[font=\fontsize{7.2}{7.5}\selectfont\bfseries,anchor=west,inner sep=0pt] at (axis cs:1.84,-.95) {$n$};
+\end{axis}
+\begin{axis}[paper,at={(8.98cm,8.2cm)},width=7.12cm,height=2.28cm,
+xmin=-.52,xmax=1.52,ymin=.4,ymax=1.6,ytick={.4,.8,1.2,1.6},
+xtick={0,1},xticklabels={Romance (105/22),Fantasy (70/23)},
+xticklabel style={font=\fontsize{7.1}{7.6}\selectfont\bfseries},
+ylabel={Q02 (bits/char.)},xmajorgrids=false,ymajorgrids,
+legend style={at={(.5,1.025)},anchor=south,legend columns=5,font=\fontsize{6.8}{7.2}\selectfont\bfseries,column sep=1pt,row sep=1pt}]
+\genrepoint{teal}{*}{Gutenberg}{Gutenberg}
+\genrepoint{ink!50}{square*}{gpt4o_api}{GPT-4o}
+\genrepoint{ink!65}{triangle*}{gemini}{Gemini}
+\genrepoint{ink!65}{diamond*}{claude}{Claude}
+\genrepoint{ink}{*}{gpt5}{GPT-5}
+\end{axis}
+\heading{8.15}{7.40}{e}{Chronology}
+\begin{axis}[paper,at={(8.97cm,4.25cm)},width=2.52cm,height=2.34cm,
+xmin=1738,xmax=1933,ymin=.2,ymax=1.8,ytick={.2,.6,1,1.4,1.8},
+xtick={1750,1850,1920},xticklabel style={font=\fontsize{7}{7.5}\selectfont\bfseries,/pgf/number format/1000 sep={}},
+xlabel={Publication},xlabel style={font=\fontsize{7.3}{7.7}\selectfont\bfseries},
+title={Gutenberg (319)},title style={font=\fontsize{7.5}{8}\selectfont\bfseries},ymajorgrids]
+\addplot[only marks,teal,mark=*,mark size=.65pt,opacity=.28] table[x=year,y=q02,col sep=comma]{\topicdata/time_gutenberg_points.csv};
+\addplot[name path=glo,draw=none] table[x=x,y=p25,col sep=comma]{\topicdata/time_gutenberg_decade.csv};
+\addplot[name path=ghi,draw=none] table[x=x,y=p75,col sep=comma]{\topicdata/time_gutenberg_decade.csv};
+\addplot[tealsoft,fill opacity=.4,draw=none] fill between[of=glo and ghi];
+\addplot[slate,densely dashed,line width=.8pt] table[x=x,y=median,col sep=comma]{\topicdata/time_gutenberg_sensitivity.csv};
+\addplot[teal,mark=*,mark size=1.4pt,line width=1.2pt] table[x=x,y=median,col sep=comma]{\topicdata/time_gutenberg_decade.csv};
+\end{axis}
+\begin{axis}[paper,at={(11.66cm,4.25cm)},width=2.03cm,height=2.34cm,
+xmin=1989,xmax=2028,ymin=.2,ymax=1.8,ytick={.2,.6,1,1.4,1.8},yticklabels=\empty,
+xtick={1995,2020},xticklabel style={font=\fontsize{7}{7.5}\selectfont\bfseries,/pgf/number format/1000 sep={}},
+xlabel={Submission},xlabel style={font=\fontsize{7.3}{7.7}\selectfont\bfseries},
+title={arXiv (477)},title style={font=\fontsize{7.5}{8}\selectfont\bfseries},ymajorgrids]
+\addplot[name path=alo,draw=none] table[x=x,y=p25,col sep=comma]{\topicdata/time_arxiv.csv};
+\addplot[name path=ahi,draw=none] table[x=x,y=p75,col sep=comma]{\topicdata/time_arxiv.csv};
+\addplot[tealsoft,fill opacity=.4,draw=none] fill between[of=alo and ahi];
+\addplot[teal!80!black,mark=*,mark size=1.4pt,line width=1.2pt] table[x=x,y=median,col sep=comma]{\topicdata/time_arxiv.csv};
+\addplot[only marks,mark=o,teal!80!black,mark size=1.4pt] table[x=x,y=median,col sep=comma]{\topicdata/time_arxiv_sparse.csv};
+\end{axis}
+\begin{axis}[paper,at={(13.86cm,4.25cm)},width=2.24cm,height=2.34cm,
+xmin=2022.68,xmax=2025.9,ymin=.2,ymax=1.8,ytick={.2,.6,1,1.4,1.8},yticklabels=\empty,
+xtick={2023,2024,2025},xticklabel style={font=\fontsize{7}{7.5}\selectfont\bfseries,/pgf/number format/1000 sep={}},
+xlabel={Model release},xlabel style={font=\fontsize{7.3}{7.7}\selectfont\bfseries},
+title={AI (2,679)},title style={font=\fontsize{7.5}{8}\selectfont\bfseries},ymajorgrids]
+\draw[slate,densely dashed] (axis cs:2022.68,1.1380348)--(axis cs:2025.9,1.1380348);
+\addplot[only marks,mark=*,mark size=1.65pt,ink,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={line width=1pt}] table[x=x,y=median,y error minus expr=\thisrow{median}-\thisrow{p25},y error plus expr=\thisrow{p75}-\thisrow{median},col sep=comma]{\topicdata/time_ai.csv};
+\addplot[only marks,mark=o,mark size=1.65pt,ink,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={line width=1pt}] table[x=x,y=median,y error minus expr=\thisrow{median}-\thisrow{p25},y error plus expr=\thisrow{p75}-\thisrow{median},col sep=comma]{\topicdata/time_ai_legacy.csv};
+\node[font=\fontsize{7}{7.4}\selectfont\bfseries,anchor=south east,inner sep=1pt] at (axis cs:2025.84,1.28) {GPT-5};
+\end{axis}
+\heading{0}{3.09}{f}{Classification}
+\heading{8.15}{3.09}{g}{Translation (Q02)}
+\begin{axis}[aucforest,at={(2.12cm,0.25cm)},width=4.62cm,height=2.58cm,ymin=-.5,ymax=7.5,ytick={0,...,7},yticklabels={Pooled,Q02,Raw NERO,Full NERO,Binoculars,{GPT-5 held out},Raw NERO,Binoculars},yticklabel style={font=\fontsize{7.7}{8}\selectfont\bfseries},xlabel={AUC}]
+\draw[slate,densely dashed] (axis cs:.48,4.5)--(axis cs:1.02,4.5);
+\IfFileExists{\figdata/pooled_ci.csv}{\forestci{\figdata/pooled_ci.csv}{1}}{\forestpoints{\figdata/pooled.csv}{1}}
+\forestci{\figdata/logo.csv}{6}
+\end{axis}
+\begin{axis}[paper,at={(8.85cm,0.25cm)},width=7.25cm,height=2.17cm,xmin=-.55,xmax=1.55,ymin=.65,ymax=1.5,ytick={.7,.9,1.1,1.3,1.5},xtick={0,1},xticklabels={French,German},ymajorgrids,xmajorgrids=false,legend style={at={(.5,1.015)},anchor=south,font=\fontsize{7}{7.5}\selectfont\bfseries,legend columns=3}]
+\addplot[only marks,mark=*,mark size=2.4pt,mark options={fill=tealsoft,draw=teal,line width=.9pt},teal,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={ink,line width=1pt}] table[x expr=\thisrow{x}-.26,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{\figdata/published.csv};\addlegendentry{Published human}
+\addplot[only marks,mark=square*,mark size=2.4pt,teal,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={ink,line width=1pt}] table[x=x,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{\figdata/human_mt.csv};\addlegendentry{Human-origin MT}
+\addplot[only marks,mark=triangle*,mark size=2.7pt,ink,error bars/.cd,y dir=both,y explicit,error mark=none,error bar style={ink,line width=1pt}] table[x expr=\thisrow{x}+.26,y=estimate,y error minus expr=\thisrow{estimate}-\thisrow{low},y error plus expr=\thisrow{high}-\thisrow{estimate},col sep=comma]{\figdata/ai_mt.csv};\addlegendentry{AI-origin MT}
+\end{axis}
+\end{tikzpicture}
+\endgroup
+\caption{\textbf{Recovering differences between human and machine-generated prose across sources, genres and languages.}
+(a) Pooled Q02 distributions (bits per normalized character; 0.1-bit bins). (b,c) Source-specific and Gutenberg genre/topic medians, interquartile ranges (thick) and 5th--95th percentiles (thin); dashed reference in c is the metadata-matched Gutenberg median. Old Gutenberg has one observation. (d) Genre-aligned medians and interquartile ranges; counts are Gutenberg books/shared prompts per AI model. (e) Q02 by original publication (319 works; dots and decade medians/interquartile ranges for $n\geq10$; dashed sensitivity curve), arXiv submission (477; five-year bins, last partial) and model first release (2,679; open symbols: earlier collections; dashed Gutenberg median). Time axes are distinct. (f) Pooled and GPT-5-held-out AUCs ($n=7{,}604$ and $n=5{,}275$, respectively). (g) Translation medians averaged over repetitions. Intervals in f--g where shown are group-/pair-bootstrap 95\% confidence intervals.}
+\label{fig:rates}
+\end{figure}
+
+\subsection{Can an editorial perturbation reveal the origin of prose written to imitate human writing?}
+Our most demanding test concerned long English narratives generated under explicit instructions to imitate human writing. We had so far varied the reconstruction while keeping the passage fixed. Here we also paired a passage with an edited version and applied the same reconstruction to both. If the original writing already resembles human prose, how much of its predictive organization changes when an editor is asked to preserve the narrative but improve its expression?
+
+We generated the ASTRA narratives in English from independent fictional premises and instructions emphasizing natural stylistic, structural and linguistic variation. The passages represented distinct social settings between 1970 and 1999 and were produced without detector feedback, external source prose or score-based selection (Supplementary protocol). They contained 12,211--14,040 words and 60,264--68,263 normalized characters. For comparison, we sampled 40 historical human works from a previously reconstructed Gutenberg control panel, using one 70,000-character window per work. The same original passages were submitted to GPTZero (English model 5.0b, API version 2026-11-04-base) and to a separate frozen NERO classifier for long passages. GPTZero received the original text, whereas NERO operated on its standardized symbolic representation.
+
+\paragraph{Decisions and ranking on the original texts.} Using its default decision rule, GPTZero classified every ASTRA narrative and every human control as human-authored. The original NERO classifier identified one of the 40 AI passages at its threshold calibrated for 99\% specificity. The continuous scores retained information about authorship. The original NERO AUC was 0.8694, and the AUC of GPTZero's nonhuman probability was 0.9219 (Fig.~\ref{fig:humanized-long}a). The median GPTZero human probability was 99.9845\% for the AI passages and 99.9986\% for the human controls. The default decisions thus concealed a substantial difference in the continuous scores.
+
+\paragraph{When does the classifier request an edit?} The original NERO score $s$ determines the next step for each of the 80 passages. The classifier retains the original score for $s\leq 0.001$ or $s>0.236595\ldots$ and uses the response to editing in the intermediate range (Methods). This rule sent 39 passages to the editor, comprising 32 AI narratives and seven human works. We distinguish the paired response in these 39 passages from the performance of the complete rule on all 80.
+
+\paragraph{How did the profiles change?}
+The editor received the same instruction for both groups, asking for clearer prose while preserving substantive details, order, viewpoint and tone. The instruction supplied neither the true class nor the detector scores. The earlier human edits used segments of approximately 1,600 words and the AI edits used segments of up to approximately 8,000 normalized characters. We reconstructed equal-length prefixes of each original and its rewrite (Methods). The clearest difference emerged across the 26 synchronization letters (Fig.~\ref{fig:humanized-long}d; Table~\ref{tab:response-features}). For each passage we took the median signed change across letters. The median of these changes was 0.182 bits per character for the AI passages and 0.019 for humans, and the corresponding median mean absolute shifts were 0.202 and 0.073. The median fraction of letters showing an increase was 96.2\% for AI and 73.1\% for humans. In this routed subset, the ranges of both the median signed shift (AI 0.123--0.267; human 0.004--0.074) and the mean absolute shift did not overlap, whereas the changes in Q02 did. Across these passages, the shift shared by many letters distinguished the groups more clearly than the change at the lower end of the profile.
+
+\paragraph{Classification across all 80 passages.} We fitted a regularized classifier to six such response features using 37 development passages with paired rewrites, with the 80 comparison documents excluded from the fit. The comparison cohort informed the choice of response features and score combinations before the configuration was frozen. We combined the classifier's response score with the original scores of the two bypass groups to produce a unified ranking statistic (Methods). On the routed subset, all 32 AI texts ranked above the seven human texts. Across the full comparison cohort, the AUC was 0.9600 (95\% CI, 0.9131--0.9931), an increase of 0.0906 over the original NERO classifier (paired 95\% CI, 0.0250--0.1731) and 0.0381 over GPTZero (paired 95\% CI, $-0.0306$--0.1131). The paired interval excludes zero for the gain over original NERO and includes zero for the comparison with GPTZero. At the development-calibrated decision threshold, the complete classifier correctly identified 35 of 40 human-like AI passages, with one false flag among the 40 humans (87.5\% sensitivity and 97.5\% specificity; Table~\ref{tab:humanized-performance}). The secondary threshold identified 33 of 40 with no human false flags. The branch counts are given in Supplementary Table~\ref{tab:humanized-routes} and the paired AUC comparisons in Supplementary Table~\ref{tab:humanized-aucdiff}. All five primary false negatives and the single false positive belonged to the low-score group that bypassed rewriting (Fig.~\ref{fig:humanized-long}c).
+
+\paragraph{Comparing scores at a common false-positive budget.} At retrospective score thresholds permitting no false human flags in this sample, original NERO, GPTZero and the response model ranked one, eight and 35 AI passages above the human controls, respectively. Permitting three false flags yielded 12, 30 and 35 detections (Fig.~\ref{fig:humanized-long}b; Supplementary Table~\ref{tab:humanized-budget}).
+
+
+
+
+\begin{table}[!ht]
+\centering
+\caption{\textbf{Detection of human-like AI prose at fixed operating points.} All 80 original passages were scored. AUC is computed from the continuous document scores; the counts are based on the original length-band NERO threshold, GPTZero's returned class, or one of the two frozen response thresholds. Sensitivity and specificity intervals are two-sided exact binomial intervals. ROC AUC intervals use 20,000 paired class-stratified bootstrap draws.}
+\label{tab:humanized-performance}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Method & AUC (95\% CI) & Sensitivity \% (95\% CI) & Specificity \% (95\% CI)\\
+\midrule
+Original NERO & .869 (.776--.948) & 2.5 (0.1--13.2) & 100 (91.2--100)\\
+GPTZero & .922 (.853--.975) & 0 (0--8.8) & 100 (91.2--100)\\
+NERO response (primary) & .960 (.913--.993) & 87.5 (73.2--95.8) & 97.5 (86.8--99.9)\\
+\quad secondary & -- & 82.5 (67.2--92.7) & 100 (91.2--100)\\
+\bottomrule
+\end{tabular}
+\end{table}
+% Requires the 'paper' and \heading styles in tex/main2.tex.
+\begin{figure}[!htbp]
+\centering
+\captionsetup{font=footnotesize,skip=4pt}
+\begingroup\sffamily\sansmath
+\begin{tikzpicture}
+\heading{0}{10.67}{a}{ASTRA and human prose}
+\heading{8.15}{10.67}{b}{Low false-positive regime}
+\begin{axis}[paper,at={(1cm,6.70cm)},width=6.55cm,height=3.45cm,
+ xmin=0,xmax=100,ymin=0,ymax=100,xtick={0,25,50,75,100},ytick={0,25,50,75,100},
+ xlabel={Human false-positive rate (\%)},ylabel={AI detection (\%)},
+ legend style={at={(.985,.025)},anchor=south east,font=\fontsize{7.3}{7.8}\selectfont\bfseries}]
+\addplot[slate,line width=1.4pt] table[x=fpr,y=tpr,col sep=comma]{\humanizeddata/roc_original.csv};\addlegendentry{Original NERO}
+\addplot[ink,line width=1.4pt,dashed] table[x=fpr,y=tpr,col sep=comma]{\humanizeddata/roc_gptzero.csv};\addlegendentry{GPTZero}
+\addplot[teal,line width=1.65pt] table[x=fpr,y=tpr,col sep=comma]{\humanizeddata/roc_response.csv};\addlegendentry{NERO response}
+\draw[gridline,densely dotted,line width=.6pt] (axis cs:0,0)--(axis cs:100,100);
+\end{axis}
+\begin{axis}[paper,at={(9.15cm,6.70cm)},width=6.55cm,height=3.45cm,
+ xmin=0,xmax=4,ymin=0,ymax=40,xtick={0,1,2,3,4},ytick={0,10,20,30,40},
+ xlabel={Human texts falsely flagged},ylabel={AI texts detected}]
+\addplot[slate,line width=1.4pt] table[x=fp,y=tp,col sep=comma]{\humanizeddata/roc_original.csv};
+\addplot[ink,line width=1.4pt,dashed] table[x=fp,y=tp,col sep=comma]{\humanizeddata/roc_gptzero.csv};
+\addplot[teal,line width=1.65pt] table[x=fp,y=tp,col sep=comma]{\humanizeddata/roc_response.csv};
+\addplot[teal,only marks,mark=*,mark size=2.4pt,mark options={draw=teal,fill=white,line width=.9pt}] table[x=fp,y=tp,col sep=comma]{v2_primary.csv};
+\addplot[teal,only marks,mark=square*,mark size=2.2pt,mark options={draw=teal,fill=white,line width=.9pt}] table[x=fp,y=tp,col sep=comma]{v2_secondary.csv};
+\end{axis}
+\heading{0}{4.96}{c}{Original and unified scores}
+\heading{8.15}{4.96}{d}{Changes under rewriting}
+\begin{axis}[paper,at={(1cm,.95cm)},width=6.55cm,height=3.52cm,xmode=log,
+ xmin=.000035,xmax=.6,ymin=0,ymax=1.02,
+ xtick={.0001,.001,.01,.1},xticklabels={$10^{-4}$,$10^{-3}$,$10^{-2}$,$10^{-1}$},
+ ytick={0,.25,.5,.75,1},xlabel={Original NERO score $s$},ylabel={Unified score $R$},
+ legend style={at={(.02,.98)},anchor=north west,font=\fontsize{7.3}{7.8}\selectfont\bfseries}]
+\draw[slate,densely dashed,line width=.8pt] (axis cs:.001,0)--(axis cs:.001,1.02);
+\draw[slate,densely dashed,line width=.8pt] (axis cs:.23659514347,0)--(axis cs:.23659514347,1.02);
+\draw[teal!80!black,densely dotted,line width=.8pt] (axis cs:.000035,.48498969415)--(axis cs:.6,.48498969415);
+\addplot[only marks,teal,mark=*,mark size=1.9pt,opacity=.86] table[x=s,y=unified_score,col sep=comma]{\humanizeddata/points_human.csv};\addlegendentry{Human ($n=40$)}
+\addplot[only marks,ink!80,mark=triangle*,mark size=2.25pt,opacity=.86] table[x=s,y=unified_score,col sep=comma]{\humanizeddata/points_ai.csv};\addlegendentry{AI ($n=40$)}
+\end{axis}
+\begin{axis}[paper,at={(9.15cm,.95cm)},width=6.55cm,height=3.52cm,
+ xmin=-3.8,xmax=5,ymin=0,ymax=.30,xtick={-3,-1,1,3,5},ytick={0,.1,.2,.3},
+ xlabel={Change in classifier log odds},ylabel={Median shift (bits/char.)},
+ legend style={at={(.98,.025)},anchor=south east,font=\fontsize{7.3}{7.8}\selectfont\bfseries}]
+\draw[slate,densely dashed,line width=.75pt] (axis cs:0,0)--(axis cs:0,.30);
+\addplot[only marks,teal,mark=*,mark size=2pt] table[x=delta_logit,y=dmedian,col sep=comma]{\humanizeddata/response_human.csv};\addlegendentry{Human ($n=7$)}
+\addplot[only marks,ink!80,mark=triangle*,mark size=2.3pt] table[x=delta_logit,y=dmedian,col sep=comma]{\humanizeddata/response_ai.csv};\addlegendentry{AI ($n=32$)}
+\end{axis}
+\end{tikzpicture}
+\endgroup
+\caption{\textbf{Recovering authorship differences through editorial perturbation in the ASTRA comparison.}
+\textbf{a}, Empirical ROC curves on the same 40 historical human texts and 40 ASTRA narratives for the original NERO length-band classifier, GPTZero's continuous nonhuman score and the unified editing-response statistic.
+\textbf{b}, Low-false-flag ROC detail; open circle and square mark the frozen primary (35 AI, one human flag) and secondary (33 AI, zero human flags) operating points. Other points are retrospective.
+\textbf{c}, Document scores; vertical dashed lines indicate editing gates and the horizontal dotted line the primary decision threshold.
+\textbf{d}, Log-odds change and median signed entropy shift across 26 anchors for the 39 routed documents, calculated on length-matched original and rewritten prefixes.}
+\label{fig:humanized-long}
+\end{figure}
+
+
+\section{Discussion}
+The closest agreement in our English comparisons helps explain what a measure of complexity can miss. GPT-5 and Gutenberg yielded similar median entropy-rate estimates, with the direction of the small difference changing between romance and fantasy. Yet when GPT-5 was represented in training, a classifier could distinguish its prose from the human comparison texts with high accuracy. Agreement in the amount of uncertainty left after prediction can coexist with systematic differences in how that uncertainty is resolved. The reconstruction profile makes this distinction accessible within a single text.
+
+\paragraph{How the arrangement of dependencies becomes visible.} The parity experiment isolates the effect of moving a dependency while holding the entropy rate fixed. Interleaving two independent sequences leaves the number of free bits per symbol unchanged. It changes which observations must be brought together to predict a constrained bit. In all 100 interleaved realizations, allowing longer starting words reduced the error. With the true rate held fixed, the change in reconstruction exposed a property of the dependence itself. The relation to entropy convergence is direct when a reconstruction retains a fixed length of history \citep{Crutchfield2003}. Changing a starting string or an occurrence threshold can instead exchange one set of contexts for another. Equation~\eqref{eq:v2contrast} accommodates both cases.
+
+In prose, a context must first recur before we can estimate its continuations. The outer rings of the polar atlas (Fig.~\ref{fig:atlas}) show how differently this requirement can restrict the available evidence across texts. At stationary time the source rate cancels from a contrast exactly. In a finite passage, the observed contrast also depends on sampling and on how often the reconstruction visits each context (Eq.~\eqref{eq:v2weight}). This distinction matters for interpretation. We can identify the effect of dependency spacing in the parity experiment. In the prose experiment we measure the joint predictive value of the absolute estimates, their contrasts and the patterns of available estimates across cutoffs.
+
+\paragraph{How large is the English difference?} Several generators yield lower Q02 estimates than human writing. For GPT-4o and Claude Sonnet~4 the direction also holds across all starting letters in the balanced comparison. The GPT-4 and Gemini results illustrate how much more localized a difference can be. The variation among literary genres and the convergence of GPT-5 towards Gutenberg further qualify the pooled gap. The dated Gutenberg subset exhibits little secular drift compared with differences among AI model cohorts, although the samples differ in composition and generation conditions.
+
+For a 27-symbol alphabet, the balanced Gutenberg fiction and nonfiction medians correspond to estimated redundancies of approximately 74\%. The agreement in scale with Shannon's reader experiments \citep{Shannon1951} is striking given that the reconstruction uses only recurrences within the passage. The typical-repertoire result (Eq.~\ref{eq:ratio}) explains the consequence of a difference in true rates. Translating a measured Q02 gap into a quantitative repertoire ratio would additionally require knowing the estimation errors in the two populations. Our estimates concern normalized character sequences under the sampled writing conditions. Semantic diversity and the description length of a generator are distinct quantities.
+
+\paragraph{Recovering origin across documents and generators.} Supervised classification gives a direct test of whether the differences recur in unseen documents. The near-complete separation in grouped cross-validation shows that they do in the sampled archive. The classifier can use any reproducible distinction present in the profiles, including those associated with genre and source. Gutenberg contributes 4,545 of the 5,193 human documents, so the mixture of human sources is especially relevant when interpreting the pooled result.
+
+Holding the evaluation documents fixed and changing the training population reveals a second effect. Excluding GPT-5 from training reduced the raw profile AUC on the human and GPT-5 comparison from 0.9974 to 0.740. Some distinctions transfer across generators, while much of the separation depends on exposure to the generator during training. Previous studies have documented sensitivity to decoding strategy and unseen generators \citep{Dugan2024} and linked variation in transfer performance to shifts in linguistic features across prompts, models and domains \citep{Xia2026}.
+
+\paragraph{Whose language does a translation measure?} A machine translation of a human work has a human narrative source and machine-generated wording. The higher estimates for human-origin passages after common translation into both French and German indicate that some of the English difference survives a change of orthography and wording. Published translations show much smaller gaps relative to machine-translated AI passages, and the ordering reverses for the directly composed GPT-5.1 and human samples. Both the source and the process that realizes it in the target language matter.
+
+Information-theoretic studies have linked communicative efficiency to linguistic structure \citep{Gibson2019,Coupe2019,Takahira2016,Behr2003}. Two languages capable of expressing the same ideas can assign different probabilities to their expressions and use different numbers of characters. The data-processing inequality constrains information retained about the original message. It imposes no corresponding ordering on these per-character rates (Supplementary Information).
+
+\paragraph{What does editing reveal?} In the ASTRA experiment we changed the passage itself. A difference between an original and its rewrite can therefore include a change in rate as well as a change in how contexts constrain prediction. What distinguished the edited groups most clearly was the breadth of the response. Among the 39 passages selected for editing, the median shift across starting letters was nearly ten times as large for AI narratives as for human works. The shifts extended across much of the alphabet even where changes in the lower-tail estimate overlapped.
+
+In studies of detector robustness, a paraphrase is often a way of testing whether a detector loses a signal \citep{Sadasivan2025,Dugan2024}. Rewriting has also been used as a detection tool. Raidar measures edit distance between an original and its rewrite \citep{Mao2024}, and subsequent work trains a rewriter to amplify differences in the extent of revision \citep{Hao2025}. We measure how the reconstructed next-character distributions respond to editing. A change in a recurring context can affect many conditional distributions, whereas numerous substitutions may leave their entropies nearly unchanged. The extent of editing and the magnitude of the profile shift can therefore vary separately. The observed response reflects the interaction of each passage with the editor, including the different segmentation procedures used for the two groups. Authorship neutrality describes the instruction given to the editor. Routing uses the original score, and the response classifier learns from labelled examples.
+
+\paragraph{From a ranking to a decision.} The ASTRA comparison illustrates why the decision rule matters. GPTZero assigned all 80 passages to its human-only class, yet its continuous scores ranked the two groups with an AUC of 0.922. The paired interval for the difference between its AUC and that of the unified statistic includes zero. Within NERO, adding the response to editing increased the AUC from 0.869 to 0.960 and yielded 35 detections among the 40 ASTRA passages with one false flag among 40 human works. These estimates describe the complete rule selected in this exploratory comparison. Only seven human works entered the editing branch. All six errors at the primary threshold occurred among passages that bypassed the editor. This localizes the remaining errors to the original routing and decision rules in this sample. The observed specificity rests on 40 historical human works. The risk of false attribution in other populations, including writers for whom English is an additional language \citep{Liang2023}, cannot be inferred from this control group.
+
+Studies of collective diversity and semantic convergence ask how the range of ideas or expressions changes as generative models participate in writing \citep{Doshi2024,Sourati2026,Kong2026}. Our results suggest a complementary way to track that change within individual sequences. A model may approach the entropy rate estimated for human prose while still differing in which contexts carry predictive information and how the profile responds to revision. Whether increasingly capable generative models can erase this gap in the statistical organization of language remains an open question.
+
+\section{Methods}
+\subsection{From uncertainty about a character to the size of a repertoire}
+Let \(X_1^n\) denote a random block of \(n\) symbols from a stationary source \(P\) on a finite alphabet. Its block entropy \(H_P(X_1^n)\) averages the information \(-\log_2 P(X_1^n)\) over all such blocks. Shannon denoted the block entropy per symbol by \(G_n=H_P(X_1^n)/n\) \citep[Theorem~5]{Shannon1948}. Its limit \(h(P)=\lim_{n\to\infty}G_n\) is the source's entropy rate \citep{CoverThomas}. If the source is also ergodic, the Shannon--McMillan--Breiman theorem \citep{Shannon1948,McMillan1953,Breiman1957,CoverThomas} gives the following convergence along almost every realization.
+\begin{equation}
+ -\frac{1}{n}\log_2 P(X_1^n) \longrightarrow h(P)
+ \quad\text{almost surely}.
+ \label{eq:smb}
+\end{equation}
+In particular, almost every realization satisfies \(P(X_1^n)=2^{-nh(P)+o(n)}\).
+
+To quantify the size of this repertoire, let \(M_P(n,\delta)\) be the fewest length-\(n\) strings carrying probability at least \(1-\delta\), for any fixed \(0<\delta<1\). Let \(K(x)\) be the length in bits of the shortest self-delimiting program that outputs \(x\) on a fixed universal machine. The typical-set consequence of Eq.~\eqref{eq:smb} and Brudno's theorem \citep{Brudno1983,LiVitanyi} give two interpretations of the same rate.
+\begin{equation}
+ \underbrace{\lim_{n\to\infty}\frac{\log_2 M_P(n,\delta)}{n}}_{\text{growth of the typical repertoire}}
+ = h(P) =
+ \underbrace{\lim_{n\to\infty}\frac{K(X_1^n)}{n}}_{\text{description length per symbol}}
+ \quad\text{almost surely}.
+ \label{eq:two}
+\end{equation}
+The left side concerns a collection of possible outputs. The right side concerns a single typical realization. For two such sources \(P\) and \(Q\) on a common alphabet, a rate difference \(\Delta h=h(P)-h(Q)\) implies
+\begin{equation}
+ \frac{M_P(n,\delta)}{M_Q(n,\delta)}=2^{n\Delta h+o(n)}.
+ \label{eq:ratio}
+\end{equation}
+Thus even a small positive rate difference has an exponential consequence for the number of typical outputs needed to cover the same probability mass.
+
+Equation~\eqref{eq:ratio} compares two specified ergodic sources, each defined by its writing task and sampling conditions. The cohort medians reported below summarize individual texts and do not estimate the entropy rate of a pooled source. A short program that draws independent fair bits can produce a sequence requiring nearly one bit per symbol to describe. The program's own description length and the memory needed to predict its output are separate quantities \citep{Crutchfield1997}.
+
+For a finite alphabet \(\mathcal A\), write \(P_n(x)=P(X_1^n=x)\) and define
+\begin{equation}
+M_P(n,\delta)=\min\{|S|:S\subseteq\mathcal A^n,\ P_n(S)\geq1-\delta\}.
+\end{equation}
+For any \(\epsilon>0\), let \(T_n\) contain the strings with probabilities between \(2^{-n(h+\epsilon)}\) and \(2^{-n(h-\epsilon)}\). Equation~\eqref{eq:smb} implies \(P_n(T_n)\to1\). For sufficiently large \(n\), \(T_n\) itself covers the required mass and has at most \(2^{n(h+\epsilon)}\) elements. Conversely, every admissible \(S\) contains at least \(1-\delta-P_n(T_n^c)\) probability mass in \(T_n\). Hence
+\begin{equation}
+ [1-\delta-P_n(T_n^c)]\,2^{n(h-\epsilon)}
+ \ \leq\ M_P(n,\delta)\ \leq\ 2^{n(h+\epsilon)}.
+\end{equation}
+Taking normalized logarithms and letting \(\epsilon\) decrease to zero gives the first equality in Eq.~\eqref{eq:two}. Subtracting two such limits yields Eq.~\eqref{eq:ratio}. The second equality in Eq.~\eqref{eq:two} is Brudno's theorem for finite-alphabet stationary ergodic sources \citep{Brudno1983}. We fix a computable lossless encoding of symbols into bits. Plain and prefix description lengths differ by at most logarithmic terms in \(n\), which vanish after normalization \citep{LiVitanyi}. The English preprocessing defines the symbol sequence under study. It discards information about the original text, including punctuation and case.
+
+\subsection{Reconstructing next-character distributions from recurring contexts}
+Universal coding provides a foundation for estimating entropy rates from observed sequences, including Lempel--Ziv coding, prediction by partial matching and context-tree weighting \citep{ZivLempel1977,ClearyWitten1984,Willems1995}. Predictive-state representations offer a complementary route through the reconstruction of recurrent conditional distributions \citep{Shalizi2001,Travers2011}. NERO follows this route, building on probabilistic automata and sequence-based inference \citep{ChattopadhyayRay2008,ChattopadhyayLipson2014,NeroFractalNet2020,NeroDataSmashing2019}. It exploits the approximate synchronization properties of probabilistic finite-state automata (PFSA): even in the absence of exact synchronization, every irreducible PFSA admits finite strings that concentrate the posterior state distribution arbitrarily close to a point mass. As extensions of these strings preserve or improve synchronization on average, their empirical symbol-generation distributions provide a means of estimating entropy rates without explicitly reconstructing the underlying generative model \citep{NeroFractalNet2020,ChattopadhyayEntropy2014}. Reconstructing these predictive distributions reveals how information is organized across contexts, beyond the frequencies of individual substrings.
+
+
+We model each normalized passage as a realization of a stationary ergodic process $X_t$ on a finite alphabet $\mathcal{A}$. Stationarity gives a common probability law across positions, and ergodicity allows the frequency of each fixed string in a single long realization to converge to its probability. For prose, these are modeling assumptions. We allow dependence over arbitrarily long histories and impose no finite Markov order on the observed symbols. The entropy rate in bits per symbol is
+\begin{equation}
+h=\lim_{n\to\infty}\frac{H(X_1,\ldots,X_n)}{n}
+ =\lim_{k\to\infty}H(X_{t+1}\mid X_{t-k+1:t}).
+\label{eq:nero-sync-rate}
+\end{equation}
+Write \(W_k=X_{t-k+1:t}\) for the random history of length \(k\), and
+\(\phi_w(a)=\Pr(X_{t+1}=a\mid W_k=w)\) for the distribution after a particular word \(w\) (its \emph{symbolic derivative}). At each \(k\), the conditional entropy in Eq.~\eqref{eq:nero-sync-rate} already averages over possible histories,
+\[
+ H(X_{t+1}\mid W_k)=\sum_{w:\Pr(W_k=w)>0}\Pr(W_k=w)\,H(\phi_w).
+\]
+The process rate takes the limit of these averages as the history grows. Individual histories may therefore have different conditional entropies at the same process rate. We estimate that distribution from counts of overlapping occurrences with a following symbol.
+\begin{equation}
+ \widehat{\phi}_w(a)=\frac{N(wa)}{\sum_{b\in\mathcal{A}}N(wb)}.
+\label{eq:nero-symbolic-derivative}
+\end{equation}
+If a unifilar probabilistic finite-state automaton represents the process,
+let $S_t$ be its current state, $p_s$ its next-symbol distribution, and
+$\mu_w(s)$ the state posterior after observing $w$. Then
+$\phi_w=\sum_s\mu_w(s)p_s$. Approximate synchronization corresponds to concentration of the posterior on a predictive state. For example, if $\mu_w(s_*)\ge 1-\epsilon$,
+$\|\phi_w-p_{s_*}\|_{\mathrm{TV}}\le\epsilon$ by convexity. Distinct states can share identical one-step emissions and differ in their distributions of longer continuations. If the predictive
+state is determined by the infinite past, conditioning on that past gives
+\begin{equation}
+ h=\sum_s\pi_s H(p_s),\qquad
+ H(p)=-\sum_a p(a)\log_2 p(a),
+\label{eq:nero-sync-pfsa}
+\end{equation}
+where $\pi_s$ are stationary state probabilities. For a stationary finite
+unifilar model, this expression also follows directly from the block
+chain rule given $S_0$: the past outputs and $S_0$ determine each
+subsequent state, and removing the conditioning on $S_0$ changes block
+entropy by at most $\log_2 |\mathcal{S}|$ bits. Synchronization locates a starting state from which subsequent predictive structure can be reconstructed; the source rate averages the emission entropies over the states the process visits.
+
+A finite number of predictive states is compatible with an arbitrarily long dependence on the observed past. The finite-state model above explains how synchronization can support reconstruction. The population conditional-entropy inequality in Supplementary Theory also holds for general stationary finite-alphabet processes.
+
+In a binary alphabet, the next-symbol distributions lie on a line. For the synthetic sources we nominated starting words near the endpoints of this interval, following the context search in probabilistic finite-state inference \citep{NeroFractalNet2020,NeroDataSmashing2019}. An extreme transition probability can also arise from a rare context. We therefore require repeated observations in two selection blocks before scoring candidates.
+
+NERO expands continuations of the synchronization word and pools their
+empirical next-symbol distributions at each substring-occurrence cutoff.
+More precisely, with cutoff $m$, let $\mathcal{V}_{m,w}$ contain the
+candidate contexts $v$ starting with $w$ that were visited within the
+search budget and have $n_v=\sum_a N(va)>m$. The implementation groups
+their estimated derivatives by a fixed merging tolerance. If $C$ denotes
+a resulting group and $\widehat p_C$ the representative derivative, the
+computed quantity is
+\begin{equation}
+ \widehat h_m(w)= \sum_C
+ \frac{\sum_{v\in C}n_v}{\sum_{v\in\mathcal{V}_{m,w}} n_v}
+ H(\widehat p_C).
+\label{eq:nero-cutoff-weighted}
+\end{equation}
+Accuracy on a finite passage depends on how well the sampled contexts capture predictive distinctions, how often they recur and how closely their weights approximate stationary state occupancy. The weights count occurrences of visited contexts. Because these contexts can overlap, their relative frequencies can differ from the stationary state probabilities. Raising $m$ requires more observations for a context to contribute. We take the median of the finite, positive estimates over $m=0,\ldots,40$ as the window-level estimate. The known-rate experiments quantify the accuracy of this finite-budget reconstruction and the contribution of starting-word selection.
+
+\subsection{Synthetic sources and anchor selection}
+The five binary sources comprised fair and biased ($p=0.2$) sequences of independent, identically distributed (IID) bits, a stationary symmetric two-state Markov chain and two parity processes with delayed dependence. The two IID rates are $1$ and
+$h_2(0.2)=0.721928$ bits/symbol, where $h_2$ is binary entropy. The
+Markov chain flips its current bit with probability $p_*$, chosen so that
+$h_2(p_*)=2/3$. Conditioning on the preceding bit gives that rate
+exactly. For the adjacent parity control, independently drawn fair
+bits $(A,B)$ generate blocks $(A,B,A\oplus B)$, observed from a uniformly
+random phase. Each complete block contributes two bits of entropy. Boundary symbols and initial phase affect the finite-block entropy by
+only $O(1)$. In the interleaved control, two independent copies of that
+process alternate symbols. Their block entropies add, preserving $2/3$
+bits/symbol while moving the parity dependence farther apart. Both parity
+controls have pairwise independent bits, so pairwise correlations alone
+do not identify their reduced rates.
+
+For either parity construction, conditional on the initial phases, a length-\(n\) block contains \(2n/3+O(1)\) independent fair choices. The finite number of phase configurations changes the number of possible strings by at most a constant factor. Each admissible string has probability at most \(2^{-2n/3+O(1)}\), and the support has size at most \(2^{2n/3+O(1)}\). These bounds give the claimed repertoire exponent directly, even for a mixture over phases. With independent uniform phases, the interleaved source is stationary but nonergodic. If the next phases of the alternating streams are $(i,j)$ modulo three, a one-symbol shift takes them to $(j,i+1)$. The event $j-i=2\bmod 3$ is invariant and has probability $1/3$. The phases can be recovered almost surely from the two subsequences because only the correct alignment satisfies every parity constraint. The block bounds above apply to every phase choice.
+
+For each source we generated 100 independent paths. Each path supplied
+two selection blocks and a third disjoint evaluation block. We used
+50,000, 100,000, 200,000, 500,000 and 1,000,000 symbols per block, with shorter blocks nested within
+longer blocks at fixed positions, giving paired results across lengths. Before scoring, words required at least 60 anchors in
+\emph{each} selection block. Within length bands 1--2, 3--5, 6--8 and
+9--10, the candidate rule nominates robust low and high endpoints of
+the next-symbol probability across the two blocks. Within 0.01 of an
+endpoint it prefers shorter words, then greater minimum support, then
+lexicographic order. The candidate set includes the first binary symbol when it meets the support threshold.
+For each word-length cap (5 or 10), we choose the word minimizing the
+larger of its two selection-block NERO medians (ties prefer shorter
+words and then lexicographic order). Selection and evaluation used candidate
+budgets of 20,000 and 200,000, respectively, with one evaluation of each complete block at each cutoff. Selection used the two designated blocks alone, independently of the evaluation block and the analytical target rate. Blocks from the same path can remain
+dependent through their initial parity phase. We treated fewer than 60 evaluation occurrences as insufficient support. Recovery counts unsupported estimates as misses. Medians and mean absolute errors use available estimates.
+
+\subsection{Compression benchmarks}
+For each path and length, we packed the binary evaluation sequence into bytes in chronological order, most significant bit first. All lengths were divisible by eight. We compressed each block independently with gzip (DEFLATE, level 6) and XZ (LZMA2, preset 1). For a complete compressed stream of \(B\) bytes and \(n\) original symbols, we report \(8B/n\) bits per symbol, including framing overhead and allowing values above one. The two compressors start afresh on the evaluation block. Only NERO uses the two selection blocks, so the comparison evaluates the specified procedures with different access to context-selection data. We also repeated compression with one ASCII byte per binary symbol (Supplementary Information).
+
+\subsection{Lower-tail estimation and input protocol}
+For each text, the 26 single letters define candidate synchronization words $w$. The empirical estimate for a letter is
+\begin{equation}
+ \widehat R_w=\operatorname{median}_{m:\,0<\widehat h_m(w)<\infty}
+ \widehat h_m(w).
+\end{equation}
+Ordering these values from smallest to largest, the primary document summary is
+\begin{equation}
+ \widehat h_{\mathrm{Q02}}=\frac{\widehat R_{(1)}+\widehat R_{(2)}}{2}.
+ \label{eq:q02}
+\end{equation}
+This is the second percentile under linear interpolation over 26 candidates. All 26 letter summaries must be available for the strict comparison. The rate estimates are calculated without authorship labels. The population identity in Eq.~\eqref{eq:rate-gap} gives the lower-envelope motivation; finite reconstruction and estimation error motivate averaging the two lowest values rather than relying on a single minimum. Supplementary Theory develops the population and finite-sample argument. The weighting in Eq.~\eqref{eq:nero-cutoff-weighted} is the empirical context-occurrence weighting of the implementation, rather than an exact stationary-time average.
+
+For each starting letter we reuse substring counts across all 41 cutoffs (Supplementary Information, computational benchmark).
+
+Text was lowercased, reduced to the letters a--z and spaces, and repeated whitespace collapsed. For multilingual text we folded accents and expanded ligatures and German sharp s. Each sampled passage supplies a reconstruction at the 41 recurrence cutoffs (0--40) for every letter, with a common search budget. The same passage is used across letters and cutoffs in the primary archive and multilingual analyses. Exact sampling lengths, seeds and eligibility are given in Supplementary Information.
+
+\subsection{Document selection and evaluation}
+The archive comprises the previously assembled corpus of 8,357 eligible documents from human collections and six model families. Available source texts were recovered and scored with the common all-letter procedure. Source counts and strict score coverage are given in Supplementary Table~\ref{tab:coverage}. The balanced English analysis uses eight source strata with 30 texts each.
+
+For genre comparisons we joined Gutenberg document identifiers to catalog subjects and AI text identifiers to archived generation prompts. We compared independent literary genre memberships with AI cohorts sharing the same prompts, restricting the main crosswalk to genres with at least ten common prompts. For chronology we linked Gutenberg identifiers to corroborated historical bibliographic dates \citep{GutenbergAtlas,GutenbergCorpusDates}, extracted initial submission years from arXiv identifiers and indexed AI cohorts by model-family first release dates. These descriptive comparisons use equal-length passages and the strict Q02 protocol; detailed eligibility and date corroboration are given in Supplementary Information.
+
+\subsection{Classification from reconstruction profiles}
+We trained separate binary classifiers for the raw and expanded representations. Both include 61 common features comprising five rate summaries, four differences between summaries and 52 indicators identifying the letters with the lowest and second-lowest median rates. The raw representation adds the 26 letter medians and the $26\times41$ letter-by-cutoff estimates (1,153 features in total), treating zero and unavailable rates as missing. The expanded representation combines the 61 common features with 213 features per letter describing the cutoff profile, its distribution, changes across thresholds and patterns of zero values (5,599 features in total). We excluded document length, occurrence-support counts, cohort identifiers, compressor scores and Binoculars scores from both representations.
+
+We fitted gradient-boosted decision trees with LightGBM \citep{Ke2017} to estimate the probability of machine authorship. We used the same classifier settings for both representations and all training folds (Supplementary Table~\ref{tab:classifier}).
+
+We joined documents transitively whenever they shared a group identifier, a raw-text hash or a sampled-passage hash. We ran three repetitions of stratified five-fold cross-validation, keeping each connected group in a single fold. Each document received one out-of-fold prediction per repetition. For the GPT-5 transfer experiment we kept the fold assignments, removed all GPT-5 texts from each training set and evaluated only human and GPT-5 texts in the corresponding test fold.
+
+We computed the area under the receiver operating characteristic curve (AUC) from pooled out-of-fold predictions within each repetition and averaged the three AUCs. For comparisons with Binoculars we restricted evaluation to documents scored by both methods and used the continuous archived scores. The AUC is independent of the decision thresholds calibrated on labelled reference data \citep{Hans2024}. We negated the scalar NERO estimate and the archived Binoculars score so that higher scores indicated machine authorship.
+
+\subsection{Language and translation comparisons}
+We searched the Project Gutenberg MARC catalogue for English fiction and French or German editions by the same author. We identified editions of a work by language-specific uniform titles or, for English records classified as British or American literature, by a shared catalogue link. We combined these matches with nine previously identified pairs per language, merged alternate editions and reviewed multipart works. Of 88 candidate work--language pairs, four did not satisfy the edition-content and passage-eligibility criteria, leaving 65 French and 19 German pairs. A work could contribute to both languages.
+
+For machine translation we took the union of the fixed-length fiction and theme-paired samples, counting each English source once. We translated comparable excerpts after removing Gutenberg wrappers where applicable. English-to-French and English-to-German Argos packages were versions 1.9 and 1.3. We used SentencePiece 0.2.3 and CTranslate2 4.9.2 on CPU with 8-bit computation and beam width two. Sentence and line boundaries divided text into segments of at most 128 input pieces; segments reaching the decoder limit were subdivided and decoded again. Across 644 translations, 24 single-token segments required a constrained retry. All segments yielded translated text.
+
+The five-arm experiment uses the same normalized passage length for published translations, machine-translated human and AI passages, native human texts, and direct model generation. The native corpora each contain 100 selected Gutenberg works in French and German and 100 theme-conditioned original narratives generated directly in each target language using GPT-5.1 (Supplementary Information). For each pair, a shared pseudorandom relative-position draw selects the two passages. Both repetitions use the all-letter Q02 protocol. We calculate medians by population and repetition, then average the two medians. Within-work target-to-English ratios are computed before taking the median across works.
+
+\subsection{Multiscale symbolic repertoire visualization}
+For each of five corpora, we sample an equal number of eligible documents without replacement using independent seeded random permutations. Eligibility requires at least 80,000 characters after lowercasing, mapping whitespace to spaces, removing characters outside the 27-symbol English alphabet and collapsing consecutive spaces. The first 80,000 normalized characters of each selected document are retained. All overlapping words of length $k$ are counted within documents, without crossing document boundaries. Let $D$ be the number of documents, $N$ the common passage length, $c_k(w)$ the pooled occurrence count and $\mathcal W_k$ the observed union of distinct words, of size $M_k$. Lexicographically ordered words with zero-based rank $i$ are assigned to sector $\lfloor i B_k/M_k\rfloor$, where $B_k=\min(512,M_k)$. For sector $S$ define
+\[
+ P_k(S)=\frac{\sum_{w\in S}c_k(w)}{D(N-k+1)},\qquad
+ U_k(S)=\frac{|S|}{M_k}.
+\]
+With empirical character frequencies $p_d(a)$ in document $d$, the independent-symbol reference is
+\[
+ Q_k(S)=\frac1D\sum_{d=1}^D
+ \frac{\sum_{w\in S}\prod_{j=1}^k p_d(w_j)}
+ {\sum_{w\in\mathcal W_k}\prod_{j=1}^k p_d(w_j)}.
+\]
+The two enrichment fields are $k^{-1}\log_2(P_k/U_k)$ and $k^{-1}\log_2(P_k/Q_k)$. The recurrence field is
+\[
+ R_k(S)=\frac{\sum_{w\in S}c_k(w)\mathbf1_{\{c_k(w)>1\}}}
+ {\sum_{w\in S}c_k(w)}.
+\]
+Exact observed-word counts are obtained by sorting bounded suffixes and grouping common prefixes at each length; IID masses are evaluated in the log domain. For a column displaying lengths up to $L$, the annulus for length $k$ spans normalized radii $\ln k/\ln(L+1)$ to $\ln(k+1)/\ln(L+1)$, with equal angular sectors clockwise from the top. We use $L=10$ for frequency enrichment and $L=100$ for the other two columns. The manuscript reads the archived display fields from CSV scanlines and renders them in PGFPlots with vector annotations and shared column scales. Sampling identities, window hashes and parameters are recorded in the run manifest.
+
+\subsection{Statistical analysis}
+Empirical quantiles use linear interpolation. All multilingual comparisons use pairs for which both sides yield valid scores for the common estimators. For the cross-language concordance, the same English source is identified by work and source-text hash, with valid scores on all four sides. Pearson correlations of the French-to-English and German-to-English ratios are computed separately in each repetition and averaged. Bootstrap confidence intervals use 2,000 resamples of the original units with replacement. For translation medians and differences we resample source pairs within language and translation arm; for cross-language correlations we resample source texts. The same resampled units are used across repetitions, retaining the original availability masks. For both the pooled and held-out GPT-5 comparisons, we resample connected document groups jointly across all methods and repetitions. Intervals are the 2.5th and 97.5th percentiles of the resampled statistics and condition on the fitted models and observed score profiles.
+
+\subsection{ASTRA comparison and authorship-neutral editorial perturbation}
+The following procedure applies to the separate 80-passage comparison in Fig.~\ref{fig:humanized-long}. The base classifier, calibration and routing gates are specific to this experiment. Supplementary Table~\ref{tab:humanized-topics} and the \hyperref[sec:generation-protocol]{Supplementary Generation Protocol v1.0} document the writing tasks.
+\subsubsection*{Long-form cohort and preprocessing}
+The ASTRA cohort comprised 40 independently composed English AI passages released on 23 December 2026 in the collection \texttt{humanized\_astra\_63\_long\_20261223}. ASTRA denotes the archived generation cohort. The suffix \texttt{63} in the collection name is an archive identifier. The sample size is the number of released narratives in the manifest. ChatGPT and independent writing agents generated original prose from distinct fictional premises using the archived twenty-part instruction (Supplementary Protocol). The length instruction was overridden to require at least 60,000 ASCII letters and literal spaces; complete overlong drafts were shortened only by retaining contiguous prefixes ending at paragraph boundaries. All 40 passages were retained. The manifest records identities, lengths and hashes; per-agent model snapshot, sampling temperature, top-$p$, random seed and output-token limit were not recorded. There was no detector feedback or score-based sample selection. The archive includes full drafts for 32 narratives and source blocks for seven. Six narratives have both forms of intermediate material and seven have neither. The final texts are available for all 40.
+
+The 40 historical human controls were sampled without replacement from 111 previously examined Gutenberg documents (sorted identifiers, seed 20261223), with distinct source groups. They came from fold 1 of the base classifier's length-band calibration procedure, not its fitting folds. Original text windows were reconstructed from archived source identifiers, start offsets and normalized hashes. GPTZero received the original text with case, punctuation and whitespace. Exact input hashes and the returned version identifier \texttt{2026-11-04-base} (GPTZero \texttt{neatVersion=5.0b}) were verified for all 80 scans. The endpoint, explicit request parameters, UTC timestamps and generation records are described under \hyperref[sec:model-provenance]{Model access and document provenance} in the Supplementary Information; all individual scores are given in Tables~\ref{tab:individual-ai} and~\ref{tab:individual-human}. The returned class was used for its default decisions, and $G=1-P_{\mathrm{GPTZero}}(\mathrm{human})$ was used for ROC analysis.
+
+NERO normalizes a text to $\mathcal A=\{\mathrm{a},\ldots,\mathrm{z},\text{space}\}$ by lowercasing, deleting characters other than letters and whitespace, collapsing whitespace runs and stripping the ends, after removing Gutenberg header/footer material where present. The frozen long-form classifier accepts normalized English passages of length $60{,}001\leq |X|\leq80{,}000$. Routing uses the entire original normalized passage \(X\).
+
+\subsubsection*{Reconstruction profiles and original-text classifier}
+For each synchronization letter $a\in\{\mathrm{a},\ldots,\mathrm{z}\}$, denote by
+\begin{equation}
+ H_{am}(X)=\widehat h_m(a;X),\qquad m=0,\ldots,40,
+ \label{eq:humanized-profile}
+\end{equation}
+the NERO reconstruction estimate at substring-occurrence cutoff $m$, in bits per normalized character. The alphabet includes space, but the reconstruction profile has 26 letter anchors. Form the median of positive, finite estimates for each letter and order these medians as \(b_{(1)}\leq\cdots\leq b_{(26)}\):
+\begin{equation}
+ b_a(X)=\operatorname{median}\{H_{am}(X):0<H_{am}(X)<\infty\},\qquad
+ Q_{0.02}(X)=\tfrac12\{b_{(1)}(X)+b_{(2)}(X)\}.
+ \label{eq:humanized-q02}
+\end{equation}
+This is the second percentile under linear interpolation and requires all 26 medians. These are finite-budget, synchronization-conditioned reconstruction statistics, not exact population rates.
+
+The 5,599 ordered features comprise 213 descriptors per letter (170 profile features, 41 absent-cutoff indicators, absent count and fraction of observed zeros), 52 rank-identity indicators for the lowest two letters, five cross-letter summaries (minimum, Q02, Q05, overall median and the median for $\mathrm q$), and four contrasts (Q02 minus minimum, Q05 minus Q02, fixed-$q$ minus minimum, median minus Q02). The 170 profile descriptors include raw estimates, quantiles, zero runs, local differences, correlations and spectral summaries. For incomplete profiles, the base model retains missing values rather than replacing absent estimates with zeros or redefining Q02 on a smaller alphabet. At least one valid letter is required. All 40 new AI passages supported all 26 letters.
+
+The offline $>60$K length-band LightGBM classifier used 400 trees, learning rate 0.04, depth at most 5, at most 15 leaves, minimum leaf size 30, L2 regularization 5, row and feature subsampling fractions 0.85, seed 42, and deterministic column-wise fitting. A document with $n_i$ eligible windows contributes weight proportional to $1/n_i$ per window, rescaled to unit mean. Group-disjoint folds 2--5 were used for fitting; fold 1 for calibration (989 human and 545 AI documents). The document-weighted 99th percentile of human scores set the upper threshold $U=0.23659514347019941$ (calibration specificity 99.04\%, sensitivity 99.72\%). The frozen base score is
+\begin{equation}
+ s(X)=\sigma(F(X)),\quad \sigma(t)=(1+e^{-t})^{-1},\quad
+ \ell(s)=\log\frac{s}{1-s},
+ \label{eq:humanized-original}
+\end{equation}
+where \(F\) is the ensemble margin. The offline model was fitted separately from the web application.
+
+\subsubsection*{Conditional editorial intervention and matched-prefix features}
+Let \(L=0.001\) and \(U=0.23659514347019941\). If \(s(X)\leq L\) or \(s(X)>U\), no rewrite is performed. Otherwise the passage is edited in segments. Authorship neutrality refers to the content of the instruction. The original classifier score determines eligibility for editing. Neither that score nor the authorship label enters the instruction, which reads as follows.
+\begin{quote}\small\itshape
+Rewrite the entire passage for clarity and readability, retaining all substantive details, order, viewpoint, tone, and approximate length. Do not summarize, add new information, or make changes based on any classifier feedback.
+\end{quote}
+The 32 newly routed AI passages comprised 268 contiguous segments, each at most approximately 8,000 normalized characters and ending at a word boundary. Earlier rewrites, including the seven routed human controls, used approximately 1,600-word segments. Each segment's normalized edited-to-original length ratio was required to lie strictly between 0.75 and 1.30; word-sequence similarity (the \texttt{SequenceMatcher} ratio, automatic junk filtering disabled) had to be below 0.90. Segments were normalized and reassembled in order with single spaces. All rewrites were completed before response scoring, with no detector-guided choice. The frozen specification for subsequent inference uses the same 8,000-character segmentation for both classes. The historical editor model's exact backend snapshot was not recorded.
+
+Write \(Y\) for the normalized rewrite and \(n=\min(|X|,|Y|)\). Take \(X_0=X_{1:n}\) and \(X_1=Y_{1:n}\), the first \(n\) characters of each text. Require \(60{,}001\leq n\leq80{,}000\) and a valid positive finite median for every letter in both reconstructions. Let \(s_k=s(X_k)\), \(d_a=b_a(X_1)-b_a(X_0)\), and \(B(X_0)\) be the indices of the three smallest original medians (using \texttt{numpy.argsort} on the ordered letter vector). Define
+\begin{align}
+ x_1 &= \ell(s_1)-\ell(s_0), &
+ x_2 &= Q_{0.02}(X_1)-Q_{0.02}(X_0), \notag\\
+ x_3 &= \frac{1}{3}\sum_{a\in B(X_0)}d_a, &
+ x_4 &= \operatorname{median}_a d_a, \notag\\
+ x_5 &= \frac{1}{26}\sum_a|d_a|, &
+ x_6 &= \frac{1}{26}\sum_a\mathbf{1}\{d_a>0\}.
+ \label{eq:humanized-response-features}
+\end{align}
+Thus \(x_3\) tracks the same three original low-entropy anchors rather than selecting them again after editing. \(x_4,x_5\) quantify the signed and absolute response of the full profile, and \(x_6\) measures its consistency in direction. Matching lengths before computing all six changes controls the direct effect of changes in sequence length; \(s(X)\) from the full original remains the routing variable.
+
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{Editing-response features in the routed subset.} Median and interquartile range across the seven human and 32 AI documents. Entropy shifts are in bits per normalized character; log-odds changes and fractions are dimensionless.}
+\label{tab:response-features}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+ & Feature & Human ($n=7$) & AI ($n=32$)\\
+\midrule
+$x_1$ & Change in log odds & $-.801\,[-1.474,.067]$ & $.672\,[.086,1.427]$\\
+$x_2$ & Change in Q02 & $.105\,[-.049,.118]$ & $.220\,[.038,.275]$\\
+$x_3$ & Mean shift, lowest three & $.073\,[-.002,.116]$ & $.204\,[.113,.311]$\\
+$x_4$ & Median signed shift & $.019\,[.016,.044]$ & $.182\,[.152,.211]$\\
+$x_5$ & Mean absolute shift & $.073\,[.066,.108]$ & $.202\,[.180,.229]$\\
+$x_6$ & Fraction increasing & $.731\,[.635,.750]$ & $.962\,[.923,.971]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection*{Response classifier and unified statistic}
+The response predictor was fitted on 37 earlier paired rewrites (27 human and 10 AI: the initial ten paired edits plus 22 additional human and five additional AI rewrites). No comparison document entered the fit. Let \(u_j=(x_j-\mu_j)/\tau_j\), where \(\mu_j,\tau_j\) are the population mean and standard deviation over the fitting examples. The fitted logit is
+\begin{align}
+ \eta(\boldsymbol x)&=\beta_0+\sum_{j=1}^6\beta_j u_j,\qquad w_i=\frac{37}{2n_{y_i}},\notag\\
+ \underset{\beta_0,\boldsymbol\beta}{\operatorname{minimize}}\quad&
+ \sum_{i=1}^{37}w_i\{\log(1+e^{\eta_i})-y_i\eta_i\}
+        +\frac{\|\boldsymbol\beta\|_2^2}{2C},
+ \label{eq:humanized-logistic}
+\end{align}
+with \(C=0.03\), \(n_c\) the number of fitting examples in class \(c\), \(y_i=1\) for AI, and an unpenalized intercept. Standardization and the balanced L2 logistic regression used scikit-learn with a 500-iteration limit. We held the fitted parameters fixed when scoring the comparison passages.\IfFileExists{\humanizedroot/private_weights.tex}{ Table~\ref{tab:v2weights} reports the fitted coefficients and standardization constants.}{}
+\IfFileExists{\humanizedroot/private_weights.tex}{\input{\humanizedroot/private_weights.tex}}{The full-precision fitted parameter artifact is retained privately; the public analysis contains the archived inputs, parameter hash and reproducibility scripts.}
+
+We define a single score, preserving the original ordering within each bypass group without enforcing a strict ordering of all three groups:
+\begin{equation}
+ z(X)=\begin{cases}
+ \ell(s(X))-\ell(L),&s(X)\leq L,\\
+ \eta(\boldsymbol x),&L<s(X)\leq U,\\
+ 3+\ell(s(X))-\ell(U),&s(X)>U,
+ \end{cases}
+ \qquad R(X)=\sigma(z(X)).
+ \label{eq:humanized-unified}
+\end{equation}
+Only the middle branch uses the paired features. The shift of 3 maps the upper bypass to \(R>\sigma(3)\), while the lower bypass maps to \(R\leq0.5\). The statistic \(R\) is a ranking score, not a calibrated posterior probability.
+
+To select the primary operating point we used 71 earlier human controls, including 22 routed controls with leave-one-out response predictions and 49 low-score controls using the fixed bypass formula. The fourth highest logit among these controls was
+\begin{equation}
+ c=-0.06005927028101919,\qquad
+ \widehat y=\mathbf 1\{z(X)>c\},\qquad
+ \sigma(c)=0.4849896941513126.
+ \label{eq:humanized-threshold}
+\end{equation}
+The strict inequality flagged three of 71 development controls (4.2\%). The secondary operating point uses \(c=0\). Both thresholds are frozen for prospective evaluation. A text can bypass editing and still flag at the primary threshold if \(\sigma(\ell(L)+c)<s(X)\leq L\). An unscorable base input, missing required rewrite or invalid paired vector yields abstention, not a human label. At the extreme probability boundaries the bypass formulas are interpreted by limits.
+
+\paragraph{Inference algorithm.} Given a normalized input, (i) reconstruct its full profile and compute the original score \(s\); (ii) if \(s\leq L\) or \(s>U\), use the corresponding bypass branch of Eq.~\eqref{eq:humanized-unified}; (iii) otherwise obtain a complete, quality-checked rewrite, form matched prefixes, compute the six response features and evaluate \(\eta\) with the frozen parameters; (iv) return \(R=\sigma(z)\) and the decision in Eq.~\eqref{eq:humanized-threshold}. Return an abstention if any required step fails. This procedure uses no fit or threshold selection at inference time.
+
+\subsubsection*{Evaluation and uncertainty}
+On the 40 AI and 40 human original passages, AUC for continuous scores \(D\in\{s,G,R\}\) is
+\begin{equation}
+ \widehat{\mathrm{AUC}}(D)=\frac{1}{40^2}\sum_{i=1}^{40}\sum_{j=1}^{40}
+ \left(\mathbf{1}\{D_i^A>D_j^H\}
+       +\tfrac12\mathbf{1}\{D_i^A=D_j^H\}\right).
+ \label{eq:humanized-auc}
+\end{equation}
+Each human document was sampled from a distinct source group. We resampled 40 documents with replacement within each class, retaining the same indices for all three scores in each of 20,000 draws (seed 2340). The 2.5th and 97.5th percentiles of the bootstrapped AUCs and paired AUC differences give the respective intervals. Fixed-cutoff sensitivity and specificity intervals are exact two-sided Clopper--Pearson 95\% intervals. For the retrospective low-false-flag comparison, each detector's distinct observed scores were swept with ties retained; the maximum AI count compatible with each human false-flag budget was recorded. These thresholds are test-selected and not used for subsequent decisions. The 80-case cohort was used to examine alternative response configurations; intervals quantify sample variation conditional on the selected score, not model-selection uncertainty. The complete frozen configuration is specified in the experiment manifest and reproduces the archived 80 predictions without fitting.
+
+\section*{Data and code availability}
+The long-form archive includes full-precision document scores, request provenance and the data for Fig.~\ref{fig:humanized-long}. The analysis repository contains the NERO implementation, cohort and scoring procedures, profile-feature construction, evaluation code and the CSV-backed PGFPlots sources for the figures. The archived evaluation records include document identifiers, labels, group assignments, reconstruction profiles and held-out scores; the text sources and translation manifests identify the corresponding passages. Code and figure data are available at \mbox{\url{https://github.com/zeroknowledgediscovery/nero}}. A password-protected web interface for analyzing English-language PDFs is available at \url{https://nero-gp7m2nymma-ue.a.run.app/}. It reports Q02, a full-profile classifier score and a binary prediction using a cutoff targeting 99\% specificity on held-out human calibration documents. Access credentials are available from the corresponding author upon request.
+
+\section*{Acknowledgements}
+This work was supported in part by the Defense Advanced Research Projects Agency (DARPA) under the ARC program (HR0011-26-3-E016). Views, opinions, and findings expressed are solely those of the authors.
+\section*{Author contributions}
+C.R.S.\ carried out experimental runs and contributed to writing. I.C.\ conceived the research, implemented the algorithm, wrote the paper, and procured support.
+\section*{Competing interests}
+The authors declare no competing interests.
+
+
+\bibliographystyle{unsrtnat}
+\bibliography{main2,version3}
+
+\clearpage
+\section*{Supplementary Information}
+
+\setcounter{figure}{0}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theHfigure}{supp.\arabic{figure}}
+\setcounter{table}{0}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\theHtable}{supp.\arabic{table}}
+\subsection*{Supplementary Theory}
+\subsection*{A lower-envelope principle for synchronization-based entropy-rate estimation}
+
+Let $(X_t)_{t\in\mathbb Z}$ be a stationary ergodic process over a
+finite alphabet $\mathcal A$, and write $\mathcal F_t$ for its entire
+observed past through time $t$. The entropy rate is
+$h=H(X_{t+1}\mid\mathcal F_t)$. For a predictive state $S_t$ with
+stationary probabilities $\pi_s$ and emission distributions $p_s$,
+predictive sufficiency gives
+\begin{equation}
+h=\sum_s\pi_s H(p_s).
+\end{equation}
+For a finite unifilar probabilistic automaton the same formula follows
+from the block entropy chain rule and the bounded information in its
+initial state. The supplementary theory of self-similar compression
+establishes this identity through the vanishing uncertainty of
+sequence-induced state distributions \citep{NeroFractalNet2020}.
+
+Let $Z_w$ be a past-measurable predictive representation reconstructed
+from a candidate synchronization word $w$. Define
+$\mu_w(s\mid z)=\Pr(S_t=s\mid Z_w=z)$ and
+$p_w(\cdot\mid z)=\sum_s\mu_w(s\mid z)p_s$.
+The population entropy associated with this representation is
+\begin{equation}
+R_w=\mathbb E_{Z_w}\big[H(p_w(\cdot\mid Z_w))\big],
+\end{equation}
+where the expectation is with respect to stationary time, not uniform
+sampling of contexts or conditioning on the occurrence of $w$.
+Concavity of Shannon entropy gives the exact decomposition
+\begin{align}
+R_w-h
+&=\mathbb E_{Z_w}\left[
+H\!\left(\sum_s\mu_w(s\mid Z_w)p_s\right)
+-\sum_s\mu_w(s\mid Z_w)H(p_s)\right]\\
+&=\mathbb E_{Z_w}\left[
+\sum_s\mu_w(s\mid Z_w)
+D_{\mathrm{KL}}(p_s\Vert p_w(\cdot\mid Z_w))\right]\\
+&=I(X_{t+1};S_t\mid Z_w)\geq 0.
+\label{eq:lower-envelope-jensen}
+\end{align}
+Here the second term in the first line averages to $h$ by the law of
+total probability. Equivalently, without assuming a finite-state
+representation, $R_w=H(X_{t+1}\mid Z_w)\geq h$ by conditioning on the
+entire past. Thus the discrepancy is the predictive information lost
+by the reconstruction, not additional intrinsic randomness of the
+source. Equality holds precisely when the reconstruction retains all
+one-step predictive information.
+
+For a finite predictive state space the discrepancy is bounded above by
+$H(S_t\mid Z_w)$. In particular, if the posterior uncertainty tends to
+zero on average, then $R_w$ tends to $h$. This is the relevant link to
+approximate synchronization: the Fractal-net supplementary text
+establishes existence of arbitrarily accurate synchronizing words and
+vanishing mean posterior state entropy for increasingly long observed
+words, for irreducible finite PFSAs. It does not require every short
+word to synchronize, nor does low next-symbol entropy alone establish
+state localization.
+
+A concrete anchor-indexed representation is the suffix of the observed
+past beginning at the most recent occurrence of $w$. For a word of
+positive stationary probability, this suffix exists almost surely
+by ergodicity. It assigns each time point to exactly one context.
+If $w$ is exactly synchronizing in a unifilar model, the suffix
+determines the current state, so its stationary-weighted conditional
+entropy equals $h$. For an approximate anchor the gap in
+Eq.~\eqref{eq:lower-envelope-jensen} remains nonnegative. The
+quality of the resulting representation, rather than the entropy of
+the transition immediately following $w$, governs this gap.
+
+For a finite set of candidate representations, write
+$R_w=h+b_w$ with $b_w\geq0$. It follows that
+\begin{equation}
+h\leq\min_w R_w\leq Q_\alpha(\{R_w\})
+\end{equation}
+for any quantile $\alpha$. Every smaller population value is closer to
+$h$, because the error is one-sided. If the family includes a sequence
+of representations whose predictive-information loss tends to zero,
+the infimum of their rates equals $h$. This statement does not assert
+that a fixed collection of single-letter anchors contains such a
+sequence.
+
+For empirical estimates $\widehat R_w$, suppose the deviations from
+their stationary-weighted population counterparts are uniformly
+bounded by $\delta_n$ on an event of high probability. Order statistics
+are stable under uniformly bounded perturbations, so
+\begin{equation}
+Q_\alpha(\{b_w\})-\delta_n
+\leq Q_\alpha(\{\widehat R_w\})-h
+\leq Q_\alpha(\{b_w\})+\delta_n.
+\end{equation}
+Consequently a lower quantile has a smaller worst-case absolute-error
+bound under this model. The minimum is especially sensitive to negative
+sampling fluctuations. With 26 candidate letters, the linearly
+interpolated second percentile is the mean of the two smallest
+candidate estimates. We use this lower-tail summary to favor
+reconstructions with relatively little unresolved predictive
+information while reducing the weight of a single extreme estimate.
+
+Stationarity and ergodicity alone establish neither consistency of the fixed-budget Q02 estimator nor a universal finite-sample bound for
+the current implementation. Context-occurrence weights may deviate
+from stationary occupancy when overlapping continuations are counted;
+finite search and merging may introduce reconstruction error; and
+plug-in entropy estimation can be downward biased in sparse contexts.
+The choice of the second percentile is therefore a regularization of
+the lower envelope, not a theoretically unique optimal quantile.
+Known-rate calibration and sensitivity to sample length and context
+support are needed to establish the extent to which the population
+ordering carries over to empirical NERO estimates.
+
+\subsection*{What reconstruction and sequence perturbations identify}
+For settings $\theta_1,\ldots,\theta_d$, collect the quantities in Eq.~\eqref{eq:v2response} into vectors. Then
+\begin{equation}
+ \mathbf R_P=h_P\mathbf1+\mathbf B_P,\qquad
+ C\mathbf R_P=C\mathbf B_P \quad\text{whenever } C\mathbf1=0 .
+\end{equation}
+For example, $C=I_d-\mathbf1\mathbf1^\top/d$ subtracts each profile's mean. This algebraic cancellation neither guarantees statistical independence from $h_P$ nor identifies a unique source. The stationary identity needs no ergodicity assumption. Ergodicity matters when estimating expectations from a single realization.
+
+For $Z_k=X_{t-k+1:t}$ and $Z_0$ constant, one additional symbol of history resolves
+\begin{align}
+ R_P(k)-R_P(k+1)&=I_P(Y;X_{t-k}\mid Z_k),\\
+ \sum_{k=0}^{\infty}[R_P(k)-R_P(k+1)]&=H_P(Y)-h_P .
+\end{align}
+The second equality follows by telescoping and convergence of finite-past conditional entropies. For example, independent Bernoulli($p$) symbols and a stationary symmetric binary Markov chain with flip probability $p$ both have rate $h_2(p)$, the binary entropy. Their first reductions are respectively zero and $1-h_2(p)$. The parity constructions in Fig.~\ref{fig:calibration} additionally hold the single-symbol distribution fixed.
+
+For any contrast $c^\top\mathbf1=0$, on an event where $\|\widehat{\mathbf R}_P-\mathbf R_P\|_\infty\leq\delta_P$, H\"older's inequality gives
+\begin{equation}
+ |c^\top(\widehat{\mathbf R}_P-\mathbf R_P)|\leq\delta_P\|c\|_1 .
+\end{equation}
+For two sources $P,Q$ on the joint event, the empirical ordering is preserved if $|c^\top(\mathbf R_P-\mathbf R_Q)|>(\delta_P+\delta_Q)\|c\|_1$. For a pairwise difference with common error bound $\delta$, separation greater than $4\delta$ suffices. This conditional statement supplies no numerical error bound for NERO.
+
+\paragraph{Context weighting.}
+To isolate the role of weighting, consider a finite collection of positive-probability context events $A_v\in\mathcal F_t$ before merging. Assign nonnegative weights $\alpha_v$ summing to one. For a discrete sufficient predictive state define $q_v(s)=P(S_t=s\mid A_v)$, $p_v=\sum_s q_v(s)p_s$ and $\widetilde\pi_s=\sum_v\alpha_v q_v(s)$. Expanding each mixture entropy gives
+\begin{align}
+ \sum_v\alpha_v H(p_v)-h
+ &=\sum_s(\widetilde\pi_s-\pi_s)H(p_s)
+ +\sum_v\alpha_v\sum_s q_v(s)D_{\rm KL}(p_s\Vert p_v).
+ \label{eq:v2weight}
+\end{align}
+For a partition weighted by stationary event probabilities, the first sum vanishes. Overlapping continuations can count the same time point several times and change the state weights. The first sum can then have either sign. Empirical distributions, finite searches and merging introduce further differences from this idealized average.
+
+\paragraph{Editorial perturbation and translation.}
+Where the original and transformed sequences admit stationary descriptions $P$ and $P'$ with comparable reconstruction settings, subtraction gives
+\begin{align}
+ \mathbf R_{P'}-\mathbf R_P
+ &=(h_{P'}-h_P)\mathbf1+\mathbf B_{P'}-\mathbf B_P,\\
+ C(\mathbf R_{P'}-\mathbf R_P)&=C(\mathbf B_{P'}-\mathbf B_P).
+\end{align}
+A change of language or wording can alter the rate itself. The ASTRA editing analysis retains signed and absolute shifts, including any common displacement, as specified in Eq.~\eqref{eq:humanized-response-features}. Its discrimination therefore concerns the observed response as a whole.
+
+\paragraph{The lower tail of a finite family.} Let $Z_w$ be a past-measurable predictive representation associated with the word $w$, and $S_t$ a predictively sufficient state. The entropy of the corresponding stationary conditional distribution satisfies
+\begin{equation}
+ R_w=H(X_{t+1}\mid Z_w)
+ =h+I(X_{t+1};S_t\mid Z_w).
+ \label{eq:rate-gap}
+\end{equation}
+Thus unresolved predictive information contributes a nonnegative term to the population rate of the reconstruction. The infimum over an increasingly informative family approaches $h$ when the representations approach predictive sufficiency. In finite samples, we regularize this lower envelope rather than selecting an isolated minimum. For the 26 single-letter contexts, the linearly interpolated second percentile (Q02) is the mean of the two smallest per-letter estimates (Methods and Supplementary Theory). The entire letter-by-cutoff profile remains available for studying predictive organization.
+
+
+\subsection*{Interpretation of the multiscale polar atlas}
+The angular coordinate is a rank within the observed support, not a fixed coordinate on the full $27^k$ word space. Consequently neither successive annuli nor different corpora define a common prefix hierarchy. The uniform reference is conditional on observed distinct words, not on all possible words. The IID reference is likewise conditioned on the pooled observed support separately for each document before averaging. At length one, all characters with positive empirical mass belong to that support, so $P_1=Q_1$ exactly; the neutral IID core is an occupied disk, not missing data.
+
+If every observed word at a given length occurs once, $P_k(S)=U_k(S)$ and $R_k(S)=0$ for every sector. IID enrichment need not vanish in this regime because the reference masses depend on character composition and the selected support. Thus deep-ring enrichment alone does not establish long-range dependence. Division by word length also attenuates enrichment values, and sector aggregation can conceal variation between individual words. Recurrence includes overlapping occurrences and repetitions within or across documents; it is not a count of independent events. The recurrence display floor of $10^{-5}$ is solely a color-mapping convention, not a pseudocount. Color saturation does not alter the archived statistics.
+
+The atlas is an exploratory, equal-size corpus visualization. Genre, formatting, sampling variability and finite passage length can affect its fields; it does not provide a hypothesis test of authorship or a separate validation of Q02. The sampling and rendering programs are in \texttt{visualization/polar\_atlas/}; saved sector tables can be rendered with alternative palettes without recounting words.
+
+\subsection*{Passage selection and profile aggregation}
+For the primary archive analysis, a contiguous pseudorandom window of up to 80,000 normalized symbols was selected per document (seed 20261211); shorter usable documents were evaluated in full. The search depth was 200,000, with all 41 cutoffs evaluated for all 26 letters on the same selected sequence. Of the original 8,357 eligible records, 183 raw texts were unavailable and seven normalized to empty strings; 8,167 were scored. Among these, 7,978 had positive finite summaries for all 26 letters, with 189 incomplete profiles. Restricting to 80,000-symbol passages gave 7,132 strict documents, including 4,453 human and 2,679 AI texts; the Q02 AUC was 0.845. The 846 shorter strict documents gave AUC 0.734. The balanced analysis of 240 documents used standardized 80,000-symbol passages. The 50-text English diagnostic used 80,000-symbol prefixes. We retain fixed-letter and alternative lower-tail estimates for comparison.
+
+\subsection*{Genre and chronological stratification}
+For the descriptive comparisons in Fig.~\ref{fig:rates}c--e we selected strict 80,000-symbol archive records. Gutenberg identifiers were parsed from current ebook filenames and matched to catalog records. We used case-insensitive subject phrases, with overlapping memberships. All 21 literary categories and five broader subject strata in panel c have at least 30 eligible texts; these yield 1,915 literary memberships (1,498 distinct ebook identifiers) and 1,042 broader-topic memberships (873 distinct identifiers). The two sets also overlap. Broad topics are catalog-subject strata, not necessarily exclusively nonfiction. The vertical reference is the median (1.168 bits per character) of the 3,736 catalog-matched Gutenberg documents of this passage length.
+
+We compared separately the generation indices of GPT-4o API, Claude Sonnet~4, Gemini~2.5 Pro and GPT-5, which refer to the same 1,000 archived narrative prompts. Prompt genre was determined without inspecting entropy-rate estimates: romance used the falling-in-love template, and fantasy used the fantasy-hero template with explicit archetype or magical-language cues. We also identified robot-world science fiction and detective/crime prompts with a human killer and an explicit investigator. Corresponding Gutenberg catalog subjects were love stories, fantasy fiction, science fiction, and detective and mystery stories. The four-way shared-prompt counts were 22, 23, 5 and 1, respectively; the latter two were below the ten-prompt eligibility threshold and were excluded from the primary matched comparison. The older web-generation collections were not used for this match because shared indices could not be established. Shared prompt IDs among AI outputs do not imply pairs with the human books, whose genre is assigned from catalog metadata.
+
+As a distinct exploratory comparison, we assigned 82 US public-domain texts to broader subjects based on their titles. Excluding 18 oral-history transcripts, which lacked a comparable Gutenberg transcript category, the nine shared topic-level medians gave Pearson $r=0.512$ and Spearman $\rho=0.767$. Requiring at least five texts in each corpus left five categories ($r=0.743$, $\rho=0.800$). These are correlations across category medians, not across paired documents; Gutenberg subject groups overlap and the US classifications are title-inferred.
+
+Historical dating used two bibliographic resources \citep{GutenbergAtlas,GutenbergCorpusDates}: the earliest matched English print edition in the HathiTrust-linked Gutenberg Atlas and title/author-matched Wikidata publication years in the Gutenberg Corpus dataset. Matches required the same ebook ID, an exact normalized title or a matching prefix of at least 12 characters, and a matching author surname token. We retained author-role records with available author lifespans, removed likely translations, catalog records labeled translations into English, lifespan conflicts and multivolume date flags, required both years to lie between age 15 and death, and accepted agreement within two years. We used the Wikidata year for these corroborated records, with priority for the 15 directly sourced and confirmed dates in the Atlas validation file satisfying the author and lifespan filters (one also corroborated by both sources). Of 324 dated ebooks, grouping by normalized title and author identity yielded 319 distinct title--author groups; the group's earliest retained year and median Q02 were used. The observed years span 1748--1922. This is a bibliographically dated subset rather than a census, and dates approximate authorship by publication. The sensitivity curve uses the same author and lifespan filters but unflagged earliest print years alone (1,243 ebooks, 1,232 title--author groups); the year--rate Pearson and Spearman correlations there are $-0.051$ and $-0.067$, compared with $-0.034$ and $-0.055$ in the corroborated subset. Decade summaries require at least ten works. No Gutenberg digitization years were used.
+
+For arXiv, the year of the initial submission was decoded from each archived article identifier and 477 eligible articles were grouped into five-year periods (the 2025--26 bin is partial). The article revision date and contemporary human authorship were not independently verified. Model dates are the six family first-release dates, not the exact generation dates; two earlier collections are plotted separately from their API counterparts (small horizontal offsets for legibility). These dates describe the sample's chronology, which can also reflect task, cohort and model configuration.
+
+\subsection*{English starting-context diagnostics}
+The 50-text study comprised 14 Gutenberg books, six arXiv articles and ten outputs from each of Claude Sonnet~4, Gemini~2.5 Pro and GPT-5. For the offset diagnostic we retained the same eligible \texttt{q} positions at offsets 1--8 and computed the empirical marginal entropy at each offset. The control was the median of 50 equal-count random draws from eligible non-\texttt{q} positions in each document; document-level values were summarized across texts by their median and interquartile range.
+
+\begin{table}[!htbp]\centering
+\caption{\textbf{Balanced English passage comparison.} Q02 in bits per normalized character; 30 texts per source. Intervals summarize the empirical distribution rather than confidence intervals.}
+\label{tab:balanced-rates}
+\begin{tabular}{lrrr}\toprule
+Source & Median & 25th--75th & 5th--95th\\\midrule
+Gutenberg fiction &1.255&1.117--1.374&0.964--1.477\\
+Gutenberg nonfiction &1.246&1.111--1.364&0.948--1.446\\
+arXiv &1.367&1.262--1.533&0.973--1.708\\\midrule
+GPT-4 &1.011&0.948--1.045&0.867--1.208\\
+GPT-4o &0.834&0.736--0.949&0.584--1.166\\
+Claude Sonnet 4 &1.003&0.875--1.070&0.663--1.226\\
+Gemini 2.5 Pro &0.862&0.773--0.995&0.620--1.124\\
+GPT-5 &1.104&1.011--1.214&0.818--1.337\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Archive coverage and authorship evaluation}
+\begin{table}[!htbp]\centering
+\caption{\textbf{Archive cohort coverage.} Original eligible archive and strict all-letter comparison.}
+\label{tab:coverage}
+\begin{tabular}{lrr}\toprule
+Source & Original eligible & Strict Q02\\\midrule
+Gutenberg & 4,729 & 4,545\\
+arXiv & 566 & 566\\
+Library of Congress public domain &77&0\\
+US public domain &93&82\\\midrule
+GPT-3.5 &99&98\\
+GPT-4 &91&91\\
+GPT-4o &441&405\\
+Claude Sonnet 4 &999&974\\
+Gemini 2.5 Pro &1,043&998\\
+GPT-5 &219&219\\\midrule
+Total &8,357&7,978\\\bottomrule
+\end{tabular}
+\end{table}
+
+The strict archive contains 6,191 connected document groups. The common Binoculars comparison comprises 5,056 human and 2,548 AI texts. We retain the archived Binoculars scores, some of which lack reference-model or segment-aggregation metadata. Comparisons are matched by document identifier, and exact passage equivalence cannot be established throughout the archive. In the archive recovery, 381 arXiv texts were reacquired without historical byte-identity verification. Excluding known reacquired records, the common comparison contains 7,223 documents and yields AUCs of 0.99968 for the full profile model and 0.96890 for Binoculars. This is an evaluation subset of the grouped held-out predictions, not a separate fit. The raw-profile GPT-5 holdout on the full strict evaluation cohort of 5,412 documents gave an AUC of 0.73856; the reported common-cohort result uses the identical 5,275 texts for both methods.
+
+\begin{table}[!htbp]\centering
+\caption{\textbf{Classifier settings and cross-validation design.} The classifier seed was fixed across fits. The split seeds determined the assignment of connected document groups to folds. The GPT-5 transfer experiment retained these assignments and excluded GPT-5 texts from training.}
+\label{tab:classifier}
+\small
+\begin{tabular}{@{}ll@{}}\toprule
+Parameter & Setting\\\midrule
+Classifier & LightGBM 4.7.0, gradient-boosted trees\\
+Objective & Binary log loss\\
+Positive class & Machine-generated text\\
+Boosting iterations & 400\\
+Learning rate & 0.04\\
+Maximum tree depth & 5\\
+Maximum leaves per tree & 15\\
+Minimum samples per leaf & 30\\
+$L_2$ penalty on leaf weights & 5\\
+Row sampling & 85\% per iteration\\
+Feature sampling & 85\% per tree\\
+Histogram construction & Deterministic, column-wise\\
+Classifier seed & 42\\\midrule
+Cross-validation & Stratified, group-disjoint, 5 folds\\
+Repetitions & 3\\
+Split seeds & 42, 43, 44\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Harmonized multilingual experiment}
+For machine translation the first 80,000 Unicode characters were extracted from each eligible English source after wrapper removal. The translations and corresponding English passages were normalized before selection. The harmonized experiment uses 60,000 normalized symbols for every arm, with common relative-position draws (seeds 20261212 and 20261213); earlier published-edition analyses used 80,000-symbol windows. The harmonized manifest has 1,856 rows per repetition: 1,456 sides of 728 translation pairs and 400 native-language texts. All 3,712 expected scores were recorded, with 3,268 complete all-letter document-seed profiles.
+
+Native-language books were sampled from language-specific Gutenberg fiction catalogues after excluding explicit translation credits, poetry and other ineligible records, deduplicating candidate works and requiring at least 60,000 normalized symbols. Original-language attribution is based on catalogue evidence. For each selected work, a theme-conditioned prompt asked GPT-5.1 (pinned version \texttt{gpt-5.1-2025-11-13}) to compose a new narrative directly in the target language, without translation or imitation of a named author. We retained 100 completed original generations per language with at least 60,000 normalized symbols. These are theme-conditioned comparisons, not translations of the native books.
+
+\begin{table}[!htbp]\centering
+\caption{\textbf{Entropy-rate estimates across languages.} Q02 medians averaged over two repetitions. Counts are valid complete pairs in the two repetitions.}
+\label{tab:languages}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Population & French & German & Complete pairs (FR; DE)\\
+\midrule
+Native human & 1.042 & 0.817 & 15/24; 63/60\\
+Published human translation & 1.046 & 0.859 & 50/50; 14/16\\
+Machine-translated human & 1.375 & 0.954 & 68/69; 78/77\\
+Machine-translated AI & 1.068 & 0.853 & 195/197; 235/233\\
+Direct GPT-5.1 & 1.188 & 0.888 & 15/24; 63/60\\
+\bottomrule
+\end{tabular}
+\end{table}
+The native human and direct AI arms are paired by theme prompt. Native Q02 availability for the individual French human texts was 20 and 34 of 100, and for AI texts 81 and 79 of 100; for German it was 70 and 69 human, 90 and 89 AI. The strict paired analysis gives mean directional AUCs of 0.405 and 0.408 for native French and German, respectively. The 95\% intervals for native human median rates are 0.793--1.240 in French and 0.752--0.885 in German; for direct model generation they are 0.978--1.401 and 0.853--0.934. In the earlier published-edition protocol, the average of repetition-specific medians was 1.106 for French and 0.886 for German. Under harmonized sampling, published-human minus machine-translated-AI differences are $-0.022$ ($-0.142$--$0.118$) and $0.006$ ($-0.103$--$0.099$), respectively.
+
+\paragraph{Cross-language concordance.}
+For machine-translated passages, Pearson correlations between the paired French-to-English and German-to-English Q02 ratios, averaged across passage repetitions, were 0.471 (95\% CI, 0.288--0.646) for human prose, 0.387 (0.251--0.520) for AI prose, and 0.401 (0.279--0.511) across both populations. Both ratios use the same English Q02 estimate for each passage. Variation in that estimate alone can induce positive correlation between the ratios, so these correlations cannot isolate the association between the two translation outcomes.
+
+For the harmonized published pairs the average median within-work ratio was 0.900 in French and 0.691 in German. Among the machine translations, the common source-text comparisons across languages contained 68 human passages in each repetition and 189 and 192 AI passages, respectively. Across all sources the corresponding counts were 257 and 260.
+
+In a separate theme-matched analysis of translations, human-minus-model mean Q02 differences in the two repetitions were 0.398/0.384 for GPT-4o in French and 0.228/0.230 in German, with positive within-theme bootstrap intervals for both repetitions. For GPT-5 the corresponding differences were 0.088/0.100 in French and 0.100/0.093 in German; intervals excluded zero in German. GPT-4 contrasts were smaller and their intervals included zero. The comparisons use the 12 GPT-4 and 48 GPT-4o/GPT-5 narrative pairs where both translated source scores are available; the same Gutenberg books recur across generator comparisons. These intervals use 20,000 within-theme pair resamples.
+
+\subsection*{Entropy rate and translated representations}
+Two languages can express the same ideas while differing in how often particular wordings occur and how many characters they require. Suppose a message \(M\) is expressed as a text \(E\), and a translation \(F\) is produced from \(E\) alone. The data processing inequality bounds the information retained about the message, \(I(M;F)\leq I(M;E)\). A deterministic translation also satisfies \(H(F)\leq H(E)\) for the complete texts \citep[Ch.~2]{CoverThomas}. A reversible deterministic translation attains equality in both bounds. For complete fixed-length blocks, equality of the per-character block entropies would follow if that recoding also preserved length. Consider \(n\) independent fair binary choices written as \texttt{0} or \texttt{1} in one text and as \texttt{00} or \texttt{11} in another. Both texts carry \(n\) bits about the choices. The first carries one bit per character. The second uses twice as many characters and carries half a bit per character. Reversing the recoding doubles the rate without adding information. The example illustrates how equal expressive capacity can coexist with different per-character entropy rates.
+
+Across 17 spoken languages, estimated information densities ranged from 4.8 to 8.0 bits per syllable, while rates per second clustered around 39 bits/s \citep{Coupe2019}. For written translations, \citet{Behr2003} compared the total compressed sizes of corresponding documents. In our machine experiment the translator read the raw English passage before we normalized either text and matched the windows by relative position. Each measured window is selected from its respective complete text after translation and normalization. The complete-text entropy inequality therefore applies to a different pair of random variables from the sampled windows, and the total length ratio describes the complete texts. Finite compressed lengths and reconstruction estimates reflect the dependencies resolved by the respective procedures. The per-character rates are distinct from information about the underlying message.
+
+\subsection*{Synthetic evaluation support}
+At 50,000 symbols the five-symbol starting-word rule recovered the known rate within 0.05 bits on 77.0\% of evaluation blocks versus 67.2\% for the ten-symbol rule. The longer-word rule gave lower mean absolute error on scored blocks at every length but had insufficient anchor support in 38 of the shortest and nine of the longest blocks (Fig.~\ref{fig:calibration}c,d). At one million symbols, 491 blocks were scored by all methods; their mean absolute errors were 0.021 and 0.031 bits per symbol for the ten- and five-symbol NERO rules and 0.132 and 0.139 for gzip and XZ, respectively.
+
+\subsection*{Compression and input representation}
+At one million symbols the mean absolute errors over all 500 bit-packed blocks were 0.131 bits per symbol for gzip and 0.139 for XZ. Encoding each binary symbol as one ASCII byte increased these errors to 0.371 and 0.483. Neither compressor met the 0.05 tolerance on any ASCII block at this length. On bit-packed biased independent sequences, the median gzip length of 0.776 exceeded the target of 0.722 by only 0.054. The continuous errors in Fig.~\ref{fig:calibration}c show how close a method comes to the recovery threshold.
+
+
+\subsection*{Sensitivity to the starting letter}
+We repeated the standardized prefix analysis for all 26 letters on the same 240 texts. For each letter, we took the median of positive finite estimates within each document and then the median across the 30 documents in each stratum. We subtracted each stratum median from the Gutenberg fiction median. The 26 contrasts share documents and are descriptive sensitivity checks. This is a historical fixed-letter sensitivity comparison on the balanced prefix sample; the primary Q02 analysis combines the letter-specific estimates at the document level. In Table~\ref{tab:letters}, positive counts give the number of starting letters for which Gutenberg fiction scored higher; the final column gives the median difference across all 26 letters. Differences are in bits per symbol.
+
+\begin{table}[!htbp]\centering
+\caption{\textbf{Sensitivity to the synchronization letter.}}\label{tab:letters}
+\begin{tabular}{lrrr}\toprule
+Comparison & Positive & \texttt{q} difference & Across letters\\\midrule
+Gutenberg nonfiction & 18/26 & +0.004 & +0.013 \\
+arXiv & 22/26 & -0.415 & +0.346 \\
+GPT-4 & 5/26 & -0.039 & -0.041 \\
+GPT-4o & 26/26 & +0.152 & +0.145 \\
+Claude Sonnet 4 & 26/26 & +0.166 & +0.121 \\
+Gemini 2.5 Pro & 13/26 & +0.190 & +0.000 \\
+GPT-5 & 22/26 & +0.207 & +0.085 \\
+\end{tabular}
+\end{table}
+
+Gutenberg fiction scored higher than GPT-4o and Claude Sonnet~4 for all 26 letters and higher than GPT-5 for 22. For Gemini the direction split evenly. The arXiv comparison reversed direction between \texttt{q} and the median across letters.
+
+\subsection*{Computational benchmark}
+We timed five repetitions on the first 80,000 normalized characters of one archived GPT-5 text (Linux x86-64, AMD EPYC 9V74, one OpenMP thread, search budget 200,000). With the starting letter fixed at \texttt{q}, reusing context counts across the 41 cutoffs reduced median elapsed time from 3.842 to 0.112 seconds (34.4-fold speedup). The two modes returned identical estimates at every cutoff in all five repetitions. We alternated their execution order between repetitions. With count reuse, the complete 26-letter profile and Q02 calculation took a median of 3.15 seconds per passage. Timings include process launch, input and output, and aggregation, with text normalization performed beforehand. The speedup compares the two implementations of the single-letter sweep on this passage. The benchmark script and individual timings are provided in \texttt{entropy\_calibration/runtime/}.
+
+
+\clearpage
+\section*{Long-form editing experiment and generation protocol}
+\begin{table}[!ht]
+\centering
+\caption{\textbf{Empirical low false-positive tradeoff.} Maximum AI detections out of 40 at each budget of human false flags out of 40. Each score is swept retrospectively, not recalibrated for prospective use.}
+\label{tab:humanized-budget}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Human false flags permitted & Original NERO & GPTZero & NERO response\\
+\midrule
+0 (0\%) & 1 & 8 & 35\\
+1 (2.5\%) & 1 & 13 & 35\\
+2 (5\%) & 9 & 21 & 35\\
+3 (7.5\%) & 12 & 30 & 35\\
+4 (10\%) & 26 & 30 & 36\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[!ht]
+\centering
+\caption{\textbf{Paired AUC differences.} Percentile intervals from 20,000 paired class-stratified bootstrap draws.}
+\label{tab:humanized-aucdiff}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Contrast & Difference & 95\% CI\\
+\midrule
+NERO response -- original NERO & .0906 & .0250--.1731\\
+NERO response -- GPTZero & .0381 & $-.0306$--.1131\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{Frozen primary decisions by routing branch.} The full original score controls the rewrite decision; the unified statistic determines the final class.}
+\label{tab:humanized-routes}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Route & AI texts & AI detected & Human texts & Humans flagged\\
+\midrule
+Low-score bypass & 7 & 2 & 33 & 1\\
+Rewrite & 32 & 32 & 7 & 0\\
+High-score bypass & 1 & 1 & 0 & 0\\
+\midrule
+Total & 40 & 35 & 40 & 1\\
+\bottomrule
+\end{tabular}
+\end{table}
+\input{\humanizedroot/generation_topics.tex}
+\clearpage
+\input{\humanizedroot/model_provenance.tex}
+\input{\humanizedroot/document_scores.tex}
+\clearpage
+\subsection*{Generation Protocol v1.0}\label{sec:generation-protocol}
+The following is the archived writing instruction, with formatting converted to LaTeX. The long-form experiment overrides the default length in item 2; the 40 passages were independently generated from distinct assigned premises. This instruction predates the 40-passage cohort but was reconstructed and expanded after the original exploratory cohort. No detector score was used to select texts for the new generation cohort.
+\begin{multicols}{2}
+\footnotesize
+\setlength{\parskip}{2pt}
+\setlist[itemize]{nosep,leftmargin=*}
+\input{\humanizedroot/generation_protocol.tex}
+\end{multicols}
+\normalsize
+
+\end{document}
