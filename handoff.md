@@ -1,5 +1,13 @@
 # NERO handoff
 
+## Version 4 — recovering predictive organization (2026-12-25)
+
+Manuscript commit 1bfd570206d49515d96bbcd1ac55d3d68d24336a adds tex/version4.tex and its public PDF alongside version 3. Use version 4 for review. From tex/ run `latexmk -pdf version4.tex` with the tracked atlas CSVs, main2.bib and version3.bib. No data generation or new experiments.
+
+Rewrote the abstract, introduction, Results transitions and Discussion. Separate the lower-envelope estimate from the full profile and explain stationary contrasts before finite sampling. Brought S5 into the main narrative, distinguished supervised discrimination from transfer and common translation from direct composition. ASTRA concludes the Results with 39 edited pairs within 80 cases, score-based routing, selection scope, rankings and decision thresholds. Clarified parity phases and overlapping draft provenance.
+
+Both 46-page builds retain the corresponding version 3 labels, equations, all four figure environments (pp. 2, 7, 10, 12), tables, 51 references, 20 protocol items and 40+40 individual scores. Public build has 13 tables. The private build includes the additional fitted-parameter table, kept out of Git. Next step is author review of the new narrative. No pending experiment required for this revision.
+
 ## Version 3 — linguistic complexity and authorship (2026-12-25)
 
 New manuscript commit 8818dd08adebfe4cdb6bbf13931729fced8d4957 adds tex/version3.tex, tex/version3.bib (ten additions to the shared main2.bib) and the repository PDF. From tex/ run `latexmk -pdf version3.tex`. Use version3 for further review. Version 2 remains intact. The narrative moves from authorship attribution to the hypothesis of differences across scales, two limits of entropy rate, the reconstruction contrast, synthetic demonstration, English cohort and generator transfer, translation, then the exploratory ASTRA test. Related work includes Raidar and Learning to Rewrite to distinguish text edit distance from reconstruction response. Retain the approved abstract. No new fitting, scoring or data.
